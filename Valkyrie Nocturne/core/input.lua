@@ -1,13 +1,73 @@
 local Input = {}
 Input.__index = Input
 
-local IGNORED_KEYS = {
-	[Enum.KeyCode.W] = true,
-	[Enum.KeyCode.A] = true,
-	[Enum.KeyCode.S] = true,
-	[Enum.KeyCode.D] = true,
-	[Enum.KeyCode.Space] = true,
-	[Enum.KeyCode.Unknown] = true,
+local KEY_ALIASES = {
+	MouseButton1 = "Mouse 1",
+	MouseButton2 = "Mouse 2",
+	MouseButton3 = "Mouse 3",
+	MouseButton4 = "Mouse 4",
+	MouseButton5 = "Mouse 5",
+	Zero = "0",
+	One = "1",
+	Two = "2",
+	Three = "3",
+	Four = "4",
+	Five = "5",
+	Six = "6",
+	Seven = "7",
+	Eight = "8",
+	Nine = "9",
+	Return = "Enter",
+	BackSpace = "Backspace",
+	Backspace = "Backspace",
+	CapsLock = "Caps Lock",
+	PageUp = "Page Up",
+	PageDown = "Page Down",
+	Print = "Print Screen",
+	LeftSuper = "Left Win",
+	RightSuper = "Right Win",
+	KeypadZero = "Num 0",
+	KeypadOne = "Num 1",
+	KeypadTwo = "Num 2",
+	KeypadThree = "Num 3",
+	KeypadFour = "Num 4",
+	KeypadFive = "Num 5",
+	KeypadSix = "Num 6",
+	KeypadSeven = "Num 7",
+	KeypadEight = "Num 8",
+	KeypadNine = "Num 9",
+	KeypadMultiply = "Num *",
+	KeypadPlus = "Num +",
+	KeypadMinus = "Num -",
+	KeypadPeriod = "Num .",
+	KeypadDivide = "Num /",
+	NumLock = "Num Lock",
+	ScrollLock = "Scroll Lock",
+	LeftShift = "Left Shift",
+	RightShift = "Right Shift",
+	LeftControl = "Left Ctrl",
+	RightControl = "Right Ctrl",
+	LeftAlt = "Left Alt",
+	RightAlt = "Right Alt",
+	Semicolon = ";",
+	Equals = "=",
+	Comma = ",",
+	Minus = "-",
+	Period = ".",
+	Slash = "/",
+	Backquote = "`",
+	LeftBracket = "[",
+	BackSlash = "\\",
+	RightBracket = "]",
+	Quote = "'",
+}
+
+local BADGE_SHORT_ALIASES = {
+	MouseButton1 = "M1",
+	MouseButton2 = "M2",
+	MouseButton3 = "M3",
+	MouseButton4 = "M4",
+	MouseButton5 = "M5",
 }
 
 function Input.New(utils)
@@ -28,24 +88,23 @@ function Input.FormatKey(key)
 		return "-"
 	end
 	local name = key.Name
-	local aliases = {
-		RightShift = "RShift",
-		LeftShift = "LShift",
-		RightControl = "RCtrl",
-		LeftControl = "LCtrl",
-		RightAlt = "RAlt",
-		LeftAlt = "LAlt",
-		Insert = "Ins",
-		Delete = "Del",
-		MouseButton1 = "M1",
-		MouseButton2 = "M2",
-		MouseButton3 = "M3",
-	}
-	return aliases[name] or name
+	return KEY_ALIASES[name] or name
+end
+
+function Input.FormatBadgeKey(key)
+	if not key then
+		return "-"
+	end
+	local name = key.Name
+	return BADGE_SHORT_ALIASES[name] or Input.FormatKey(key)
+end
+
+function Input:GetKeyName(key)
+	return Input.FormatKey(key)
 end
 
 function Input:IsIgnored(key)
-	return IGNORED_KEYS[key] == true
+	return key == Enum.KeyCode.Unknown
 end
 
 function Input:GetKeyConflicts(key, excludeKb)
@@ -132,8 +191,28 @@ function Input:CloseAllPopups(exceptPopup)
 end
 
 function Input:RegisterKeybind(kb)
+	for _, existing in ipairs(self.Keybinds) do
+		if existing == kb then
+			return
+		end
+	end
 	table.insert(self.Keybinds, kb)
 	self:_fireChanged()
+end
+
+function Input:UnregisterKeybind(kb)
+	for i = #self.Keybinds, 1, -1 do
+		if self.Keybinds[i] == kb then
+			table.remove(self.Keybinds, i)
+			self:_fireChanged()
+			return true
+		end
+	end
+	return false
+end
+
+function Input:GetAllKeybinds()
+	return self.Keybinds
 end
 
 function Input:OnKeybindsChanged(fn)

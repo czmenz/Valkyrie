@@ -27,10 +27,10 @@ function Section.New(tab, columnFrame, title, order, opts)
 
 	local titleLbl = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(14, 0),
-		Size = UDim2.new(1, -28, 0, 14),
+		Size = UDim2.new(1, -28, 0, 10),
 		BackgroundTransparency = 1,
-		Font = theme.BoldFont,
-		TextSize = theme.HeadingSize or 10,
+		Font = theme.RegularFont,
+		TextSize = theme.HeadingSize,
 		Text = string.upper(tostring(title or "MAIN")),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
@@ -41,19 +41,21 @@ function Section.New(tab, columnFrame, title, order, opts)
 
 	local card = utils.Create("Frame", {
 		Name = "Card_" .. tostring(title),
-		Position = UDim2.fromOffset(0, 19),
+		Position = UDim2.fromOffset(0, 15),
 		Size = UDim2.new(1, 0, 0, 12),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 0.29,
+		BackgroundTransparency = theme:GetTransparency("GroupBg"),
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 4,
 		Parent = wrapper,
 	})
 	utils.AddCorner(card, 15)
-	local cardStroke = utils.AddStroke(card, theme:Get("WindowBorder"), 1, 0.76)
+	local cardStroke = utils.AddStroke(card, theme:Get("WindowBorder"), 1, theme:GetTransparency("WindowBorder"))
 	theme:Bind(cardStroke, "Color", "WindowBorder")
+	theme:BindTransparency(cardStroke, "Transparency", "WindowBorder")
 	theme:Bind(card, "BackgroundColor3", "GroupBg")
+	theme:BindTransparency(card, "BackgroundTransparency", "GroupBg")
 
 	local itemsHolder = utils.Create("Frame", {
 		Name = "ItemsHolder",
@@ -64,8 +66,8 @@ function Section.New(tab, columnFrame, title, order, opts)
 		Parent = card,
 	})
 	utils.Create("UIPadding", {
-		PaddingTop = UDim.new(0, 2),
-		PaddingBottom = UDim.new(0, 2),
+		PaddingTop = UDim.new(0, 7),
+		PaddingBottom = UDim.new(0, 7),
 		Parent = itemsHolder,
 	})
 	utils.Create("UIListLayout", {
@@ -95,7 +97,7 @@ function Section:CreateRowShell(opts, customHeight)
 
 	self._itemOrder += 1
 	local order = self._itemOrder
-	local h = customHeight or 34
+	local h = customHeight or 37
 
 	local row = utils.Create("Frame", {
 		Name = "Row_" .. tostring(opts.Text or order),
@@ -109,10 +111,11 @@ function Section:CreateRowShell(opts, customHeight)
 	theme:Bind(row, "BackgroundColor3", "SidebarActive")
 
 	self.Ctx.Maid:Connect(row.MouseEnter, function()
-		utils.Tween(row, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.85 })
+		local targetTrans = 1 - theme:GetAlpha("SidebarActive") * 0.15
+		utils.Tween(row, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { BackgroundTransparency = targetTrans })
 	end)
 	self.Ctx.Maid:Connect(row.MouseLeave, function()
-		utils.Tween(row, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+		utils.Tween(row, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
 	end)
 
 	local divider = nil
@@ -120,11 +123,13 @@ function Section:CreateRowShell(opts, customHeight)
 		divider = utils.Create("Frame", {
 			Position = UDim2.fromOffset(14, 0),
 			Size = UDim2.new(1, -28, 0, 1),
+			BackgroundTransparency = theme:GetTransparency("Divider"),
 			BorderSizePixel = 0,
 			ZIndex = 5,
 			Parent = row,
 		})
 		theme:Bind(divider, "BackgroundColor3", "Divider")
+		theme:BindTransparency(divider, "BackgroundTransparency", "Divider")
 	end
 
 	local labelText = tostring(opts.Text or opts.Name or "Option")
@@ -133,7 +138,7 @@ function Section:CreateRowShell(opts, customHeight)
 		Position = UDim2.new(0, 14, 0.5, 0),
 		Size = UDim2.new(1, -110, 0, 18),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
+		Font = theme.RegularFont,
 		TextSize = theme.TextSize,
 		Text = labelText,
 		TextTruncate = Enum.TextTruncate.AtEnd,
@@ -186,7 +191,7 @@ function Section:AddSubMenu(text, buildFn)
 	local input = ctx.Input
 	local window = self.Window
 
-	local row, titleLbl = self:CreateRowShell({ Text = text }, 34)
+	local row, titleLbl = self:CreateRowShell({ Text = text }, 37)
 	titleLbl.Size = UDim2.new(1, -46, 0, 18)
 
 	local rowBtn = utils.Create("TextButton", {
@@ -212,7 +217,7 @@ function Section:AddSubMenu(text, buildFn)
 	local popupCard = utils.Create("Frame", {
 		Size = UDim2.fromOffset(230, 30),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 0.08,
+		BackgroundTransparency = theme:GetTransparency("PopupBg"),
 		BorderSizePixel = 0,
 		Visible = false,
 		ClipsDescendants = true,
@@ -220,9 +225,14 @@ function Section:AddSubMenu(text, buildFn)
 		Parent = window.PopupLayer,
 	})
 	utils.AddCorner(popupCard, 12)
-	local pStroke = utils.AddStroke(popupCard, theme:Get("WindowBorder"), 1, 0.72)
+	local pStroke = utils.AddStroke(popupCard, theme:Get("WindowBorder"), 1, theme:GetTransparency("WindowBorder"))
 	theme:Bind(pStroke, "Color", "WindowBorder")
+	theme:BindTransparency(pStroke, "Transparency", "WindowBorder")
 	theme:Bind(popupCard, "BackgroundColor3", "PopupBg")
+	theme:BindTransparency(popupCard, "BackgroundTransparency", "PopupBg")
+	if window.AddPopupShadow then
+		window:AddPopupShadow(popupCard, 12, 219)
+	end
 
 	local itemsHolder = utils.Create("Frame", {
 		Size = UDim2.new(1, 0, 0, 0),
@@ -266,7 +276,7 @@ function Section:AddSubMenu(text, buildFn)
 		openState = false
 		popupCard.Visible = false
 		input:SyncBackdrop()
-		utils.Tween(chev, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("TextMuted") })
+		utils.Tween(chev, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { ImageColor3 = theme:Get("TextMuted") })
 	end
 
 	input:RegisterPopup({
@@ -277,11 +287,11 @@ function Section:AddSubMenu(text, buildFn)
 	})
 
 	maid:Connect(rowBtn.MouseEnter, function()
-		utils.Tween(titleLbl, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { TextColor3 = theme:Get("TextPrimary") })
+		utils.Tween(titleLbl, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { TextColor3 = theme:Get("TextPrimary") })
 	end)
 	maid:Connect(rowBtn.MouseLeave, function()
 		if not openState then
-			utils.Tween(titleLbl, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { TextColor3 = theme:Get("TextRow") })
+			utils.Tween(titleLbl, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { TextColor3 = theme:Get("TextRow") })
 		end
 	end)
 	maid:Connect(rowBtn.MouseButton1Click, function()
@@ -291,14 +301,17 @@ function Section:AddSubMenu(text, buildFn)
 		end
 		input:CloseAllPopups()
 		openState = true
+		local s = math.max(theme:GetScale(), 0.01)
 		local abs = row.AbsolutePosition
 		local sz = row.AbsoluteSize
-		popupCard.Position = UDim2.fromOffset(abs.X + sz.X - 230, abs.Y + sz.Y + 1)
+		local ax, ay = abs.X / s, abs.Y / s
+		local aw, ah = sz.X / s, sz.Y / s
+		popupCard.Position = UDim2.fromOffset(ax + aw - 230, ay + ah + 1)
 		popupCard.Visible = true
 		input:SyncBackdrop()
-		utils.Tween(chev, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("Accent") })
-		utils.Tween(popupCard, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = UDim2.fromOffset(abs.X + sz.X - 230, abs.Y + sz.Y + 4),
+		utils.Tween(chev, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { ImageColor3 = theme:Get("Accent") })
+		utils.Tween(popupCard, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(ax + aw - 230, ay + ah + 4),
 		})
 	end)
 

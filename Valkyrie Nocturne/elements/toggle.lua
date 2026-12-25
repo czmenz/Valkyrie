@@ -22,7 +22,7 @@ function Toggle.New(section, opts)
 	local state = opts.Default == true
 	local callback = opts.Callback
 
-	local row, titleLbl = section:CreateRowShell(opts, 34)
+	local row, titleLbl = section:CreateRowShell(opts, 37)
 
 	local hitBtn = utils.Create("TextButton", {
 		Size = UDim2.new(1, -14, 1, 0),
@@ -83,7 +83,7 @@ function Toggle.New(section, opts)
 	}, Toggle)
 
 	local function renderVisual(animate)
-		local targetBg = self.Value and theme:Get("Accent") or theme:Get("SwitchOff")
+		local targetBg = self.Value and theme:Get("SwitchOn") or theme:Get("SwitchOff")
 		local targetKnob = self.Value and theme:Get("SwitchKnobOn") or theme:Get("SwitchKnobOff")
 		local targetPos = self.Value and UDim2.new(0, 15, 0.5, 0) or UDim2.new(0, 2, 0.5, 0)
 		local targetTxt = self.Value and theme:Get("TextPrimary") or theme:Get("TextRow")
@@ -172,7 +172,7 @@ function Toggle.New(section, opts)
 		local popupCard = utils.Create("Frame", {
 			Size = UDim2.fromOffset(220, 30),
 			AutomaticSize = Enum.AutomaticSize.Y,
-			BackgroundTransparency = 0.06,
+			BackgroundTransparency = theme:GetTransparency("PopupBg"),
 			BorderSizePixel = 0,
 			Visible = false,
 			ClipsDescendants = true,
@@ -180,9 +180,14 @@ function Toggle.New(section, opts)
 			Parent = window.PopupLayer,
 		})
 		utils.AddCorner(popupCard, 12)
-		local pStroke = utils.AddStroke(popupCard, theme:Get("WindowBorder"), 1, 0.7)
+		local pStroke = utils.AddStroke(popupCard, theme:Get("WindowBorder"), 1, theme:GetTransparency("WindowBorder"))
 		theme:Bind(pStroke, "Color", "WindowBorder")
+		theme:BindTransparency(pStroke, "Transparency", "WindowBorder")
 		theme:Bind(popupCard, "BackgroundColor3", "PopupBg")
+		theme:BindTransparency(popupCard, "BackgroundTransparency", "PopupBg")
+		if window.AddPopupShadow then
+			window:AddPopupShadow(popupCard, 12, 219)
+		end
 
 		local itemsHolder = utils.Create("Frame", {
 			Size = UDim2.new(1, 0, 0, 0),
@@ -226,7 +231,7 @@ function Toggle.New(section, opts)
 			openState = false
 			popupCard.Visible = false
 			input:SyncBackdrop()
-			utils.Tween(dotsIcon, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("TextMuted") })
+			utils.Tween(dotsIcon, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { ImageColor3 = theme:Get("TextMuted") })
 		end
 
 		input:RegisterPopup({
@@ -237,11 +242,11 @@ function Toggle.New(section, opts)
 		})
 
 		maid:Connect(dotsBtn.MouseEnter, function()
-			utils.Tween(dotsIcon, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("TextPrimary") })
+			utils.Tween(dotsIcon, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { ImageColor3 = theme:Get("TextPrimary") })
 		end)
 		maid:Connect(dotsBtn.MouseLeave, function()
 			if not openState then
-				utils.Tween(dotsIcon, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("TextMuted") })
+				utils.Tween(dotsIcon, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { ImageColor3 = theme:Get("TextMuted") })
 			end
 		end)
 		maid:Connect(dotsBtn.MouseButton1Click, function()
@@ -251,14 +256,17 @@ function Toggle.New(section, opts)
 			end
 			input:CloseAllPopups()
 			openState = true
+			local s = math.max(theme:GetScale(), 0.01)
 			local abs = dotsBtn.AbsolutePosition
 			local sz = dotsBtn.AbsoluteSize
-			popupCard.Position = UDim2.fromOffset(abs.X - 188, abs.Y + sz.Y + 2)
+			local ax, ay = abs.X / s, abs.Y / s
+			local ah = sz.Y / s
+			popupCard.Position = UDim2.fromOffset(ax - 188, ay + ah + 2)
 			popupCard.Visible = true
 			input:SyncBackdrop()
-			utils.Tween(dotsIcon, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("Accent") })
-			utils.Tween(popupCard, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-				Position = UDim2.fromOffset(abs.X - 188, abs.Y + sz.Y + 6),
+			utils.Tween(dotsIcon, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { ImageColor3 = theme:Get("Accent") })
+			utils.Tween(popupCard, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+				Position = UDim2.fromOffset(ax - 188, ay + ah + 6),
 			})
 		end)
 

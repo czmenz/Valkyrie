@@ -22,8 +22,8 @@ function Misc.NewSeparator(section, text)
 			Position = UDim2.new(0, 14, 0.5, 0),
 			Size = UDim2.new(1, -28, 0, 16),
 			BackgroundTransparency = 1,
-			Font = theme.BoldFont,
-			TextSize = 10,
+			Font = theme.RegularFont,
+			TextSize = theme.HeadingSize,
 			Text = string.upper(tostring(text)),
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Center,
@@ -36,11 +36,13 @@ function Misc.NewSeparator(section, text)
 			AnchorPoint = Vector2.new(0, 0.5),
 			Position = UDim2.new(0, 14, 0.5, 0),
 			Size = UDim2.new(1, -28, 0, 1),
+			BackgroundTransparency = theme:GetTransparency("Divider"),
 			BorderSizePixel = 0,
 			ZIndex = 6,
 			Parent = row,
 		})
 		theme:Bind(line, "BackgroundColor3", "Divider")
+		theme:BindTransparency(line, "BackgroundTransparency", "Divider")
 	end
 
 	return row
@@ -51,7 +53,7 @@ function Misc.NewLabel(section, text, color)
 	local utils = ctx.Utils
 	local theme = ctx.Theme
 
-	local row, lbl = section:CreateRowShell({ Text = tostring(text or "") }, 32)
+	local row, lbl = section:CreateRowShell({ Text = tostring(text or "") }, 37)
 	lbl.Size = UDim2.new(1, -28, 1, 0)
 	if typeof(color) == "Color3" then
 		lbl.TextColor3 = color

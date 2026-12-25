@@ -16,29 +16,31 @@ function TextBox.New(section, opts)
 	local finishedOnly = opts.Finished == true
 	local callback = opts.Callback
 
-	local row, titleLbl = section:CreateRowShell(opts, 34)
+	local row, titleLbl = section:CreateRowShell(opts, 37)
 	titleLbl.Size = UDim2.new(1, -158, 0, 18)
 
 	local frame = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -14, 0.5, 0),
 		Size = UDim2.fromOffset(134, 24),
-		BackgroundTransparency = 0.53,
+		BackgroundTransparency = theme:GetTransparency("ControlBg"),
 		BorderSizePixel = 0,
 		ZIndex = 7,
 		Parent = row,
 	})
 	utils.AddCorner(frame, 6)
-	local stroke = utils.AddStroke(frame, theme:Get("ControlBorder"), 1, 0.76)
+	local stroke = utils.AddStroke(frame, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
 	theme:Bind(stroke, "Color", "ControlBorder")
+	theme:BindTransparency(stroke, "Transparency", "ControlBorder")
 	theme:Bind(frame, "BackgroundColor3", "ControlBg")
+	theme:BindTransparency(frame, "BackgroundTransparency", "ControlBg")
 
 	local box = utils.Create("TextBox", {
 		Position = UDim2.fromOffset(8, 0),
 		Size = UDim2.new(1, -16, 1, 0),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 12,
+		Font = theme.RegularFont,
+		TextSize = theme.SmallTextSize,
 		Text = current,
 		PlaceholderText = placeholder,
 		ClearTextOnFocus = false,
@@ -85,11 +87,14 @@ function TextBox.New(section, opts)
 	end
 
 	maid:Connect(box.Focused, function()
-		utils.Tween(stroke, TweenInfo.new(0.15, Enum.EasingStyle.Quad), { Color = theme:Get("Accent"), Transparency = 0.2 })
+		utils.Tween(stroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { Color = theme:Get("Accent"), Transparency = 0.2 })
 	end)
 
 	maid:Connect(box.FocusLost, function()
-		utils.Tween(stroke, TweenInfo.new(0.15, Enum.EasingStyle.Quad), { Color = theme:Get("ControlBorder"), Transparency = 0.76 })
+		utils.Tween(stroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			Color = theme:Get("ControlBorder"),
+			Transparency = theme:GetTransparency("ControlBorder"),
+		})
 		self:Set(box.Text)
 	end)
 

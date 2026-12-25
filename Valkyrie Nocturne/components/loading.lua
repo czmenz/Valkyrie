@@ -1,6 +1,20 @@
 local Loading = {}
 Loading.__index = Loading
 
+local function computeStartupColors(accent, bg)
+	local ar = math.round(accent.R * 255) / 255
+	local ag = math.round(accent.G * 255) / 255
+	local ab = math.round(accent.B * 255) / 255
+	local quantized = Color3.new(ar, ag, ab)
+	local h, sat, high = quantized:ToHSV()
+	local lum = 0.299 * bg.R + 0.587 * bg.G + 0.114 * bg.B
+	local v = (lum < 0.5) and (0.094 + 2 * lum * 0.144) or (0.92 + 2 * (lum - 0.5) * 0.06)
+	local tintSat = (lum < 0.5) and (0.376 + sat * 0.2) or (0.05 + sat * 0.1)
+	local fill = Color3.fromHSV(h, math.clamp(tintSat, 0, 1), math.clamp(v, 0, 1))
+	local inner = Color3.fromHSV(h, math.clamp(sat * 0.9, 0, 1), math.clamp(high, 0, 1))
+	return fill, inner, quantized
+end
+
 function Loading.New(utils, theme, opts)
 	opts = opts or {}
 	local maid = utils.NewMaid()
@@ -8,8 +22,11 @@ function Loading.New(utils, theme, opts)
 
 	local title = tostring(opts.Title or "Nocturne")
 	local badgeState = theme:GetBadge()
-	local showBadge = opts.ShowBadge ~= nil and (opts.ShowBadge == true) or badgeState.Visible
-	local badgeText = tostring(opts.BadgeText or badgeState.Text or "NC")
+	local showBadge = badgeState.Visible
+	if opts.ShowBadge ~= nil then
+		showBadge = opts.ShowBadge == true
+	end
+	local badgeText = opts.BadgeText ~= nil and tostring(opts.BadgeText) or badgeState.Text
 
 	local screenGui = utils.Create("ScreenGui", {
 		Name = "ValkyrieNocturneLoading_" .. tostring(math.random(1000, 9999)),
@@ -29,35 +46,45 @@ function Loading.New(utils, theme, opts)
 		ZIndex = 10,
 		Parent = screenGui,
 	})
+	local wrapScale = utils.Create("UIScale", {
+		Scale = theme:GetScale(),
+		Parent = wrap,
+	})
+	theme:OnScaleChanged(function(s)
+		if wrapScale.Parent then
+			wrapScale.Scale = s
+		end
+	end)
 
 	local accent = theme:Get("Accent")
+	local fillCol, innerCol, outerCol = computeStartupColors(accent, theme:Get("OverlayBg"))
 	local haloOuter = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, 18, 1, 18),
-		BackgroundColor3 = accent,
+		Size = UDim2.new(1, 30, 1, 30),
+		BackgroundColor3 = outerCol,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 8,
 		Parent = wrap,
 	})
-	utils.AddCorner(haloOuter, 32)
+	utils.AddCorner(haloOuter, 39)
 
 	local haloInner = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, 8, 1, 8),
-		BackgroundColor3 = accent,
+		Size = UDim2.new(1, 12, 1, 12),
+		BackgroundColor3 = outerCol,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 9,
 		Parent = wrap,
 	})
-	utils.AddCorner(haloInner, 28)
+	utils.AddCorner(haloInner, 30)
 
 	local card = utils.Create("Frame", {
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = theme:Get("CapsuleBg"),
+		BackgroundColor3 = fillCol,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
@@ -65,17 +92,13 @@ function Loading.New(utils, theme, opts)
 		Parent = wrap,
 	})
 	utils.AddCorner(card, 24)
-	local cardStroke = utils.AddStroke(card, accent, 1.35, 1)
+	local cardStroke = utils.AddStroke(card, innerCol, 1.35, 1)
 
 	utils.Create("UIGradient", {
 		Rotation = 90,
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(36, 46, 72)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 18, 28)),
-		}),
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.12),
-			NumberSequenceKeypoint.new(1, 0.04),
+			ColorSequenceKeypoint.new(0, fillCol:Lerp(innerCol, 0.35)),
+			ColorSequenceKeypoint.new(1, fillCol),
 		}),
 		Parent = card,
 	})
@@ -123,7 +146,7 @@ function Loading.New(utils, theme, opts)
 		Size = UDim2.new(1, -(textLeft + 68), 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 14,
+		TextSize = theme.TitleSize,
 		Text = title,
 		TextColor3 = theme:Get("TextPrimary"),
 		TextTransparency = 1,
@@ -137,8 +160,8 @@ function Loading.New(utils, theme, opts)
 		Position = UDim2.new(1, -72, 0, 12),
 		Size = UDim2.fromOffset(56, 18),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 13,
+		Font = theme.RegularFont,
+		TextSize = theme.TextSize,
 		Text = "1 of 1",
 		TextColor3 = theme:Get("TextSecondary"),
 		TextTransparency = 1,
@@ -152,8 +175,8 @@ function Loading.New(utils, theme, opts)
 		Position = UDim2.fromOffset(textLeft, 33),
 		Size = UDim2.new(1, -(textLeft + 14), 0, 18),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 13,
+		Font = theme.RegularFont,
+		TextSize = theme.TextSize,
 		Text = tostring(opts.InitialText or "Initialization in progress"),
 		TextColor3 = theme:Get("TextSecondary"),
 		TextTransparency = 1,
@@ -164,20 +187,35 @@ function Loading.New(utils, theme, opts)
 		Parent = card,
 	})
 
-	local showInfo = TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	utils.Tween(wrap, showInfo, { Position = UDim2.new(1, -14, 0, 50) })
-	utils.Tween(haloOuter, showInfo, { BackgroundTransparency = 0.93 })
-	utils.Tween(haloInner, showInfo, { BackgroundTransparency = 0.86 })
-	utils.Tween(card, showInfo, { BackgroundTransparency = 0.22 })
-	utils.Tween(cardStroke, showInfo, { Transparency = 0.42 })
-	utils.Tween(tile, showInfo, { BackgroundTransparency = 0.22 })
+	local showInfo = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
+	utils.Tween(wrap, showInfo, { Position = UDim2.new(1, -10, 0, 10) })
+	utils.Tween(haloOuter, showInfo, { BackgroundTransparency = 0.92 })
+	utils.Tween(haloInner, showInfo, { BackgroundTransparency = 0.84 })
+	utils.Tween(card, showInfo, { BackgroundTransparency = 0.40 })
+	utils.Tween(cardStroke, showInfo, { Transparency = 0.65 })
+	utils.Tween(tile, showInfo, { BackgroundTransparency = 0.25 })
 	utils.Tween(badgeShadow, showInfo, { TextTransparency = 0 })
 	utils.Tween(badgeFront, showInfo, { TextTransparency = 0 })
-	utils.Tween(titleLbl, showInfo, { TextTransparency = 0.16 })
-	utils.Tween(counterLbl, showInfo, { TextTransparency = 0.2 })
+	utils.Tween(titleLbl, showInfo, { TextTransparency = 0.20 })
+	utils.Tween(counterLbl, showInfo, { TextTransparency = 0.20 })
 	utils.Tween(stepLbl, showInfo, { TextTransparency = 0 })
 
-	return setmetatable({
+	local startClock = os.clock()
+	local runService = utils.Services and utils.Services.RunService
+	if runService then
+		maid:Connect(runService.RenderStepped, function()
+			if not haloOuter.Parent then
+				return
+			end
+			local phase = ((os.clock() - startClock) % 1.5) / 1.5 * 6.283185482
+			local ox = math.cos(phase) * 4
+			local oy = math.sin(phase) * 4
+			haloOuter.Position = UDim2.new(0.5, ox, 0.5, oy)
+			haloInner.Position = UDim2.new(0.5, ox * 0.5, 0.5, oy * 0.5)
+		end)
+	end
+
+	local self = setmetatable({
 		Utils = utils,
 		Theme = theme,
 		Maid = maid,
@@ -194,6 +232,27 @@ function Loading.New(utils, theme, opts)
 		StepLabel = stepLbl,
 		Closed = false,
 	}, Loading)
+
+	local function syncBadge(bState)
+		if self.Closed or not tile.Parent then
+			return
+		end
+		local vis = bState.Visible
+		tile.Visible = vis
+		tile.BackgroundColor3 = bState.BgColor
+		badgeShadow.Text = bState.Text
+		badgeShadow.TextColor3 = bState.AccentColor
+		badgeFront.Text = bState.Text
+		badgeFront.TextColor3 = bState.TextColor
+		local left = vis and 70 or 18
+		titleLbl.Position = UDim2.fromOffset(left, 12)
+		titleLbl.Size = UDim2.new(1, -(left + 68), 0, 18)
+		stepLbl.Position = UDim2.fromOffset(left, 33)
+		stepLbl.Size = UDim2.new(1, -(left + 14), 0, 18)
+	end
+	theme:OnBadgeChanged(syncBadge)
+
+	return self
 end
 
 function Loading:SetStep(current, total, text)
@@ -244,8 +303,8 @@ function Loading:Finish()
 		return
 	end
 	self.Closed = true
-	local hideInfo = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
-	self.Utils.Tween(self.Wrap, hideInfo, { Position = UDim2.new(1, 330, 0, 50) })
+	local hideInfo = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
+	self.Utils.Tween(self.Wrap, hideInfo, { Position = UDim2.new(1, 330, 0, 10) })
 	self.Utils.Tween(self.HaloOuter, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.HaloInner, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.Card, hideInfo, { BackgroundTransparency = 1 })

@@ -1,6 +1,20 @@
 local Notifications = {}
 Notifications.__index = Notifications
 
+local function computeStartupColors(accent, bg)
+	local ar = math.round(accent.R * 255) / 255
+	local ag = math.round(accent.G * 255) / 255
+	local ab = math.round(accent.B * 255) / 255
+	local quantized = Color3.new(ar, ag, ab)
+	local h, sat, high = quantized:ToHSV()
+	local lum = 0.299 * bg.R + 0.587 * bg.G + 0.114 * bg.B
+	local v = (lum < 0.5) and (0.094 + 2 * lum * 0.144) or (0.92 + 2 * (lum - 0.5) * 0.06)
+	local tintSat = (lum < 0.5) and (0.376 + sat * 0.2) or (0.05 + sat * 0.1)
+	local fill = Color3.fromHSV(h, math.clamp(tintSat, 0, 1), math.clamp(v, 0, 1))
+	local inner = Color3.fromHSV(h, math.clamp(sat * 0.9, 0, 1), math.clamp(high, 0, 1))
+	return fill, inner, quantized
+end
+
 local function bindIcon(ctx, img, name)
 	if ctx.Icons and ctx.Icons.Bind then
 		ctx.Icons.Bind(img, name)
@@ -92,33 +106,34 @@ function Notifications:Notify(opts)
 		Parent = wrap,
 	})
 
+	local fillCol, innerCol, outerCol = computeStartupColors(accentCol, theme:Get("OverlayBg"))
 	local haloOuter = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, 16, 1, 16),
-		BackgroundColor3 = accentCol,
+		Size = UDim2.new(1, 30, 1, 30),
+		BackgroundColor3 = outerCol,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 121,
 		Parent = slide,
 	})
-	utils.AddCorner(haloOuter, radius + 8)
+	utils.AddCorner(haloOuter, radius + 15)
 
 	local haloInner = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, 6, 1, 6),
-		BackgroundColor3 = accentCol,
+		Size = UDim2.new(1, 12, 1, 12),
+		BackgroundColor3 = outerCol,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 122,
 		Parent = slide,
 	})
-	utils.AddCorner(haloInner, radius + 3)
+	utils.AddCorner(haloInner, radius + 6)
 
 	local card = utils.Create("Frame", {
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = theme:Get("CapsuleBg"),
+		BackgroundColor3 = fillCol,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
@@ -126,17 +141,13 @@ function Notifications:Notify(opts)
 		Parent = slide,
 	})
 	utils.AddCorner(card, radius)
-	local stroke = utils.AddStroke(card, accentCol, 1.25, 1)
+	local stroke = utils.AddStroke(card, innerCol, 1.25, 1)
 
 	utils.Create("UIGradient", {
 		Rotation = 90,
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(36, 46, 72)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 18, 28)),
-		}),
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.12),
-			NumberSequenceKeypoint.new(1, 0.04),
+			ColorSequenceKeypoint.new(0, fillCol:Lerp(innerCol, 0.35)),
+			ColorSequenceKeypoint.new(1, fillCol),
 		}),
 		Parent = card,
 	})
@@ -170,7 +181,7 @@ function Notifications:Notify(opts)
 		Size = content ~= "" and UDim2.new(1, -124, 0, 18) or UDim2.new(1, -86, 1, 0),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 14,
+		TextSize = theme.TitleSize,
 		Text = title,
 		TextColor3 = theme:Get("TextPrimary"),
 		TextTransparency = 1,
@@ -185,8 +196,8 @@ function Notifications:Notify(opts)
 		Position = UDim2.new(1, -54, 0, 12),
 		Size = UDim2.fromOffset(38, 18),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 12,
+		Font = theme.RegularFont,
+		TextSize = theme.SmallTextSize,
 		Text = tostring(math.round(duration * 10) / 10) .. "s",
 		TextColor3 = theme:Get("TextSecondary"),
 		TextTransparency = 1,
@@ -201,8 +212,8 @@ function Notifications:Notify(opts)
 		Position = UDim2.fromOffset(70, 33),
 		Size = UDim2.new(1, -86, 1, -43),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 13,
+		Font = theme.RegularFont,
+		TextSize = theme.TextSize,
 		Text = content,
 		TextColor3 = theme:Get("TextSecondary"),
 		TextTransparency = 1,
@@ -214,17 +225,17 @@ function Notifications:Notify(opts)
 		Parent = card,
 	})
 
-	local showInfo = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	local showInfo = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
 	utils.Tween(slide, showInfo, { Position = UDim2.fromOffset(0, 0) })
-	utils.Tween(haloOuter, showInfo, { BackgroundTransparency = 0.94 })
-	utils.Tween(haloInner, showInfo, { BackgroundTransparency = 0.87 })
-	utils.Tween(card, showInfo, { BackgroundTransparency = 0.22 })
-	utils.Tween(stroke, showInfo, { Transparency = 0.45 })
-	utils.Tween(tile, showInfo, { BackgroundTransparency = 0.22 })
+	utils.Tween(haloOuter, showInfo, { BackgroundTransparency = 0.92 })
+	utils.Tween(haloInner, showInfo, { BackgroundTransparency = 0.84 })
+	utils.Tween(card, showInfo, { BackgroundTransparency = 0.40 })
+	utils.Tween(stroke, showInfo, { Transparency = 0.65 })
+	utils.Tween(tile, showInfo, { BackgroundTransparency = 0.25 })
 	utils.Tween(badgeIcon, showInfo, { ImageTransparency = 0 })
-	utils.Tween(titleLbl, showInfo, { TextTransparency = 0.14 })
+	utils.Tween(titleLbl, showInfo, { TextTransparency = 0.20 })
 	if content ~= "" then
-		utils.Tween(durLbl, showInfo, { TextTransparency = 0.25 })
+		utils.Tween(durLbl, showInfo, { TextTransparency = 0.20 })
 		utils.Tween(bodyLbl, showInfo, { TextTransparency = 0 })
 	end
 
@@ -232,7 +243,7 @@ function Notifications:Notify(opts)
 		if not wrap.Parent then
 			return
 		end
-		local hideInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+		local hideInfo = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
 		utils.Tween(slide, hideInfo, { Position = UDim2.fromOffset(340, 0) })
 		utils.Tween(haloOuter, hideInfo, { BackgroundTransparency = 1 })
 		utils.Tween(haloInner, hideInfo, { BackgroundTransparency = 1 })

@@ -29,12 +29,13 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		Parent = container,
 	})
 	utils.AddCorner(swatchBtn, 4)
-	local swatchStroke = utils.AddStroke(swatchBtn, theme:Get("ControlBorder"), 1, 0.55)
+	local swatchStroke = utils.AddStroke(swatchBtn, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
 	theme:Bind(swatchStroke, "Color", "ControlBorder")
+	theme:BindTransparency(swatchStroke, "Transparency", "ControlBorder")
 
 	local popup = utils.Create("Frame", {
 		Size = UDim2.fromOffset(214, 240),
-		BackgroundTransparency = 0.04,
+		BackgroundTransparency = theme:GetTransparency("PopupBg"),
 		BorderSizePixel = 0,
 		Visible = false,
 		ClipsDescendants = true,
@@ -42,9 +43,14 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		Parent = window.PopupLayer,
 	})
 	utils.AddCorner(popup, 10)
-	local popStroke = utils.AddStroke(popup, theme:Get("ControlBorder"), 1, 0.55)
+	local popStroke = utils.AddStroke(popup, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
 	theme:Bind(popStroke, "Color", "ControlBorder")
+	theme:BindTransparency(popStroke, "Transparency", "ControlBorder")
 	theme:Bind(popup, "BackgroundColor3", "PopupBg")
+	theme:BindTransparency(popup, "BackgroundTransparency", "PopupBg")
+	if window.AddPopupShadow then
+		window:AddPopupShadow(popup, 10, 229)
+	end
 
 	local svFrame = utils.Create("TextButton", {
 		Position = UDim2.fromOffset(10, 10),
@@ -164,26 +170,28 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 	local hexBox = utils.Create("TextBox", {
 		Position = UDim2.fromOffset(10, 202),
 		Size = UDim2.fromOffset(92, 24),
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = theme:GetTransparency("ControlBg"),
 		BorderSizePixel = 0,
-		Font = theme.MonoFont,
-		TextSize = 11,
+		Font = theme.Font,
+		TextSize = theme.PickerTextSize,
 		ClearTextOnFocus = false,
 		ZIndex = 232,
 		Parent = popup,
 	})
 	utils.AddCorner(hexBox, 6)
-	local hexStroke = utils.AddStroke(hexBox, theme:Get("ControlBorder"), 1, 0.72)
+	local hexStroke = utils.AddStroke(hexBox, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
 	theme:Bind(hexStroke, "Color", "ControlBorder")
+	theme:BindTransparency(hexStroke, "Transparency", "ControlBorder")
 	theme:Bind(hexBox, "BackgroundColor3", "ControlBg")
+	theme:BindTransparency(hexBox, "BackgroundTransparency", "ControlBg")
 	theme:Bind(hexBox, "TextColor3", "TextPrimary")
 
 	local rgbLabel = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(108, 202),
 		Size = UDim2.fromOffset(96, 24),
 		BackgroundTransparency = 1,
-		Font = theme.MonoFont,
-		TextSize = 10,
+		Font = theme.Font,
+		TextSize = theme.PickerTextSize,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextYAlignment = Enum.TextYAlignment.Center,
 		ZIndex = 232,
@@ -342,13 +350,16 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		end
 		input:CloseAllPopups()
 		self.Open = true
+		local s = math.max(theme:GetScale(), 0.01)
 		local abs = swatchBtn.AbsolutePosition
 		local sz = swatchBtn.AbsoluteSize
-		popup.Position = UDim2.fromOffset(abs.X - 186, abs.Y + sz.Y + 2)
+		local ax, ay = abs.X / s, abs.Y / s
+		local ah = sz.Y / s
+		popup.Position = UDim2.fromOffset(ax - 186, ay + ah + 2)
 		popup.Visible = true
 		input:SyncBackdrop()
-		utils.Tween(popup, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = UDim2.fromOffset(abs.X - 186, abs.Y + sz.Y + 6),
+		utils.Tween(popup, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(ax - 186, ay + ah + 6),
 		})
 	end)
 
@@ -370,7 +381,7 @@ end
 
 function ColorPicker.New(section, opts)
 	opts = opts or {}
-	local row = section:CreateRowShell(opts, 34)
+	local row = section:CreateRowShell(opts, 37)
 	local holder = section.Ctx.Utils.Create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -14, 0.5, 0),

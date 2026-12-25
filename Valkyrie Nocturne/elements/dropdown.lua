@@ -44,14 +44,14 @@ function Dropdown.New(section, opts)
 		end
 	end
 
-	local row, titleLbl = section:CreateRowShell(opts, 34)
+	local row, titleLbl = section:CreateRowShell(opts, 37)
 	titleLbl.Size = UDim2.new(1, -158, 0, 18)
 
 	local boxBtn = utils.Create("TextButton", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -14, 0.5, 0),
 		Size = UDim2.fromOffset(134, 24),
-		BackgroundTransparency = 0.53,
+		BackgroundTransparency = theme:GetTransparency("ControlBg"),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
 		Text = "",
@@ -59,15 +59,17 @@ function Dropdown.New(section, opts)
 		Parent = row,
 	})
 	utils.AddCorner(boxBtn, 6)
-	local boxStroke = utils.AddStroke(boxBtn, theme:Get("ControlBorder"), 1, 0.76)
+	local boxStroke = utils.AddStroke(boxBtn, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
 	theme:Bind(boxStroke, "Color", "ControlBorder")
+	theme:BindTransparency(boxStroke, "Transparency", "ControlBorder")
 	theme:Bind(boxBtn, "BackgroundColor3", "ControlBg")
+	theme:BindTransparency(boxBtn, "BackgroundTransparency", "ControlBg")
 
 	local valueLbl = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(8, 0),
 		Size = UDim2.new(1, -24, 1, 0),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
+		Font = theme.RegularFont,
 		TextSize = theme.TextSize,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -91,7 +93,7 @@ function Dropdown.New(section, opts)
 
 	local popupCard = utils.Create("Frame", {
 		Size = UDim2.fromOffset(134, 10),
-		BackgroundTransparency = 0.05,
+		BackgroundTransparency = theme:GetTransparency("PopupBg"),
 		BorderSizePixel = 0,
 		Visible = false,
 		ClipsDescendants = true,
@@ -99,9 +101,14 @@ function Dropdown.New(section, opts)
 		Parent = window.PopupLayer,
 	})
 	utils.AddCorner(popupCard, 8)
-	local popupStroke = utils.AddStroke(popupCard, theme:Get("ControlBorder"), 1, 0.6)
+	local popupStroke = utils.AddStroke(popupCard, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
 	theme:Bind(popupStroke, "Color", "ControlBorder")
+	theme:BindTransparency(popupStroke, "Transparency", "ControlBorder")
 	theme:Bind(popupCard, "BackgroundColor3", "PopupBg")
+	theme:BindTransparency(popupCard, "BackgroundTransparency", "PopupBg")
+	if window.AddPopupShadow then
+		window:AddPopupShadow(popupCard, 8, 209)
+	end
 
 	local popupScroll = utils.Create("ScrollingFrame", {
 		Position = UDim2.fromOffset(4, 4),
@@ -190,7 +197,7 @@ function Dropdown.New(section, opts)
 				Position = UDim2.fromOffset(8, 0),
 				Size = UDim2.new(1, -24, 1, 0),
 				BackgroundTransparency = 1,
-				Font = theme.Font,
+				Font = theme.RegularFont,
 				TextSize = theme.TextSize,
 				Text = optKey,
 				TextTruncate = Enum.TextTruncate.AtEnd,
@@ -219,10 +226,10 @@ function Dropdown.New(section, opts)
 
 			maid:Connect(itemBtn.MouseEnter, function()
 				itemBtn.BackgroundColor3 = theme:Get("ControlHover")
-				utils.Tween(itemBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.25 })
+				utils.Tween(itemBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { BackgroundTransparency = 0.25 })
 			end)
 			maid:Connect(itemBtn.MouseLeave, function()
-				utils.Tween(itemBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+				utils.Tween(itemBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { BackgroundTransparency = 1 })
 			end)
 			maid:Connect(itemBtn.MouseButton1Click, function()
 				if self.Multi then
@@ -245,26 +252,30 @@ function Dropdown.New(section, opts)
 		input:CloseAllPopups()
 		self.Open = true
 		self._animToken += 1
+		local s = math.max(theme:GetScale(), 0.01)
 		local absPos = boxBtn.AbsolutePosition
 		local absSize = boxBtn.AbsoluteSize
+		local ax, ay = absPos.X / s, absPos.Y / s
+		local aw, ah = absSize.X / s, absSize.Y / s
 		local count = math.max(#self.Values, 1)
 		local rawH = count * 26 + 8
 		local maxH = 176
 		local targetH = math.min(rawH, maxH)
 		popupScroll.ScrollBarThickness = (rawH > maxH) and 2 or 0
 
-		popupCard.Position = UDim2.fromOffset(absPos.X, absPos.Y + absSize.Y + 1)
-		popupCard.Size = UDim2.fromOffset(absSize.X, targetH)
+		popupCard.Position = UDim2.fromOffset(ax, ay + ah + 1)
+		popupCard.Size = UDim2.fromOffset(aw, targetH)
 		popupCard.Visible = true
 		input:SyncBackdrop()
 
-		utils.Tween(popupCard, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = UDim2.fromOffset(absPos.X, absPos.Y + absSize.Y + 4),
+		local info = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
+		utils.Tween(popupCard, info, {
+			Position = UDim2.fromOffset(ax, ay + ah + 4),
 		})
-		utils.Tween(arrowIcon, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		utils.Tween(arrowIcon, info, {
 			Rotation = 180,
 		})
-		utils.Tween(boxStroke, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+		utils.Tween(boxStroke, info, {
 			Color = theme:Get("Accent"),
 			Transparency = 0.2,
 		})
@@ -278,12 +289,13 @@ function Dropdown.New(section, opts)
 		self._animToken += 1
 		input:SyncBackdrop()
 		popupCard.Visible = false
-		utils.Tween(arrowIcon, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+		local info = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
+		utils.Tween(arrowIcon, info, {
 			Rotation = 0,
 		})
-		utils.Tween(boxStroke, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+		utils.Tween(boxStroke, info, {
 			Color = theme:Get("ControlBorder"),
-			Transparency = 0.76,
+			Transparency = theme:GetTransparency("ControlBorder"),
 		})
 	end
 
@@ -338,10 +350,16 @@ function Dropdown.New(section, opts)
 	})
 
 	maid:Connect(boxBtn.MouseEnter, function()
-		utils.Tween(boxBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.3 })
+		utils.Tween(boxBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			BackgroundColor3 = theme:Get("ControlHover"),
+			BackgroundTransparency = theme:GetTransparency("ControlHover"),
+		})
 	end)
 	maid:Connect(boxBtn.MouseLeave, function()
-		utils.Tween(boxBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.53 })
+		utils.Tween(boxBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			BackgroundColor3 = theme:Get("ControlBg"),
+			BackgroundTransparency = theme:GetTransparency("ControlBg"),
+		})
 	end)
 	maid:Connect(boxBtn.MouseButton1Click, function()
 		if self.Open then

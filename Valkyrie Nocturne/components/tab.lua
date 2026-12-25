@@ -19,7 +19,7 @@ function Tab.NewCategory(window, title, order)
 
 	local wrapper = utils.Create("Frame", {
 		Name = "Category_" .. tostring(title),
-		Size = UDim2.new(1, 0, 0, 20),
+		Size = UDim2.new(1, 0, 0, 15),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		LayoutOrder = order,
@@ -28,11 +28,11 @@ function Tab.NewCategory(window, title, order)
 	})
 
 	local headerLabel = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(6, 2),
-		Size = UDim2.new(1, -12, 0, 14),
+		Position = UDim2.fromOffset(10, 0),
+		Size = UDim2.new(1, -10, 0, 10),
 		BackgroundTransparency = 1,
-		Font = theme.BoldFont,
-		TextSize = 10,
+		Font = theme.RegularFont,
+		TextSize = theme.HeadingSize,
 		Text = string.upper(tostring(title or "GENERAL")),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
@@ -42,7 +42,7 @@ function Tab.NewCategory(window, title, order)
 	theme:Bind(headerLabel, "TextColor3", "CategoryText")
 
 	local itemsHolder = utils.Create("Frame", {
-		Position = UDim2.fromOffset(0, 20),
+		Position = UDim2.fromOffset(0, 15),
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
@@ -51,7 +51,7 @@ function Tab.NewCategory(window, title, order)
 	})
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 3),
+		Padding = UDim.new(0, 5),
 		Parent = itemsHolder,
 	})
 
@@ -96,7 +96,7 @@ function Tab.New(window, category, name, order, opts)
 
 	local rowIcon = utils.Create("ImageLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 12, 0.5, 0),
+		Position = UDim2.new(0, 10, 0.5, 0),
 		Size = UDim2.fromOffset(14, 14),
 		BackgroundTransparency = 1,
 		ZIndex = 8,
@@ -106,11 +106,11 @@ function Tab.New(window, category, name, order, opts)
 
 	local rowLabel = utils.Create("TextLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 34, 0.5, 0),
-		Size = UDim2.new(1, -42, 0, 18),
+		Position = UDim2.new(0, 35, 0.5, 0),
+		Size = UDim2.new(1, -45, 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
-		TextSize = 13,
+		TextSize = theme.TextSize,
 		Text = tostring(name),
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -136,22 +136,22 @@ function Tab.New(window, category, name, order, opts)
 	theme:Bind(pageScroll, "ScrollBarImageColor3", "TextMuted")
 
 	local columnsHolder = utils.Create("Frame", {
-		Position = UDim2.fromOffset(11, 8),
-		Size = UDim2.new(1, -22, 0, 0),
+		Position = UDim2.fromOffset(15, 15),
+		Size = UDim2.new(1, -30, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 3,
 		Parent = pageScroll,
 	})
 	utils.Create("UIPadding", {
-		PaddingBottom = UDim.new(0, 16),
+		PaddingBottom = UDim.new(0, 15),
 		Parent = columnsHolder,
 	})
 
 	local leftColumn = utils.Create("Frame", {
 		Name = "LeftColumn",
 		Position = UDim2.fromOffset(0, 0),
-		Size = UDim2.fromOffset(301, 0),
+		Size = UDim2.fromOffset(293, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 3,
@@ -159,14 +159,14 @@ function Tab.New(window, category, name, order, opts)
 	})
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 12),
+		Padding = UDim.new(0, 15),
 		Parent = leftColumn,
 	})
 
 	local rightColumn = utils.Create("Frame", {
 		Name = "RightColumn",
-		Position = UDim2.fromOffset(311, 0),
-		Size = UDim2.fromOffset(296, 0),
+		Position = UDim2.fromOffset(308, 0),
+		Size = UDim2.fromOffset(292, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 3,
@@ -174,7 +174,7 @@ function Tab.New(window, category, name, order, opts)
 	})
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 12),
+		Padding = UDim.new(0, 15),
 		Parent = rightColumn,
 	})
 
@@ -196,25 +196,28 @@ function Tab.New(window, category, name, order, opts)
 		_rightCount = 0,
 	}, Tab)
 
+	local hovered = false
 	local function refreshColors(animate)
+		local anim = self.Active and 1 or (hovered and 0.5 or 0)
 		local targetBg = theme:Get("SidebarActive")
-		local targetTxt = self.Active and theme:Get("TextPrimary") or theme:Get("TextSecondary")
-		local targetIcon = self.Active and theme:Get("Accent") or theme:Get("TextMuted")
-		local targetTransp = self.Active and 0.5 or 1
+		local targetTxt = theme:Get("TextRow"):Lerp(theme:Get("TextPrimary"), anim)
+		local targetIcon = theme:Get("TextRow"):Lerp(theme:Get("Accent"), anim)
+		local targetTxtTrans = 0.4 * (1 - anim)
+		local targetTransp = 1 - theme:GetAlpha("SidebarActive") * 0.4 * anim
 
 		if animate then
 			local info = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
-			if self.Active then
-				rowBtn.BackgroundColor3 = targetBg
-			end
+			rowBtn.BackgroundColor3 = targetBg
 			utils.Tween(rowBtn, info, { BackgroundTransparency = targetTransp })
-			utils.Tween(rowLabel, info, { TextColor3 = targetTxt })
-			utils.Tween(rowIcon, info, { ImageColor3 = targetIcon })
+			utils.Tween(rowLabel, info, { TextColor3 = targetTxt, TextTransparency = targetTxtTrans })
+			utils.Tween(rowIcon, info, { ImageColor3 = targetIcon, ImageTransparency = targetTxtTrans })
 		else
 			rowBtn.BackgroundTransparency = targetTransp
 			rowBtn.BackgroundColor3 = targetBg
 			rowLabel.TextColor3 = targetTxt
+			rowLabel.TextTransparency = targetTxtTrans
 			rowIcon.ImageColor3 = targetIcon
+			rowIcon.ImageTransparency = targetTxtTrans
 		end
 	end
 
@@ -235,15 +238,16 @@ function Tab.New(window, category, name, order, opts)
 	end)
 
 	maid:Connect(rowBtn.MouseEnter, function()
+		hovered = true
 		if not self.Active then
-			rowBtn.BackgroundColor3 = theme:Get("SidebarHover")
-			utils.Tween(rowBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.65 })
+			refreshColors(true)
 		end
 	end)
 
 	maid:Connect(rowBtn.MouseLeave, function()
+		hovered = false
 		if not self.Active then
-			utils.Tween(rowBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+			refreshColors(true)
 		end
 	end)
 
@@ -269,11 +273,11 @@ function Tab:Select(instant)
 
 	win.ActiveTab = self
 	if not instant and self.ColumnsHolder then
-		self.ColumnsHolder.Position = UDim2.fromOffset(11, 18)
+		self.ColumnsHolder.Position = UDim2.fromOffset(15, 25)
 		utils.Tween(
 			self.ColumnsHolder,
 			TweenInfo.new(0.15, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out),
-			{ Position = UDim2.fromOffset(11, 8) }
+			{ Position = UDim2.fromOffset(15, 15) }
 		)
 	end
 	if win.SearchInput and win.SearchInput.Text ~= "" then

@@ -18,7 +18,7 @@ function Slider.New(section, opts)
 	local currentVal = math.clamp(tonumber(opts.Default) or minVal, minVal, maxVal)
 	local callback = opts.Callback
 
-	local row, titleLbl = section:CreateRowShell(opts, 34)
+	local row, titleLbl = section:CreateRowShell(opts, 37)
 	titleLbl.Size = UDim2.new(1, -162, 0, 18)
 
 	local rightGroup = utils.Create("Frame", {
@@ -34,21 +34,23 @@ function Slider.New(section, opts)
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, 0, 0.5, 0),
 		Size = UDim2.fromOffset(44, 22),
-		BackgroundTransparency = 0.53,
+		BackgroundTransparency = theme:GetTransparency("ControlBg"),
 		BorderSizePixel = 0,
 		ZIndex = 7,
 		Parent = rightGroup,
 	})
 	utils.AddCorner(valBoxFrame, 6)
-	local valStroke = utils.AddStroke(valBoxFrame, theme:Get("ControlBorder"), 1, 0.76)
+	local valStroke = utils.AddStroke(valBoxFrame, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
 	theme:Bind(valStroke, "Color", "ControlBorder")
+	theme:BindTransparency(valStroke, "Transparency", "ControlBorder")
 	theme:Bind(valBoxFrame, "BackgroundColor3", "ControlBg")
+	theme:BindTransparency(valBoxFrame, "BackgroundTransparency", "ControlBg")
 
 	local valBox = utils.Create("TextBox", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 11,
+		Font = theme.RegularFont,
+		TextSize = theme.SmallTextSize,
 		ClearTextOnFocus = false,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextYAlignment = Enum.TextYAlignment.Center,
@@ -72,13 +74,14 @@ function Slider.New(section, opts)
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 0, 0.5, 0),
 		Size = UDim2.new(1, 0, 0, 4),
-		BackgroundTransparency = 0.71,
+		BackgroundTransparency = theme:GetTransparency("SliderTrack"),
 		BorderSizePixel = 0,
 		ZIndex = 6,
 		Parent = hitArea,
 	})
 	utils.AddCorner(track, 999)
 	theme:Bind(track, "BackgroundColor3", "SliderTrack")
+	theme:BindTransparency(track, "BackgroundTransparency", "SliderTrack")
 
 	local fill = utils.Create("Frame", {
 		Size = UDim2.new(0, 0, 1, 0),
@@ -87,7 +90,7 @@ function Slider.New(section, opts)
 		Parent = track,
 	})
 	utils.AddCorner(fill, 999)
-	theme:Bind(fill, "BackgroundColor3", "Accent")
+	theme:Bind(fill, "BackgroundColor3", "SliderFill")
 
 	local thumb = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -123,7 +126,7 @@ function Slider.New(section, opts)
 		local alpha = math.clamp((self.Value - self.Min) / span, 0, 1)
 		valBox.Text = formatValue(self.Value)
 		if animate then
-			local info = TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			local info = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
 			utils.Tween(fill, info, { Size = UDim2.new(alpha, 0, 1, 0) })
 			utils.Tween(thumb, info, { Position = UDim2.new(alpha, 0, 0.5, 0) })
 		else
@@ -172,7 +175,7 @@ function Slider.New(section, opts)
 		if inputObj.UserInputType == Enum.UserInputType.MouseButton1 then
 			dragging = true
 			updateFromX(inputObj.Position.X)
-			utils.Tween(thumb, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Size = UDim2.fromOffset(14, 14) })
+			utils.Tween(thumb, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(14, 14) })
 		end
 	end)
 
@@ -185,7 +188,7 @@ function Slider.New(section, opts)
 		maid:Connect(uis.InputEnded, function(inputObj)
 			if dragging and inputObj.UserInputType == Enum.UserInputType.MouseButton1 then
 				dragging = false
-				utils.Tween(thumb, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Size = UDim2.fromOffset(12, 12) })
+				utils.Tween(thumb, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(12, 12) })
 			end
 		end)
 	end

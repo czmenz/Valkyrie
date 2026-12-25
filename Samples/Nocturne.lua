@@ -27,12 +27,18 @@ local Window = Nocturne:Init({
 	Title = "Nocturne",
 	Subtitle = "Valkyrie Nocturne",
 	Username = "Nocturne",
-	UserSub = "LifeTime",
+	UserSub = "Lifetime",
+	SubscriptionEnd = os.time() + 157680001,
+	LifetimeText = "Lifetime",
+	Branch = "Main",
+	Updated = "Sep 16 2026",
+	AboutFooter = "Valkyrie Nocturne",
 	Badge = NocturneBadge,
 	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieNocturne",
 	Accent = Color3.fromRGB(79, 125, 255),
 	Scale = 1,
+	WindowsScale = 1,
 	AutoUnlockMouse = true,
 	Watermark = true,
 	KeybindList = true,
@@ -287,6 +293,41 @@ MiscLeft:AddList({
 			Window:SetAccent(col)
 		end,
 	},
+	{
+		Type = "Dropdown",
+		Text = "Watermark Density",
+		Values = { "Compact", "Default", "Spacious" },
+		Default = "Default",
+		Callback = function(v)
+			Window:SetWatermarkDensity(v)
+		end,
+	},
+	{
+		Type = "Dropdown",
+		Text = "Hotkeys Style",
+		Values = { "Default", "Inverted" },
+		Default = "Default",
+		Callback = function(v)
+			Window:SetHotkeysStyle(v)
+		end,
+	},
+	{
+		Type = "Toggle",
+		Text = "Show NC Badge",
+		Default = true,
+		Callback = function(v)
+			Window:SetBadge({ Visible = v })
+		end,
+	},
+	{
+		Type = "TextBox",
+		Text = "Badge Text",
+		Default = "NC",
+		Finished = true,
+		Callback = function(v)
+			Window:SetBadge({ Text = v })
+		end,
+	},
 })
 
 local ConfigSec = MiscTab:AddRightSection("CONFIGURATION")
@@ -335,6 +376,40 @@ ConfigSec:AddButton({
 			Content = ok and ("Loaded '" .. tostring(res) .. "'") or tostring(res),
 			Type = ok and "Success" or "Danger",
 		})
+	end,
+})
+
+ConfigSec:AddButton({
+	Text = "Duplicate",
+	Callback = function()
+		local ok, res = Window:DuplicateConfig(SelectedConfig)
+		CfgDrop:SetValues(Window:ListConfigs())
+		Window:Notify({
+			Title = "Nocturne",
+			Content = ok and ("Duplicated as '" .. tostring(res.name) .. "'") or tostring(res),
+			Type = ok and "Success" or "Warning",
+		})
+	end,
+}):AddButton({
+	Text = "Share Code",
+	Callback = function()
+		local code, err = Window:ExportPreset(SelectedConfig, false)
+		if code and type(setclipboard) == "function" then
+			pcall(setclipboard, code)
+		end
+		Window:Notify({
+			Title = "Nocturne",
+			Content = code and "Share code copied to clipboard" or tostring(err),
+			Type = code and "Success" or "Danger",
+		})
+	end,
+})
+
+ConfigSec:AddToggle({
+	Text = "Automatic Save",
+	Default = false,
+	Callback = function(v)
+		Window:SetAutosave(v)
 	end,
 })
 

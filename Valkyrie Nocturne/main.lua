@@ -119,7 +119,7 @@ function Nocturne.Loading(arg1, arg2)
 	if typeof(opts.Accent) == "Color3" then
 		themeOverrides.Accent = opts.Accent
 	end
-	local theme = ThemeMod.New(themeOverrides, opts.ThemeMode or "Dark", opts.Badge, opts.Scale)
+	local theme = ThemeMod.New(themeOverrides, opts.ThemeMode or "Dark", opts.Badge, opts.Scale, opts.WindowsScale)
 
 	local loader = LoadingMod.New(Utils, theme, opts)
 	local steps = opts.Steps or opts.Texts
@@ -174,7 +174,7 @@ function Nocturne.Init(arg1, arg2)
 	if typeof(initOpts.Accent) == "Color3" then
 		themeOverrides.Accent = initOpts.Accent
 	end
-	local theme = ThemeMod.New(themeOverrides, initOpts.ThemeMode or "Dark", initOpts.Badge, initOpts.Scale)
+	local theme = ThemeMod.New(themeOverrides, initOpts.ThemeMode or "Dark", initOpts.Badge, initOpts.Scale, initOpts.WindowsScale)
 	local input = InputMod.New(Utils)
 	local config = ConfigMod.New(Utils, input, initOpts.ConfigFolder or "ValkyrieNocturne")
 	config:AttachTheme(theme)
@@ -237,8 +237,23 @@ function Nocturne.Init(arg1, arg2)
 		function win:SetWatermarkText(text)
 			return Library:SetWatermarkText(text)
 		end
+		function win:SetWatermarkDensity(density)
+			return Library:SetWatermarkDensity(density)
+		end
+		function win:SetWatermarkPosition(pos)
+			return Library:SetWatermarkPosition(pos)
+		end
 		function win:SetKeybindListVisible(state)
 			return Library:SetKeybindListVisible(state)
+		end
+		function win:SetHotkeysStyle(style)
+			return Library:SetHotkeysStyle(style)
+		end
+		function win:SetHotkeysRightAligned(enabled)
+			return Library:SetHotkeysRightAligned(enabled)
+		end
+		function win:SetHotkeysDynamicHeader(enabled)
+			return Library:SetHotkeysDynamicHeader(enabled)
 		end
 		function win:SetSpectatorsVisible(state)
 			return Library:SetSpectatorsVisible(state)
@@ -255,11 +270,17 @@ function Nocturne.Init(arg1, arg2)
 		function win:SetBadge(opts)
 			return Library:SetBadge(opts)
 		end
+		function win:ResetBadge()
+			return Library:ResetBadge()
+		end
 		function win:GetBadge()
 			return Library:GetBadge()
 		end
 		function win:SetScale(scale)
 			return Library:SetScale(scale)
+		end
+		function win:SetWindowsScale(scale)
+			return Library:SetWindowsScale(scale)
 		end
 		function win:SetBlurEnabled(state)
 			if self.SetMenuBlur then
@@ -283,6 +304,24 @@ function Nocturne.Init(arg1, arg2)
 		end
 		function win:LoadAutoload()
 			return Library:LoadAutoload()
+		end
+		function win:ExportPreset(nameOrId, oneTime)
+			return Library:ExportPreset(nameOrId, oneTime)
+		end
+		function win:ImportPreset(code)
+			return Library:ImportPreset(code)
+		end
+		function win:DuplicateConfig(nameOrId)
+			return Library:DuplicateConfig(nameOrId)
+		end
+		function win:RenameConfig(idOrName, newName)
+			return Library:RenameConfig(idOrName, newName)
+		end
+		function win:SetAutosave(enabled)
+			return Library:SetAutosave(enabled)
+		end
+		function win:SetSort(mode)
+			return Library:SetSort(mode)
 		end
 		function win:Unload()
 			return Library:Unload()
@@ -324,9 +363,39 @@ function Nocturne.Init(arg1, arg2)
 		end
 	end
 
+	function Library:SetWatermarkDensity(density)
+		if self.Overlays then
+			self.Overlays:SetWatermarkDensity(density)
+		end
+	end
+
+	function Library:SetWatermarkPosition(pos)
+		if self.Overlays then
+			self.Overlays:SetWatermarkPosition(pos)
+		end
+	end
+
 	function Library:SetKeybindListVisible(state)
 		if self.Overlays then
 			self.Overlays:SetKeybindListVisible(state)
+		end
+	end
+
+	function Library:SetHotkeysStyle(style)
+		if self.Overlays then
+			self.Overlays:SetHotkeysStyle(style)
+		end
+	end
+
+	function Library:SetHotkeysRightAligned(enabled)
+		if self.Overlays then
+			self.Overlays:SetHotkeysRightAligned(enabled)
+		end
+	end
+
+	function Library:SetHotkeysDynamicHeader(enabled)
+		if self.Overlays then
+			self.Overlays:SetHotkeysDynamicHeader(enabled)
 		end
 	end
 
@@ -354,12 +423,20 @@ function Nocturne.Init(arg1, arg2)
 		self.Theme:SetBadge(opts)
 	end
 
+	function Library:ResetBadge()
+		self.Theme:ResetBadge()
+	end
+
 	function Library:GetBadge()
 		return self.Theme:GetBadge()
 	end
 
 	function Library:SetScale(scale)
 		self.Theme:SetScale(scale)
+	end
+
+	function Library:SetWindowsScale(scale)
+		self.Theme:SetWindowsScale(scale)
 	end
 
 	function Library:SaveConfig(name)
@@ -386,6 +463,30 @@ function Nocturne.Init(arg1, arg2)
 		return self.Config:LoadAutoload()
 	end
 
+	function Library:ExportPreset(nameOrId, oneTime)
+		return self.Config:Share(nameOrId, oneTime)
+	end
+
+	function Library:ImportPreset(code)
+		return self.Config:Import(code)
+	end
+
+	function Library:DuplicateConfig(nameOrId)
+		return self.Config:Duplicate(nameOrId)
+	end
+
+	function Library:RenameConfig(idOrName, newName)
+		return self.Config:Rename(idOrName, newName)
+	end
+
+	function Library:SetAutosave(enabled)
+		return self.Config:SetAutomatic(enabled)
+	end
+
+	function Library:SetSort(mode)
+		return self.Config:SetSort(mode)
+	end
+
 	function Library:Unload()
 		if self.Unloaded then
 			return
@@ -406,6 +507,11 @@ function Nocturne.Init(arg1, arg2)
 			Subtitle = initOpts.Subtitle,
 			Username = initOpts.Username,
 			UserSub = initOpts.UserSub,
+			SubscriptionEnd = initOpts.SubscriptionEnd,
+			LifetimeText = initOpts.LifetimeText,
+			Branch = initOpts.Branch,
+			Updated = initOpts.Updated,
+			AboutFooter = initOpts.AboutFooter,
 			Size = initOpts.Size,
 			Position = initOpts.Position,
 			ToggleKey = initOpts.ToggleKey,

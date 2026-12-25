@@ -22,6 +22,102 @@ local ALIASES = {
 	gear = "cog",
 	options = "settings",
 	sidebar = "sidebar",
+	rage = "crosshair",
+	legit = "shield",
+	visuals = "eye",
+	players = "user",
+	world = "globe",
+	inventory = "layers",
+	package = "layers",
+	misc = "sliders-horizontal",
+	miscellaneous = "sliders-horizontal",
+	extensions = "puzzle",
+	language = "globe",
+	menuscale = "sliders-horizontal",
+	espscale = "eye",
+	windowsscale = "sidebar",
+	units = "sliders-horizontal",
+	style = "palette",
+	safemode = "shield",
+	synchronization = "refresh-cw",
+	developermode = "sliders-horizontal",
+	about = "info",
+	chat = "message-square",
+	trash = "trash-2",
+	edit = "edit-2",
+	["more"] = "more-horizontal",
+	["bar-chart"] = "bar-chart-2",
+	["0xf05b"] = "crosshair",
+	["0xf8cc"] = "shield",
+	["0xf03e"] = "eye",
+	["0xf5fd"] = "layers",
+	["0xf3f0"] = "sliders-horizontal",
+	["0xf007"] = "user",
+	["0xf7a2"] = "globe",
+	["0xe443"] = "puzzle",
+	["0xf0ac"] = "globe",
+	["0xf88e"] = "sliders-horizontal",
+	["0xf894"] = "eye",
+	["0xf2d2"] = "sidebar",
+	["0xf61c"] = "sliders-horizontal",
+	["0xf576"] = "palette",
+	["0xe247"] = "shield",
+	["0xe23e"] = "refresh-cw",
+	["0xf7ea"] = "sliders-horizontal",
+	["0xf1f9"] = "info",
+	["0xf086"] = "message-square",
+	["0xf14d"] = "external-link",
+	["0xf105"] = "chevron-right",
+	["0xf107"] = "chevron-down",
+	["0xf0c7"] = "save",
+	["0xf00c"] = "check",
+	["0xf002"] = "search",
+	["0xf00d"] = "x",
+	["0xf141"] = "more-horizontal",
+	["0xf142"] = "more-vertical",
+	["0xf0c2"] = "cloud",
+	["0xf0e2"] = "rotate-ccw",
+	["0xf2ed"] = "trash-2",
+	["0xf055"] = "plus",
+	["0xf067"] = "plus",
+	["0xf0dc"] = "arrow-up-down",
+	["0xf160"] = "arrow-up-down",
+	["0xf064"] = "share",
+	["0xf1e0"] = "share",
+	["0xf0c1"] = "link",
+	["0xf0c5"] = "copy",
+	["0xf021"] = "refresh-cw",
+	["0xf185"] = "sun",
+	["0xf186"] = "moon",
+	["0xf53f"] = "palette",
+	["0xf03a"] = "list",
+	["0xf11c"] = "keyboard",
+	["0xf084"] = "key",
+	["0xf080"] = "bar-chart-2",
+	["0xf017"] = "clock",
+	["0xf05a"] = "info",
+	["0xf304"] = "edit-2",
+	["0xf005"] = "star",
+	["0xf0f3"] = "bell",
+	["0xf071"] = "alert-triangle",
+	["0xe197"] = "plus",
+	["0xf1d8"] = "share",
+}
+
+local FALLBACK_ALIASES = {
+	["trash-2"] = "trash",
+	["edit-2"] = "edit",
+	["sliders-horizontal"] = "sliders",
+	["more-horizontal"] = "more",
+	["bar-chart-2"] = "bar-chart",
+	["rotate-ccw"] = "rotate-cw",
+	["alert-triangle"] = "triangle-alert",
+	crosshair = "target",
+	puzzle = "box",
+	palette = "paintbrush",
+	["message-square"] = "message-circle",
+	["external-link"] = "arrow-up-right",
+	["arrow-up-down"] = "chevrons-up-down",
 }
 
 local CACHE_FILE = "ValkyrieNocturne/lucide_cache.txt"
@@ -142,8 +238,15 @@ local function resolveFromMap(map, name)
 	end
 
 	local rawClean = cleanIconKey(name)
+	if utf8 and type(utf8.codepoint) == "function" then
+		local okCp, cp = pcall(utf8.codepoint, name)
+		if okCp and type(cp) == "number" and cp >= 0xE000 and cp <= 0xF8FF then
+			rawClean = string.format("0x%04x", cp)
+		end
+	end
 	local aliased = ALIASES[rawClean] or rawClean
-	return map[rawClean] or map[aliased] or map["layers"] or ""
+	local fallback = FALLBACK_ALIASES[aliased]
+	return map[rawClean] or map[aliased] or (fallback and map[fallback]) or map["layers"] or ""
 end
 
 local function flushBindings()

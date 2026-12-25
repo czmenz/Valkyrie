@@ -8,7 +8,7 @@ function Button.New(section, opts)
 	local theme = ctx.Theme
 	local maid = ctx.Maid
 
-	local row = section:CreateRowShell(opts, 34)
+	local row = section:CreateRowShell(opts, 37)
 	for _, child in ipairs(row:GetChildren()) do
 		if child:IsA("TextLabel") then
 			child:Destroy()
@@ -28,62 +28,52 @@ function Button.New(section, opts)
 
 	local mainBtn = utils.Create("TextButton", {
 		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = isPrimary and 0 or 0.53,
+		BackgroundTransparency = theme:GetTransparency(isPrimary and "PrimaryBtn" or "ControlBg"),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
-		Font = theme.Font,
+		Font = theme.RegularFont,
 		TextSize = theme.TextSize,
 		Text = tostring(opts.Text or opts.Name or "Button"),
 		ZIndex = 7,
 		Parent = container,
 	})
 	utils.AddCorner(mainBtn, 6)
-	local mainStroke = utils.AddStroke(mainBtn, theme:Get("ControlBorder"), 1, isPrimary and 0.45 or 0.76)
-
-	local function refreshColors()
-		if isPrimary then
-			mainBtn.BackgroundColor3 = theme:Get("Accent")
-			mainBtn.TextColor3 = theme:Get("SwitchKnobOn")
-			mainStroke.Color = theme:Get("Accent")
-		else
-			mainBtn.BackgroundColor3 = theme:Get("ControlBg")
-			mainBtn.TextColor3 = theme:Get("TextPrimary")
-			mainStroke.Color = theme:Get("ControlBorder")
-		end
-	end
-
-	refreshColors()
-	theme:OnChanged(refreshColors)
+	local mainStroke = utils.AddStroke(mainBtn, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
+	theme:Bind(mainStroke, "Color", "ControlBorder")
+	theme:BindTransparency(mainStroke, "Transparency", "ControlBorder")
+	theme:Bind(mainBtn, "BackgroundColor3", isPrimary and "PrimaryBtn" or "ControlBg")
+	theme:BindTransparency(mainBtn, "BackgroundTransparency", isPrimary and "PrimaryBtn" or "ControlBg")
+	theme:Bind(mainBtn, "TextColor3", "TextPrimary")
 
 	maid:Connect(mainBtn.MouseEnter, function()
-		utils.Tween(mainBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-			BackgroundColor3 = isPrimary and theme:Get("AccentHover") or theme:Get("ControlHover"),
-			BackgroundTransparency = isPrimary and 0 or 0.25,
+		utils.Tween(mainBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			BackgroundColor3 = theme:Get(isPrimary and "PrimaryBtnHover" or "ControlHover"),
+			BackgroundTransparency = theme:GetTransparency(isPrimary and "PrimaryBtnHover" or "ControlHover"),
 		})
 	end)
 
 	maid:Connect(mainBtn.MouseLeave, function()
-		utils.Tween(mainStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-			Color = isPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
-			Transparency = isPrimary and 0.45 or 0.76,
+		utils.Tween(mainStroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			Color = theme:Get("ControlBorder"),
+			Transparency = theme:GetTransparency("ControlBorder"),
 		})
-		utils.Tween(mainBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-			BackgroundColor3 = isPrimary and theme:Get("Accent") or theme:Get("ControlBg"),
-			BackgroundTransparency = isPrimary and 0 or 0.53,
+		utils.Tween(mainBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			BackgroundColor3 = theme:Get(isPrimary and "PrimaryBtn" or "ControlBg"),
+			BackgroundTransparency = theme:GetTransparency(isPrimary and "PrimaryBtn" or "ControlBg"),
 		})
 	end)
 
 	maid:Connect(mainBtn.MouseButton1Down, function()
-		utils.Tween(mainStroke, TweenInfo.new(0.08, Enum.EasingStyle.Quad), {
+		utils.Tween(mainStroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
 			Color = theme:Get("Accent"),
 			Transparency = 0.2,
 		})
 	end)
 
 	maid:Connect(mainBtn.MouseButton1Up, function()
-		utils.Tween(mainStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-			Color = isPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
-			Transparency = isPrimary and 0.45 or 0.76,
+		utils.Tween(mainStroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+			Color = theme:Get("ControlBorder"),
+			Transparency = theme:GetTransparency("ControlBorder"),
 		})
 	end)
 
@@ -106,58 +96,49 @@ function Button.New(section, opts)
 		local subBtn = utils.Create("TextButton", {
 			Position = UDim2.new(0.5, 4, 0, 0),
 			Size = UDim2.new(0.5, -4, 1, 0),
-			BackgroundTransparency = subPrimary and 0 or 0.53,
+			BackgroundTransparency = theme:GetTransparency(subPrimary and "PrimaryBtn" or "ControlBg"),
 			BorderSizePixel = 0,
 			AutoButtonColor = false,
-			Font = theme.Font,
+			Font = theme.RegularFont,
 			TextSize = theme.TextSize,
 			Text = tostring(subOpts.Text or subOpts.Name or "Action"),
 			ZIndex = 7,
 			Parent = container,
 		})
 		utils.AddCorner(subBtn, 6)
-		local subStroke = utils.AddStroke(subBtn, theme:Get("ControlBorder"), 1, subPrimary and 0.45 or 0.76)
-
-		local function refreshSub()
-			if subPrimary then
-				subBtn.BackgroundColor3 = theme:Get("Accent")
-				subBtn.TextColor3 = theme:Get("SwitchKnobOn")
-				subStroke.Color = theme:Get("Accent")
-			else
-				subBtn.BackgroundColor3 = theme:Get("ControlBg")
-				subBtn.TextColor3 = theme:Get("TextPrimary")
-				subStroke.Color = theme:Get("ControlBorder")
-			end
-		end
-		refreshSub()
-		theme:OnChanged(refreshSub)
+		local subStroke = utils.AddStroke(subBtn, theme:Get("ControlBorder"), 1, theme:GetTransparency("ControlBorder"))
+		theme:Bind(subStroke, "Color", "ControlBorder")
+		theme:BindTransparency(subStroke, "Transparency", "ControlBorder")
+		theme:Bind(subBtn, "BackgroundColor3", subPrimary and "PrimaryBtn" or "ControlBg")
+		theme:BindTransparency(subBtn, "BackgroundTransparency", subPrimary and "PrimaryBtn" or "ControlBg")
+		theme:Bind(subBtn, "TextColor3", "TextPrimary")
 
 		maid:Connect(subBtn.MouseEnter, function()
-			utils.Tween(subBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-				BackgroundColor3 = subPrimary and theme:Get("AccentHover") or theme:Get("ControlHover"),
-				BackgroundTransparency = subPrimary and 0 or 0.25,
+			utils.Tween(subBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+				BackgroundColor3 = theme:Get(subPrimary and "PrimaryBtnHover" or "ControlHover"),
+				BackgroundTransparency = theme:GetTransparency(subPrimary and "PrimaryBtnHover" or "ControlHover"),
 			})
 		end)
 		maid:Connect(subBtn.MouseLeave, function()
-			utils.Tween(subStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-				Color = subPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
-				Transparency = subPrimary and 0.45 or 0.76,
+			utils.Tween(subStroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+				Color = theme:Get("ControlBorder"),
+				Transparency = theme:GetTransparency("ControlBorder"),
 			})
-			utils.Tween(subBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-				BackgroundColor3 = subPrimary and theme:Get("Accent") or theme:Get("ControlBg"),
-				BackgroundTransparency = subPrimary and 0 or 0.53,
+			utils.Tween(subBtn, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+				BackgroundColor3 = theme:Get(subPrimary and "PrimaryBtn" or "ControlBg"),
+				BackgroundTransparency = theme:GetTransparency(subPrimary and "PrimaryBtn" or "ControlBg"),
 			})
 		end)
 		maid:Connect(subBtn.MouseButton1Down, function()
-			utils.Tween(subStroke, TweenInfo.new(0.08, Enum.EasingStyle.Quad), {
+			utils.Tween(subStroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
 				Color = theme:Get("Accent"),
 				Transparency = 0.2,
 			})
 		end)
 		maid:Connect(subBtn.MouseButton1Up, function()
-			utils.Tween(subStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
-				Color = subPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
-				Transparency = subPrimary and 0.45 or 0.76,
+			utils.Tween(subStroke, TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out), {
+				Color = theme:Get("ControlBorder"),
+				Transparency = theme:GetTransparency("ControlBorder"),
 			})
 		end)
 		maid:Connect(subBtn.MouseButton1Click, function()
