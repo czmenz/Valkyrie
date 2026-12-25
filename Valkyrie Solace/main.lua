@@ -27,10 +27,25 @@ local function httpGet(url)
 	return nil
 end
 
-local function createModuleLoader(localRoot, remoteRoot, forceRemote)
-	local cache = {}
+local function resolveLatestRemoteRoot(fallbackRoot)
+	local feed = httpGet("https://github.com/czmenz/Valkyrie/commits/main.atom")
+	if type(feed) == "string" then
+		local sha = feed:match("Commit/([0-9a-f]+)")
+		if sha and #sha >= 7 then
+			return "https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@" .. sha .. "/Valkyrie%20Solace/", sha
+		end
+	end
+	return fallbackRoot, "main"
+end
 
-	return function(relPath)
+local function createModuleLoader(localRoot, remoteRoot, forceRemote, autoResolveLatest)
+	local cache = {}
+	local resolvedRoot = remoteRoot
+	local resolvedTag = "custom"
+	local didResolve = not autoResolveLatest
+	local stats = { localCount = 0, remoteCount = 0 }
+
+	local function loadModule(relPath)
 		if cache[relPath] ~= nil then
 			return cache[relPath]
 		end
@@ -42,18 +57,24 @@ local function createModuleLoader(localRoot, remoteRoot, forceRemote)
 			local lfChunk, lfErr = loadfile(localPath)
 			if type(lfChunk) == "function" then
 				chunk = lfChunk
+				stats.localCount += 1
 			else
 				err = lfErr
 			end
 		end
 
 		if not chunk then
-			local url = remoteRoot .. urlEncodePath(relPath)
+			if not didResolve then
+				didResolve = true
+				resolvedRoot, resolvedTag = resolveLatestRemoteRoot(remoteRoot)
+			end
+			local url = resolvedRoot .. urlEncodePath(relPath)
 			local source = httpGet(url)
 			if source then
 				local lsChunk, lsErr = loadstring(source, "@" .. relPath)
 				if type(lsChunk) == "function" then
 					chunk = lsChunk
+					stats.remoteCount += 1
 				else
 					err = lsErr
 				end
@@ -67,6 +88,10 @@ local function createModuleLoader(localRoot, remoteRoot, forceRemote)
 		cache[relPath] = mod
 		return mod
 	end
+
+	return loadModule, stats, function()
+		return resolvedTag
+	end
 end
 
 local Solace = {}
@@ -74,9 +99,10 @@ local Solace = {}
 function Solace.Loading(arg1, arg2)
 	local opts = (arg1 == Solace) and (arg2 or {}) or (arg1 or {})
 	local localRoot = opts.Root or LOCAL_ROOT
-	local remoteRoot = opts.BaseUrl or REMOTE_ROOT
-	local forceRemote = (type(opts.BaseUrl) == "string" and opts.BaseUrl ~= "") and (opts.Local ~= true)
-	local loadModule = createModuleLoader(localRoot, remoteRoot, forceRemote)
+	local hasCustomBase = type(opts.BaseUrl) == "string" and opts.BaseUrl ~= ""
+	local remoteRoot = hasCustomBase and opts.BaseUrl or REMOTE_ROOT
+	local forceRemote = hasCustomBase and (opts.Local ~= true)
+	local loadModule = createModuleLoader(localRoot, remoteRoot, forceRemote, not hasCustomBase)
 
 	local Utils = loadModule("core/utils.lua")
 	local ThemeMod = loadModule("core/theme.lua")
@@ -106,12 +132,16 @@ function Solace.Init(arg1, arg2)
 	end
 
 	local localRoot = initOpts.Root or LOCAL_ROOT
-	local remoteRoot = initOpts.BaseUrl or REMOTE_ROOT
-	local forceRemote = (type(initOpts.BaseUrl) == "string" and initOpts.BaseUrl ~= "") and (initOpts.Local ~= true)
-	local loadModule = createModuleLoader(localRoot, remoteRoot, forceRemote)
+	local hasCustomBase = type(initOpts.BaseUrl) == "string" and initOpts.BaseUrl ~= ""
+	local remoteRoot = hasCustomBase and initOpts.BaseUrl or REMOTE_ROOT
+	local forceRemote = hasCustomBase and (initOpts.Local ~= true)
+	local loadModule, loadStats, getRemoteTag = createModuleLoader(localRoot, remoteRoot, forceRemote, not hasCustomBase)
 
 	local Utils = loadModule("core/utils.lua")
 	local Icons = loadModule("core/icons.lua")
+	if initOpts.Silent == true then
+		Icons._silent = true
+	end
 	local ThemeMod = loadModule("core/theme.lua")
 	local InputMod = loadModule("core/input.lua")
 	local ConfigMod = loadModule("core/config.lua")
@@ -134,6 +164,18 @@ function Solace.Init(arg1, arg2)
 		ColorPicker = loadModule("elements/colorpicker.lua"),
 		Misc = loadModule("elements/misc.lua"),
 	}
+
+	if initOpts.Silent ~= true then
+		print(
+			"[Valkyrie Solace] Loaded modules ("
+				.. tostring(loadStats.localCount)
+				.. " local, "
+				.. tostring(loadStats.remoteCount)
+				.. " remote@"
+				.. tostring(getRemoteTag())
+				.. ")"
+		)
+	end
 
 	local maid = Utils.NewMaid()
 	local themeOverrides = type(initOpts.Theme) == "table" and initOpts.Theme or {}

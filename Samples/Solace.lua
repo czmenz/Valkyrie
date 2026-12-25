@@ -1,4 +1,6 @@
-local Solace = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Solace/main.lua"))()
+local okFeed, feed = pcall(game.HttpGet, game, "https://github.com/czmenz/Valkyrie/commits/main.atom")
+local sha = (okFeed and type(feed) == "string" and feed:match("Commit/([0-9a-f]+)")) or "main"
+local Solace = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@" .. sha .. "/Valkyrie%20Solace/main.lua"))()
 
 local LoadingSteps = {
 	{ Text = "Initializing core modules...", Duration = 0.75 },
