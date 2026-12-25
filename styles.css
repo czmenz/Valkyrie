@@ -942,6 +942,30 @@ button.inset-row:hover .inset-chevron {
 	border-color: rgba(91, 141, 255, 0.22);
 }
 
+.badge-pill.orange,
+.fw-version-badge.alpha {
+	background: rgba(255, 159, 10, 0.16);
+	color: #ff9f0a;
+	border-color: rgba(255, 159, 10, 0.3);
+}
+
+.fw-version-badge.alpha {
+	padding: 2px 7px;
+	border-radius: 9999px;
+	border: 1px solid rgba(255, 159, 10, 0.3);
+}
+
+.alpha-notice {
+	margin-bottom: 12px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	font-size: 13px;
+	line-height: 1.4;
+	color: #ffb340;
+	background: rgba(255, 159, 10, 0.12);
+	border: 1px solid rgba(255, 159, 10, 0.24);
+}
+
 /* Code */
 .code-sheet {
 	border-radius: var(--radius-lg);

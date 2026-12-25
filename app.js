@@ -392,11 +392,14 @@
 		const { section, sub } = state.route;
 
 		const fwListHtml = FRAMEWORKS.map(
-			(item) => `
+			(item) => {
+				const isAlpha = /alpha/i.test(item.version || "");
+				return `
 			<button type="button" class="fw-pill-item ${item.id === fw.id ? "active" : ""}" data-nav-fw="${escapeHtml(item.id)}">
 				<span>${escapeHtml(item.name)}</span>
-				<span class="fw-version-badge">${escapeHtml(item.version)}</span>
-			</button>`
+				<span class="fw-version-badge ${isAlpha ? "alpha" : ""}">${escapeHtml(item.version)}</span>
+			</button>`;
+			}
 		).join("");
 
 		const apiItems = [
@@ -786,14 +789,20 @@
 
 	function renderOverviewPage(fw) {
 		const sampleRunner = `loadstring(game:HttpGet("${fw.rawSampleUrl}"))()`;
+		const isAlpha = /alpha/i.test(fw.version || "");
+		const badgeColorClass = isAlpha ? "orange" : "blue";
+		const alphaBanner = isAlpha
+			? `<div class="alpha-notice">Alpha Build: Early development version. Some styling and visual parity details are still in active development.</div>`
+			: "";
 		return `
 			<div class="overview-card">
 				<div>
 					<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-						<span class="badge-pill blue">${escapeHtml(fw.version)}</span>
+						<span class="badge-pill ${badgeColorClass}">${escapeHtml(fw.version)}</span>
 						<span class="badge-pill">${escapeHtml(fw.categoryLabel)}</span>
 						<span class="badge-pill">${escapeHtml(fw.styleTag)}</span>
 					</div>
+					${alphaBanner}
 					<p class="overview-summary">${escapeHtml(fw.tagline)}</p>
 					<div class="overview-actions">
 						<button type="button" class="ios-pill-btn ios-pill-solid" id="overviewDownloadBtn">Download ${escapeHtml(fw.sampleFilename)}</button>
