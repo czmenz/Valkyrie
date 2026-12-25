@@ -5,52 +5,46 @@
 **Modular Roblox UI Frameworks**
 
 [![Documentation](https://img.shields.io/badge/Documentation-Live_Website-0A84FF?style=for-the-badge)](https://czmenz.github.io/Valkyrie/)
-[![Sample](https://img.shields.io/badge/Sample-Halcyon.lua-30D158?style=for-the-badge)](Samples/Halcyon.lua)
+[![Halcyon Sample](https://img.shields.io/badge/Sample-Halcyon.lua-DC2A2A?style=for-the-badge)](Samples/Halcyon.lua)
+[![Solace Sample](https://img.shields.io/badge/Sample-Solace.lua-007AFF?style=for-the-badge)](Samples/Solace.lua)
 [![GitHub](https://img.shields.io/badge/GitHub-czmenz%2FValkyrie-1C1C1E?style=for-the-badge)](https://github.com/czmenz/Valkyrie)
 
 <br />
 
-### Valkyrie Halcyon
+### 1. Valkyrie Halcyon
 
 <img src="Assets/ValkyrieHalcyon.png" alt="Valkyrie Halcyon Preview" width="460" />
 
+[Open Documentation](https://czmenz.github.io/Valkyrie/#/halcyon/overview) &nbsp;|&nbsp; [Sample (`Samples/Halcyon.lua`)](Samples/Halcyon.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Halcyon/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua)
+
 <br />
 
-[Open Documentation Website](https://czmenz.github.io/Valkyrie/) &nbsp;|&nbsp; [View Sample (`Samples/Halcyon.lua`)](Samples/Halcyon.lua) &nbsp;|&nbsp; [Main Loader (`Valkyrie Halcyon/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua)
+### 2. Valkyrie Solace
+
+<img src="Assets/ValkyrieSolace.jpg" alt="Valkyrie Solace Preview" width="540" />
+
+[Open Documentation](https://czmenz.github.io/Valkyrie/#/solace/overview) &nbsp;|&nbsp; [Sample (`Samples/Solace.lua`)](Samples/Solace.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Solace/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Solace/main.lua)
 
 </div>
 
 ---
 
-<h2 align="center">Load Framework</h2>
+<h2 align="center">Quick Load</h2>
 
 <p align="center">
-  <strong>Direct Raw URL:</strong><br />
-  <code>https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua</code>
-</p>
-
-```lua
-local Halcyon = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua"))()
-
-local Window = Halcyon:Init({
-	Title = "Valkyrie Halcyon",
-	Subtitle = "v1.0",
-	Size = UDim2.fromOffset(540, 590),
-	ToggleKey = Enum.KeyCode.Insert,
-	ConfigFolder = "ValkyrieHalcyon",
-	Accent = Color3.fromRGB(220, 42, 42),
-	AutoUnlockMouse = true,
-	Watermark = true,
-})
-```
-
-<h2 align="center">Run Sample Template</h2>
-
-<p align="center">
-  <strong>Sample Raw URL:</strong><br />
+  <strong>Valkyrie Halcyon:</strong><br />
   <code>https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Halcyon.lua</code>
 </p>
 
 ```lua
 loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Halcyon.lua"))()
+```
+
+<p align="center">
+  <strong>Valkyrie Solace:</strong><br />
+  <code>https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Solace.lua</code>
+</p>
+
+```lua
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Solace.lua"))()
 ```
