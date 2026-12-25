@@ -1,0 +1,312 @@
+local Tab = {}
+Tab.__index = Tab
+
+local Category = {}
+Category.__index = Category
+
+local function bindIcon(ctx, img, name)
+	if ctx.Icons and ctx.Icons.Bind then
+		ctx.Icons.Bind(img, name)
+	elseif ctx.Icons and ctx.Icons.Get then
+		img.Image = ctx.Icons.Get(name)
+	end
+end
+
+function Tab.NewCategory(window, title, order)
+	local ctx = window.Ctx
+	local utils = ctx.Utils
+	local theme = ctx.Theme
+
+	local wrapper = utils.Create("Frame", {
+		Name = "Category_" .. tostring(title),
+		Size = UDim2.new(1, 0, 0, 20),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		LayoutOrder = order,
+		ZIndex = 6,
+		Parent = window.SidebarScroll,
+	})
+
+	local headerLabel = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(6, 2),
+		Size = UDim2.new(1, -12, 0, 14),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 10,
+		Text = string.upper(tostring(title or "GENERAL")),
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		ZIndex = 7,
+		Parent = wrapper,
+	})
+	theme:Bind(headerLabel, "TextColor3", "CategoryText")
+
+	local itemsHolder = utils.Create("Frame", {
+		Position = UDim2.fromOffset(0, 20),
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 6,
+		Parent = wrapper,
+	})
+	utils.Create("UIListLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 3),
+		Parent = itemsHolder,
+	})
+
+	local cat = setmetatable({
+		Window = window,
+		Ctx = ctx,
+		Wrapper = wrapper,
+		ItemsHolder = itemsHolder,
+		_itemCount = 0,
+	}, Category)
+
+	window.Categories[tostring(title)] = cat
+	return cat
+end
+
+function Category:AddTab(name, opts)
+	self._itemCount += 1
+	return Tab.New(self.Window, self, name, self._itemCount, opts)
+end
+
+function Tab.New(window, category, name, order, opts)
+	opts = opts or {}
+	local ctx = window.Ctx
+	local utils = ctx.Utils
+	local theme = ctx.Theme
+	local maid = ctx.Maid
+
+	local parentHolder = category and category.ItemsHolder or window.SidebarScroll
+
+	local rowBtn = utils.Create("TextButton", {
+		Name = "SidebarTab_" .. tostring(name),
+		Size = UDim2.new(1, 0, 0, 32),
+		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Text = "",
+		LayoutOrder = order,
+		ZIndex = 7,
+		Parent = parentHolder,
+	})
+	utils.AddCorner(rowBtn, 7)
+
+	local rowIcon = utils.Create("ImageLabel", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 12, 0.5, 0),
+		Size = UDim2.fromOffset(14, 14),
+		BackgroundTransparency = 1,
+		ZIndex = 8,
+		Parent = rowBtn,
+	})
+	bindIcon(ctx, rowIcon, opts.Icon or "crosshair")
+
+	local rowLabel = utils.Create("TextLabel", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 34, 0.5, 0),
+		Size = UDim2.new(1, -42, 0, 18),
+		BackgroundTransparency = 1,
+		Font = theme.Font,
+		TextSize = 13,
+		Text = tostring(name),
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Center,
+		ZIndex = 8,
+		Parent = rowBtn,
+	})
+
+	local pageScroll = utils.Create("ScrollingFrame", {
+		Name = "Page_" .. tostring(name),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
+		TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
+		Visible = false,
+		ZIndex = 3,
+		Parent = window.ContentContainer,
+	})
+	theme:Bind(pageScroll, "ScrollBarImageColor3", "TextMuted")
+
+	local columnsHolder = utils.Create("Frame", {
+		Position = UDim2.fromOffset(11, 8),
+		Size = UDim2.new(1, -22, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 3,
+		Parent = pageScroll,
+	})
+	utils.Create("UIPadding", {
+		PaddingBottom = UDim.new(0, 16),
+		Parent = columnsHolder,
+	})
+
+	local leftColumn = utils.Create("Frame", {
+		Name = "LeftColumn",
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.fromOffset(301, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 3,
+		Parent = columnsHolder,
+	})
+	utils.Create("UIListLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 12),
+		Parent = leftColumn,
+	})
+
+	local rightColumn = utils.Create("Frame", {
+		Name = "RightColumn",
+		Position = UDim2.fromOffset(311, 0),
+		Size = UDim2.fromOffset(296, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 3,
+		Parent = columnsHolder,
+	})
+	utils.Create("UIListLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 12),
+		Parent = rightColumn,
+	})
+
+	local self = setmetatable({
+		Window = window,
+		Category = category,
+		Ctx = ctx,
+		Name = tostring(name),
+		RowButton = rowBtn,
+		RowIcon = rowIcon,
+		RowLabel = rowLabel,
+		Page = pageScroll,
+		ColumnsHolder = columnsHolder,
+		LeftColumn = leftColumn,
+		RightColumn = rightColumn,
+		Sections = {},
+		Active = false,
+		_leftCount = 0,
+		_rightCount = 0,
+	}, Tab)
+
+	local function refreshColors(animate)
+		local targetBg = theme:Get("SidebarActive")
+		local targetTxt = self.Active and theme:Get("TextPrimary") or theme:Get("TextSecondary")
+		local targetIcon = self.Active and theme:Get("Accent") or theme:Get("TextMuted")
+		local targetTransp = self.Active and 0.5 or 1
+
+		if animate then
+			local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			if self.Active then
+				rowBtn.BackgroundColor3 = targetBg
+			end
+			utils.Tween(rowBtn, info, { BackgroundTransparency = targetTransp })
+			utils.Tween(rowLabel, info, { TextColor3 = targetTxt })
+			utils.Tween(rowIcon, info, { ImageColor3 = targetIcon })
+		else
+			rowBtn.BackgroundTransparency = targetTransp
+			rowBtn.BackgroundColor3 = targetBg
+			rowLabel.TextColor3 = targetTxt
+			rowIcon.ImageColor3 = targetIcon
+		end
+	end
+
+	self._refreshColors = refreshColors
+	theme:OnChanged(function()
+		refreshColors(false)
+	end)
+
+	table.insert(window.Tabs, self)
+	if not window.ActiveTab then
+		self:Select(true)
+	else
+		refreshColors(false)
+	end
+
+	maid:Connect(rowBtn.MouseButton1Click, function()
+		self:Select()
+	end)
+
+	maid:Connect(rowBtn.MouseEnter, function()
+		if not self.Active then
+			rowBtn.BackgroundColor3 = theme:Get("SidebarHover")
+			utils.Tween(rowBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.65 })
+		end
+	end)
+
+	maid:Connect(rowBtn.MouseLeave, function()
+		if not self.Active then
+			utils.Tween(rowBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+		end
+	end)
+
+	return self
+end
+
+function Tab:Select(instant)
+	if self.Active and not instant then
+		return
+	end
+	local win = self.Window
+	local utils = self.Ctx.Utils
+	self.Ctx.Input:CloseAllPopups()
+
+	for _, t in ipairs(win.Tabs) do
+		local isTarget = (t == self)
+		t.Active = isTarget
+		t.Page.Visible = isTarget
+		if t._refreshColors then
+			t._refreshColors(not instant)
+		end
+	end
+
+	win.ActiveTab = self
+	if not instant and self.ColumnsHolder then
+		self.ColumnsHolder.Position = UDim2.fromOffset(11, 14)
+		utils.Tween(
+			self.ColumnsHolder,
+			TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			{ Position = UDim2.fromOffset(11, 8) }
+		)
+	end
+	if win.SearchInput and win.SearchInput.Text ~= "" then
+		self:_applySearch(string.lower(win.SearchInput.Text))
+	end
+end
+
+function Tab:_applySearch(q)
+	for _, sec in ipairs(self.Sections) do
+		sec:FilterRows(q)
+	end
+end
+
+function Tab:AddLeftSection(title, opts)
+	self._leftCount += 1
+	local sec = self.Ctx.Components.Section.New(self, self.LeftColumn, title, self._leftCount, opts)
+	table.insert(self.Sections, sec)
+	return sec
+end
+
+function Tab:AddRightSection(title, opts)
+	self._rightCount += 1
+	local sec = self.Ctx.Components.Section.New(self, self.RightColumn, title, self._rightCount, opts)
+	table.insert(self.Sections, sec)
+	return sec
+end
+
+function Tab:AddLeftGroupbox(title, opts)
+	return self:AddLeftSection(title, opts)
+end
+
+function Tab:AddRightGroupbox(title, opts)
+	return self:AddRightSection(title, opts)
+end
+
+return Tab

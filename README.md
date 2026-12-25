@@ -8,6 +8,7 @@
 [![Halcyon Sample](https://img.shields.io/badge/Sample-Halcyon.lua-DC2A2A?style=for-the-badge)](Samples/Halcyon.lua)
 [![Solace Sample](https://img.shields.io/badge/Sample-Solace.lua-007AFF?style=for-the-badge)](Samples/Solace.lua)
 [![Nebula Sample](https://img.shields.io/badge/Sample-Nebula.lua-7C5CFF?style=for-the-badge)](Samples/Nebula.lua)
+[![Nocturne Sample](https://img.shields.io/badge/Sample-Nocturne.lua-4F7DFF?style=for-the-badge)](Samples/Nocturne.lua)
 [![GitHub](https://img.shields.io/badge/GitHub-czmenz%2FValkyrie-1C1C1E?style=for-the-badge)](https://github.com/czmenz/Valkyrie)
 
 <br />
@@ -33,6 +34,14 @@
 <img src="Assets/ValkyrieNebula.png" alt="Valkyrie Nebula Preview" width="540" />
 
 [Open Documentation](https://czmenz.github.io/Valkyrie/#/nebula/overview) &nbsp;|&nbsp; [Sample (`Samples/Nebula.lua`)](Samples/Nebula.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Nebula/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua)
+
+<br />
+
+### 4. Valkyrie Nocturne
+
+*Neverlose CS2 Dark & Light Glass UI Framework*
+
+[Open Documentation](https://czmenz.github.io/Valkyrie/#/nocturne/overview) &nbsp;|&nbsp; [Sample (`Samples/Nocturne.lua`)](Samples/Nocturne.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Nocturne/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nocturne/main.lua)
 
 </div>
 
@@ -65,4 +74,13 @@ loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Sample
 
 ```lua
 loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Nebula.lua"))()
+```
+
+<p align="center">
+  <strong>Valkyrie Nocturne:</strong><br />
+  <code>https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Nocturne.lua</code>
+</p>
+
+```lua
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Nocturne.lua"))()
 ```
