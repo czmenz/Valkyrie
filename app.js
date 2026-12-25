@@ -546,14 +546,131 @@
 		return false;
 	}
 
+	const rawCodeMap = new Map();
+
+	const LUAU_KEYWORDS = new Set([
+		"local", "function", "if", "then", "else", "elseif", "end", "return",
+		"for", "in", "do", "while", "repeat", "until", "and", "or", "not",
+		"true", "false", "nil", "break", "continue", "type", "export", "self",
+	]);
+
+	const LUAU_BUILTINS = new Set([
+		"game", "workspace", "script", "Enum", "Color3", "UDim2", "UDim",
+		"Vector2", "Vector3", "task", "math", "string", "table", "os",
+		"pcall", "xpcall", "assert", "error", "warn", "print", "tostring",
+		"tonumber", "pairs", "ipairs", "loadstring", "loadfile", "readfile",
+		"writefile", "isfile", "isfolder", "getgenv", "Library", "Window", "Halcyon",
+	]);
+
+	function highlightLuau(source) {
+		const src = String(source || "");
+		const len = src.length;
+		let i = 0;
+		let out = "";
+
+		while (i < len) {
+			const ch = src[i];
+
+			// Comments: --[[ ... ]] or -- ...
+			if (ch === "-" && src[i + 1] === "-") {
+				if (src.slice(i, i + 4) === "--[[") {
+					const closeIdx = src.indexOf("]]", i + 4);
+					const end = closeIdx === -1 ? len : closeIdx + 2;
+					out += `<span class="tok-com">${escapeHtml(src.slice(i, end))}</span>`;
+					i = end;
+					continue;
+				}
+				const nl = src.indexOf("\n", i);
+				const end = nl === -1 ? len : nl;
+				out += `<span class="tok-com">${escapeHtml(src.slice(i, end))}</span>`;
+				i = end;
+				continue;
+			}
+
+			// Long strings [[ ... ]]
+			if (ch === "[" && src[i + 1] === "[") {
+				const closeIdx = src.indexOf("]]", i + 2);
+				const end = closeIdx === -1 ? len : closeIdx + 2;
+				out += `<span class="tok-str">${escapeHtml(src.slice(i, end))}</span>`;
+				i = end;
+				continue;
+			}
+
+			// Quoted strings "..." or '...'
+			if (ch === '"' || ch === "'") {
+				const quote = ch;
+				let j = i + 1;
+				while (j < len) {
+					if (src[j] === "\\") {
+						j += 2;
+						continue;
+					}
+					if (src[j] === quote) {
+						j += 1;
+						break;
+					}
+					if (src[j] === "\n") break;
+					j += 1;
+				}
+				out += `<span class="tok-str">${escapeHtml(src.slice(i, j))}</span>`;
+				i = j;
+				continue;
+			}
+
+			// Numbers (0x..., 1.5, 100)
+			if (/[0-9]/.test(ch) || (ch === "." && /[0-9]/.test(src[i + 1] || ""))) {
+				let j = i;
+				if (ch === "0" && (src[j + 1] === "x" || src[j + 1] === "X")) {
+					j += 2;
+					while (j < len && /[0-9a-fA-F_]/.test(src[j])) j++;
+				} else {
+					while (j < len && /[0-9._eE]/.test(src[j])) j++;
+				}
+				out += `<span class="tok-num">${escapeHtml(src.slice(i, j))}</span>`;
+				i = j;
+				continue;
+			}
+
+			// Identifiers, keywords, builtins, methods (:Method / .Prop)
+			if (/[a-zA-Z_]/.test(ch)) {
+				const prevChar = i > 0 ? src[i - 1] : "";
+				let j = i + 1;
+				while (j < len && /[a-zA-Z0-9_]/.test(src[j])) j++;
+				const word = src.slice(i, j);
+				const nextChar = src[j] || "";
+
+				if (LUAU_KEYWORDS.has(word)) {
+					out += `<span class="tok-kw">${escapeHtml(word)}</span>`;
+				} else if (prevChar === ":" || (prevChar === "." && nextChar === "(")) {
+					out += `<span class="tok-fn">${escapeHtml(word)}</span>`;
+				} else if (prevChar === ".") {
+					out += `<span class="tok-prop">${escapeHtml(word)}</span>`;
+				} else if (LUAU_BUILTINS.has(word)) {
+					out += `<span class="tok-builtin">${escapeHtml(word)}</span>`;
+				} else if (nextChar === "(") {
+					out += `<span class="tok-fn">${escapeHtml(word)}</span>`;
+				} else {
+					out += escapeHtml(word);
+				}
+				i = j;
+				continue;
+			}
+
+			out += escapeHtml(ch);
+			i += 1;
+		}
+		return out;
+	}
+
 	function codeSheet(title, code, id) {
+		rawCodeMap.set(id, code);
 		return `
 			<div class="code-sheet">
 				<div class="code-sheet-bar">
-					<span>${escapeHtml(title)}</span>
+					<span class="code-lang-tag"><span class="lang-pill">Luau</span><span>${escapeHtml(title)}</span></span>
 					<button class="ios-pill-btn ios-pill-tint" style="padding:3px 10px;font-size:11.5px;" type="button" data-copy-id="${escapeHtml(id)}">Copy</button>
 				</div>
-				<pre><code id="${escapeHtml(id)}">${escapeHtml(code)}</code></pre>
+				<pre><code id="${escapeHtml(id)}">${highlightLuau(code)}</code></pre>
 			</div>
 		`;
 	}
@@ -683,32 +800,91 @@
 		`;
 	}
 
+	function getInitOptionExample(optName) {
+		const map = {
+			BaseUrl: `BaseUrl = "https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/"`,
+			Root: `Root = "Frameworks/Valkyrie Halcyon/"`,
+			Local: `Local = true -- skip HttpGet and load files from workspace`,
+			ConfigFolder: `ConfigFolder = "MyScriptConfigs" -- saves to workspace/MyScriptConfigs/`,
+			Theme: `Theme = { Accent = Color3.fromRGB(10, 132, 255) }`,
+		};
+		return map[optName] || "";
+	}
+
 	function renderGettingStartedPage(fw, sub) {
 		const sampleRunner = `loadstring(game:HttpGet("${fw.rawSampleUrl}"))()`;
+		const fullInitExample = `local Halcyon = loadstring(game:HttpGet("${fw.rawMainUrl}"))()
+
+local Library = Halcyon.Init({
+\tConfigFolder = "ValkyrieHalcyon",
+\tTheme = {
+\t\tAccent = Color3.fromRGB(220, 42, 42),
+\t},
+})
+
+local Window = Library:CreateWindow({
+\tTitle = "${fw.name}",
+\tSubtitle = "v1.0",
+\tToggleKey = Enum.KeyCode.RightShift,
+})`;
+
+		if (sub === "options") {
+			return `
+				<div class="info-card">
+					<h3 class="info-card-title">How <code>Init(options)</code> works</h3>
+					<p class="info-card-text">
+						Call <code>Halcyon.Init(options)</code> once at the top of your script. Every field is optional — if you omit them, Valkyrie automatically uses local <code>loadfile</code> when available and falls back to GitHub <code>HttpGet</code>.
+					</p>
+				</div>
+
+				<div class="section-label">Complete Example</div>
+				${codeSheet("Recommended Init Setup", fullInitExample, "code-init-complete")}
+
+				<div class="section-label">Every Option Explained</div>
+				<div class="inset-group">
+					${fw.initOptions
+						.map((o) => {
+							const ex = getInitOptionExample(o.name);
+							return `
+							<div class="api-row">
+								<div>
+									<div class="api-key">${escapeHtml(o.name)}</div>
+									<div class="api-meta">${escapeHtml(o.type)} • default: ${escapeHtml(o.def)}</div>
+								</div>
+								<div class="api-desc">
+									<div>${escapeHtml(o.desc)}</div>
+									${ex ? `<div class="option-example"><code>${highlightLuau(ex)}</code></div>` : ""}
+								</div>
+							</div>`;
+						})
+						.join("")}
+				</div>
+			`;
+		}
+
 		return `
-			${sub !== "options" ? `
-				<div class="section-label">Online (GitHub HttpGet)</div>
-				${codeSheet("Load Framework", fw.initCode, "code-gs-online")}
-				${codeSheet("Run Sample Template", sampleRunner, "code-gs-sample")}
+			<div class="info-card">
+				<h3 class="info-card-title">3-Step Quick Start</h3>
+				<p class="info-card-text">
+					Load the framework from GitHub (or locally in Potassium), initialize <code>Library</code>, and create your first window.
+				</p>
+			</div>
 
-				<div class="section-label">Local (Potassium / loadfile)</div>
-				${codeSheet("Local Workspace Load", fw.localInitCode, "code-gs-local")}
-			` : ""}
+			<div class="section-label">Step 1 — Load from GitHub (Recommended)</div>
+			${codeSheet("Online Loader (Luau)", fw.initCode, "code-gs-online")}
+			${codeSheet("Or Run the Full Sample Directly", sampleRunner, "code-gs-sample")}
 
-			<div class="section-label">Halcyon.Init(options)</div>
-			<div class="inset-group">
-				${fw.initOptions
-					.map(
-						(o) => `
-					<div class="api-row">
-						<div>
-							<div class="api-key">${escapeHtml(o.name)}</div>
-							<div class="api-meta">${escapeHtml(o.type)} • default: ${escapeHtml(o.def)}</div>
-						</div>
-						<div class="api-desc">${escapeHtml(o.desc)}</div>
-					</div>`
-					)
-					.join("")}
+			<div class="section-label">Step 1B — Local Workspace (Potassium)</div>
+			${codeSheet("Local loadfile Setup", fw.localInitCode, "code-gs-local")}
+
+			<div class="section-label">Step 2 — Create Window &amp; First Section</div>
+			${codeSheet("Window, Tab & Toggle", `${fw.windowApi}\n\nLeftSec:AddToggle({\n\tText = "Enabled",\n\tFlag = "Main_Enabled",\n\tDefault = true,\n})`, "code-gs-step2")}
+
+			<div class="pager-row">
+				<div></div>
+				<div>
+					<button type="button" class="ios-pill-btn ios-pill-tint" data-jump="${escapeHtml(buildHash(fw.id, "getting-started", "options"))}">Next: Init Options</button>
+				</div>
 			</div>
 		`;
 	}
@@ -719,6 +895,27 @@
 		const windowMethods = fw.windowMethods.filter((m) => !m.name.startsWith("Tab:"));
 		const tabMethods = fw.windowMethods.filter((m) => m.name.startsWith("Tab:"));
 
+		const configExample = `-- Save, load, and set an autoload preset
+Library:SaveConfig("legit")
+Library:LoadConfig("legit")
+Library:SetAutoload("legit")
+
+-- Automatically load saved preset on script startup
+Library:LoadAutoload()`;
+
+		const libraryExample = `-- Show a notification toast
+Library:Notify({
+\tTitle = "Valkyrie Halcyon",
+\tContent = "Settings applied.",
+\tType = "Success", -- "Info" | "Success" | "Warning" | "Danger"
+\tDuration = 3,
+})
+
+-- Update watermark & accent live
+Library:SetWatermarkVisible(true)
+Library:SetWatermarkText("Valkyrie | 60 fps")
+Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
+
 		const renderGroup = (label, rows) => `
 			<div class="section-label">${escapeHtml(label)}</div>
 			<div class="inset-group">
@@ -726,7 +923,7 @@
 					.map(
 						(r) => `
 					<div class="api-row">
-						<div class="api-key">${escapeHtml(r.name)}</div>
+						<div class="api-key">${highlightLuau(r.name)}</div>
 						<div class="api-desc">${escapeHtml(r.desc)}</div>
 					</div>`
 					)
@@ -740,30 +937,54 @@
 					<span>Showing Config saving &amp; loading methods</span>
 					<button type="button" class="ios-pill-btn ios-pill-neutral" style="padding:4px 10px;font-size:12px;" data-jump="${escapeHtml(buildHash(fw.id, "api"))}">Show all API</button>
 				</div>
-				${renderGroup("Config Management", configMethods)}
+				<div class="info-card">
+					<h3 class="info-card-title">JSON Config System</h3>
+					<p class="info-card-text">Every control with a <code>Flag</code> is saved automatically to JSON inside <code>workspace/&lt;ConfigFolder&gt;/configs/</code>.</p>
+				</div>
+				${codeSheet("Config Example", configExample, "code-api-config")}
+				${renderGroup("Config Methods", configMethods)}
 			`;
 		}
 		if (sub === "library") {
-			return renderGroup("Library, Notifications & Overlays", coreLibMethods);
+			return `
+				<div class="info-card">
+					<h3 class="info-card-title">Library Helpers</h3>
+					<p class="info-card-text">Control notifications, overlays (watermark &amp; keybind list), live theme colors, and clean script unloading.</p>
+				</div>
+				${codeSheet("Library Usage", libraryExample, "code-api-library")}
+				${renderGroup("Library, Notifications & Overlays", coreLibMethods)}
+			`;
 		}
 		if (sub === "window") {
 			return `
-				<div class="section-label">Window Setup</div>
+				<div class="info-card">
+					<h3 class="info-card-title">Window Management</h3>
+					<p class="info-card-text">Create the root menu frame, customize its title or toggle keybind, and listen to visibility changes.</p>
+				</div>
 				${codeSheet("CreateWindow", fw.windowApi, "code-api-window")}
 				${renderGroup("Window Methods", windowMethods)}
 			`;
 		}
 		if (sub === "tab") {
 			return `
-				<div class="section-label">Tab &amp; Section Setup</div>
+				<div class="info-card">
+					<h3 class="info-card-title">Tabs &amp; 2-Column Sections</h3>
+					<p class="info-card-text">Each tab splits into a Left and Right scrollable column. Add sections to either side to organize controls cleanly.</p>
+				</div>
 				${codeSheet("AddTab & AddSection", fw.windowApi, "code-api-tab")}
 				${renderGroup("Tab Methods", tabMethods)}
 			`;
 		}
 
 		return `
+			<div class="section-label">Library &amp; Overlays Example</div>
+			${codeSheet("Library Usage", libraryExample, "code-api-all-lib")}
 			${renderGroup("Library, Notifications & Overlays", coreLibMethods)}
+
+			<div class="section-label">Config Example</div>
+			${codeSheet("Config Save / Load", configExample, "code-api-all-cfg")}
 			${renderGroup("Config Management", configMethods)}
+
 			<div class="section-label">Window &amp; Section Setup</div>
 			${codeSheet("Window, Tabs & Sections", fw.windowApi, "code-api-all-win")}
 			${renderGroup("Window & Tab Methods", fw.windowMethods)}
@@ -947,8 +1168,14 @@
 
 		pageBody.querySelectorAll("[data-copy-id]").forEach((btn) => {
 			btn.addEventListener("click", () => {
-				const node = document.getElementById(btn.dataset.copyId);
-				if (node) copyText(node.textContent, "code");
+				const id = btn.dataset.copyId;
+				const raw = rawCodeMap.get(id);
+				if (raw !== undefined) {
+					copyText(raw, "Luau code");
+					return;
+				}
+				const node = document.getElementById(id);
+				if (node) copyText(node.textContent, "Luau code");
 			});
 		});
 

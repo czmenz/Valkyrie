@@ -26,6 +26,14 @@ html[data-theme="dark"] {
 	--green: #30d158;
 	--toast-bg: rgba(44, 44, 46, 0.92);
 	--backdrop: rgba(0, 0, 0, 0.55);
+	/* Luau Xcode Dark tokens */
+	--tok-kw: #ff7ab2;
+	--tok-builtin: #b281eb;
+	--tok-fn: #4eb0ff;
+	--tok-str: #ff8170;
+	--tok-num: #d9c97c;
+	--tok-com: #6c7986;
+	--tok-prop: #78c2b3;
 }
 
 html[data-theme="light"] {
@@ -48,6 +56,14 @@ html[data-theme="light"] {
 	--green: #34c759;
 	--toast-bg: rgba(255, 255, 255, 0.94);
 	--backdrop: rgba(0, 0, 0, 0.28);
+	/* Luau Xcode Light tokens */
+	--tok-kw: #9b2393;
+	--tok-builtin: #6c36a9;
+	--tok-fn: #0b4f79;
+	--tok-str: #c41a16;
+	--tok-num: #1c00cf;
+	--tok-com: #5d6c79;
+	--tok-prop: #326d74;
 }
 
 * {
@@ -772,6 +788,64 @@ pre {
 code {
 	font-family: var(--sf-mono);
 	font-size: 12.5px;
+}
+
+/* Luau Syntax Tokens */
+.tok-kw { color: var(--tok-kw); font-weight: 600; }
+.tok-builtin { color: var(--tok-builtin); }
+.tok-fn { color: var(--tok-fn); }
+.tok-str { color: var(--tok-str); }
+.tok-num { color: var(--tok-num); }
+.tok-com { color: var(--tok-com); font-style: italic; }
+.tok-prop { color: var(--tok-prop); }
+
+.code-lang-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.lang-pill {
+	font-size: 10.5px;
+	font-weight: 600;
+	padding: 1px 7px;
+	border-radius: 6px;
+	background: var(--blue-soft);
+	color: var(--blue);
+}
+
+/* Explanatory callout / info card */
+.info-card {
+	border-radius: 14px;
+	background: var(--bg-card);
+	border: 0.5px solid var(--separator-subtle);
+	padding: 16px 18px;
+	margin-bottom: 16px;
+}
+
+.info-card-title {
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0 0 6px;
+	letter-spacing: -0.01em;
+}
+
+.info-card-text {
+	font-size: 14px;
+	color: var(--text-secondary);
+	margin: 0;
+}
+
+.option-example {
+	margin-top: 8px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: var(--bg-code);
+	border: 0.5px solid var(--separator-subtle);
+	font-family: var(--sf-mono);
+	font-size: 12px;
+	overflow-x: auto;
+	white-space: pre;
 }
 
 /* API Method Rows */
