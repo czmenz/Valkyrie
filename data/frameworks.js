@@ -18,11 +18,11 @@ window.VALKYRIE_FRAMEWORKS = [
 		previewImage: "assets/halcyon-preview.png",
 		repoUrl: "https://github.com/czmenz/Valkyrie",
 		rawMainUrl:
-			"https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua",
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua",
 		rawSampleUrl:
-			"https://raw.githubusercontent.com/czmenz/Valkyrie/main/Samples/Halcyon.lua",
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Halcyon.lua",
 		sampleFilename: "Halcyon.lua",
-		sampleCode: `local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
+		sampleCode: `local Halcyon = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua"))()
 
 local Window = Halcyon:Init({
 \tTitle = "Valkyrie Halcyon",
@@ -37,7 +37,7 @@ local Window = Halcyon:Init({
 \tSpectators = false,
 \tVisible = true,
 })`,
-		initCode: `local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
+		initCode: `local Halcyon = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua"))()
 
 local Window = Halcyon:Init({
 \tTitle = "Valkyrie Halcyon",
