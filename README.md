@@ -23,6 +23,6 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/
 
 ## Documentation
 
-- 🌐 [Valkyrie UI Documentation Website](https://czmenz.github.io/Valkyrie/) (`docs/index.html`)
+- 🌐 [Valkyrie UI Documentation Website](https://czmenz.github.io/Valkyrie/)
 - 🧩 [Sample Template (`Samples/Halcyon.lua`)](Samples/Halcyon.lua)
 - 🔗 [GitHub Repository](https://github.com/czmenz/Valkyrie)

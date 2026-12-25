@@ -12,3 +12,6 @@ Thumbs.db
 # Local uploader scripts (never upload to GitHub)
 upload.bat
 upload_github.py
+
+# Website source (published to the separate 'Website' branch, not 'main')
+docs/
