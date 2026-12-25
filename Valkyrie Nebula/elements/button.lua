@@ -37,7 +37,6 @@ function Button.New(section, opts)
 		Parent = container,
 	})
 	utils.AddCorner(mainBtn, 6)
-	local mainScale = utils.Create("UIScale", { Scale = 1, Parent = mainBtn })
 	local mainStroke = utils.AddStroke(mainBtn, theme:Get("ControlBorder"), 1, isPrimary and 0.4 or 0.1)
 
 	local function refreshColors(isHover)
@@ -64,18 +63,22 @@ function Button.New(section, opts)
 	end)
 
 	maid:Connect(mainBtn.MouseLeave, function()
-		utils.Tween(mainScale, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Scale = 1 })
+		utils.Tween(mainStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
+			Color = isPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
+		})
 		utils.Tween(mainBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
 			BackgroundColor3 = isPrimary and theme:Get("Accent") or theme:Get("ControlBg"),
 		})
 	end)
 
 	maid:Connect(mainBtn.MouseButton1Down, function()
-		utils.Tween(mainScale, TweenInfo.new(0.08, Enum.EasingStyle.Quad), { Scale = 0.97 })
+		utils.Tween(mainStroke, TweenInfo.new(0.08, Enum.EasingStyle.Quad), { Color = theme:Get("Accent") })
 	end)
 
 	maid:Connect(mainBtn.MouseButton1Up, function()
-		utils.Tween(mainScale, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Scale = 1 })
+		utils.Tween(mainStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
+			Color = isPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
+		})
 	end)
 
 	maid:Connect(mainBtn.MouseButton1Click, function()
@@ -106,7 +109,6 @@ function Button.New(section, opts)
 			Parent = container,
 		})
 		utils.AddCorner(subBtn, 6)
-		local subScale = utils.Create("UIScale", { Scale = 1, Parent = subBtn })
 		local subStroke = utils.AddStroke(subBtn, theme:Get("ControlBorder"), 1, subPrimary and 0.4 or 0.1)
 
 		local function refreshSub()
@@ -129,16 +131,20 @@ function Button.New(section, opts)
 			})
 		end)
 		maid:Connect(subBtn.MouseLeave, function()
-			utils.Tween(subScale, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Scale = 1 })
+			utils.Tween(subStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
+				Color = subPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
+			})
 			utils.Tween(subBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
 				BackgroundColor3 = subPrimary and theme:Get("Accent") or theme:Get("ControlBg"),
 			})
 		end)
 		maid:Connect(subBtn.MouseButton1Down, function()
-			utils.Tween(subScale, TweenInfo.new(0.08, Enum.EasingStyle.Quad), { Scale = 0.97 })
+			utils.Tween(subStroke, TweenInfo.new(0.08, Enum.EasingStyle.Quad), { Color = theme:Get("Accent") })
 		end)
 		maid:Connect(subBtn.MouseButton1Up, function()
-			utils.Tween(subScale, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Scale = 1 })
+			utils.Tween(subStroke, TweenInfo.new(0.12, Enum.EasingStyle.Quad), {
+				Color = subPrimary and theme:Get("Accent") or theme:Get("ControlBorder"),
+			})
 		end)
 		maid:Connect(subBtn.MouseButton1Click, function()
 			utils.SafeCall(subOpts.Callback)

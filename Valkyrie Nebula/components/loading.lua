@@ -22,7 +22,7 @@ function Loading.New(utils, theme, opts)
 
 	local card = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 10),
 		Size = UDim2.fromOffset(360, 146),
 		BackgroundColor3 = theme:Get("WindowBg"),
 		BackgroundTransparency = 1,
@@ -33,11 +33,6 @@ function Loading.New(utils, theme, opts)
 	})
 	utils.AddCorner(card, 10)
 	local cardStroke = utils.AddStroke(card, theme:Get("WindowBorder"), 1, 1)
-
-	local scale = utils.Create("UIScale", {
-		Scale = 0.94,
-		Parent = card,
-	})
 
 	local titleBounds = utils.GetTextBounds(title, 18, theme.BoldFont, 260)
 	local titleLbl = utils.Create("TextLabel", {
@@ -145,9 +140,8 @@ function Loading.New(utils, theme, opts)
 		Parent = card,
 	})
 
-	local showInfo = TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	utils.Tween(card, showInfo, { BackgroundTransparency = 0 })
-	utils.Tween(scale, showInfo, { Scale = 1 })
+	local showInfo = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	utils.Tween(card, showInfo, { Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 0 })
 	utils.Tween(cardStroke, showInfo, { Transparency = 0 })
 	utils.Tween(brandUnderline, showInfo, { BackgroundTransparency = 0 })
 	utils.Tween(titleLbl, showInfo, { TextTransparency = 0 })
@@ -163,7 +157,6 @@ function Loading.New(utils, theme, opts)
 		Theme = theme,
 		Maid = maid,
 		Card = card,
-		Scale = scale,
 		Stroke = cardStroke,
 		BrandUnderline = brandUnderline,
 		TitleLabel = titleLbl,
@@ -223,9 +216,8 @@ function Loading:Finish()
 	end
 	self.Closed = true
 	task.wait(0.14)
-	local hideInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
-	self.Utils.Tween(self.Card, hideInfo, { BackgroundTransparency = 1 })
-	self.Utils.Tween(self.Scale, hideInfo, { Scale = 0.94 })
+	local hideInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+	self.Utils.Tween(self.Card, hideInfo, { Position = UDim2.new(0.5, 0, 0.5, 8), BackgroundTransparency = 1 })
 	self.Utils.Tween(self.Stroke, hideInfo, { Transparency = 1 })
 	self.Utils.Tween(self.BrandUnderline, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.TitleLabel, hideInfo, { TextTransparency = 1 })

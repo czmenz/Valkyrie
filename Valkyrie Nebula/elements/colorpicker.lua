@@ -45,11 +45,6 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 	theme:Bind(popStroke, "Color", "ControlBorder")
 	theme:Bind(popup, "BackgroundColor3", "PopupBg")
 
-	local popScale = utils.Create("UIScale", {
-		Scale = 0.94,
-		Parent = popup,
-	})
-
 	local svFrame = utils.Create("TextButton", {
 		Position = UDim2.fromOffset(10, 10),
 		Size = UDim2.fromOffset(194, 140),
@@ -262,18 +257,8 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		end
 		self.Open = false
 		self._animToken += 1
-		local token = self._animToken
 		input:SyncBackdrop()
-		local tw = utils.Tween(popScale, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.94 })
-		if tw then
-			tw.Completed:Connect(function()
-				if self._animToken == token and not self.Open then
-					popup.Visible = false
-				end
-			end)
-		else
-			popup.Visible = false
-		end
+		popup.Visible = false
 	end
 
 	local draggingMode = nil
@@ -360,12 +345,12 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		self._animToken += 1
 		local abs = swatchBtn.AbsolutePosition
 		local sz = swatchBtn.AbsoluteSize
-		popup.Position = UDim2.fromOffset(abs.X - 186, abs.Y + sz.Y + 6)
-		popup.BackgroundTransparency = 0
-		popScale.Scale = 0.94
+		popup.Position = UDim2.fromOffset(abs.X - 186, abs.Y + sz.Y + 2)
 		popup.Visible = true
 		input:SyncBackdrop()
-		utils.Tween(popScale, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
+		utils.Tween(popup, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(abs.X - 186, abs.Y + sz.Y + 6),
+		})
 	end)
 
 	updateUI(true)

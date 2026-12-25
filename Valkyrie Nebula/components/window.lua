@@ -39,13 +39,13 @@ function Window.New(ctx, opts)
 
 	local outerFrame = utils.Create("Frame", {
 		Name = "MainWindow",
-		Size = size,
+		Size = initialVisible and UDim2.fromOffset(fullWidth, 0) or size,
 		Position = startPos,
-		BackgroundTransparency = 1,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Active = true,
-		Visible = false,
+		Visible = initialVisible,
 		ZIndex = 1,
 		Parent = screenGui,
 	})
@@ -54,8 +54,11 @@ function Window.New(ctx, opts)
 	local windowStroke = utils.AddStroke(outerFrame, theme:Get("WindowBorder"), 1, 0)
 	theme:Bind(windowStroke, "Color", "WindowBorder")
 
-	local windowScale = utils.Create("UIScale", {
-		Scale = initialVisible and 0.96 or 1,
+	local body = utils.Create("Frame", {
+		Name = "Body",
+		Size = UDim2.fromOffset(fullWidth, fullHeight),
+		BackgroundTransparency = 1,
+		ZIndex = 2,
 		Parent = outerFrame,
 	})
 
@@ -68,7 +71,7 @@ function Window.New(ctx, opts)
 		Active = true,
 		Modal = initialVisible and autoUnlockMouse,
 		ZIndex = 1,
-		Parent = outerFrame,
+		Parent = body,
 	})
 
 	local sidebar = utils.Create("Frame", {
@@ -78,7 +81,7 @@ function Window.New(ctx, opts)
 		ClipsDescendants = true,
 		Active = true,
 		ZIndex = 3,
-		Parent = outerFrame,
+		Parent = body,
 	})
 	utils.AddCorner(sidebar, 10)
 	theme:Bind(sidebar, "BackgroundColor3", "SidebarBg")
@@ -192,7 +195,7 @@ function Window.New(ctx, opts)
 		BackgroundTransparency = 1,
 		Active = true,
 		ZIndex = 2,
-		Parent = outerFrame,
+		Parent = body,
 	})
 
 	local topBar = utils.Create("TextButton", {
@@ -266,7 +269,7 @@ function Window.New(ctx, opts)
 		Size = UDim2.new(1, 0, 0, footerHeight),
 		BorderSizePixel = 0,
 		ZIndex = 6,
-		Parent = outerFrame,
+		Parent = body,
 	})
 	utils.AddCorner(footerBar, 10)
 	theme:Bind(footerBar, "BackgroundColor3", "FooterBg")
@@ -380,7 +383,7 @@ function Window.New(ctx, opts)
 		Ctx = ctx,
 		ScreenGui = screenGui,
 		MainFrame = outerFrame,
-		WindowScale = windowScale,
+		Body = body,
 		WindowStroke = windowStroke,
 		InputSink = inputSink,
 		Sidebar = sidebar,
@@ -410,9 +413,9 @@ function Window.New(ctx, opts)
 
 	if initialVisible then
 		outerFrame.Visible = true
-		outerFrame.BackgroundTransparency = 0
-		windowScale.Scale = 0.94
-		utils.Tween(windowScale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+		utils.Tween(outerFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Size = size,
+		})
 		if autoUnlockMouse then
 			input:SetMouseUnlocked(true)
 		end
@@ -504,18 +507,16 @@ function Window:SetVisible(state)
 
 	if target then
 		self.MainFrame.Visible = true
-		self.MainFrame.BackgroundTransparency = 0
-		self.WindowScale.Scale = 0.93
-		utils.Tween(self.WindowScale, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Scale = 1,
+		utils.Tween(self.MainFrame, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Size = self.FullSize,
 		})
 		if self.AutoUnlockMouse then
 			self.Ctx.Input:SetMouseUnlocked(true)
 		end
 	else
 		self.Ctx.Input:SetMouseUnlocked(false)
-		local tw = utils.Tween(self.WindowScale, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
-			Scale = 0.93,
+		local tw = utils.Tween(self.MainFrame, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+			Size = UDim2.fromOffset(self.FullSize.X.Offset, 0),
 		})
 		if tw then
 			tw.Completed:Connect(function()
