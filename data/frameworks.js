@@ -28,224 +28,109 @@ window.VALKYRIE_FRAMEWORKS = [
 		sampleCode: `-- Samples/Halcyon.lua
 -- Template UI napojený přímo na GitHub: https://github.com/czmenz/Valkyrie
 
-local REPO_RAW = "https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/"
-local Halcyon = loadstring(game:HttpGet(REPO_RAW .. "main.lua"))()
-local Library = Halcyon.Init({
-\tBaseUrl = REPO_RAW,
-\tConfigFolder = "ValkyrieHalcyon",
-})
+local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
 
-local Window = Library:CreateWindow({
+local Window = Halcyon:Init({
 \tTitle = "Valkyrie Halcyon",
 \tSubtitle = "v1.0",
 \tSize = UDim2.fromOffset(540, 590),
 \tToggleKey = Enum.KeyCode.RightShift,
+\tConfigFolder = "ValkyrieHalcyon",
+\tWatermark = true,
+\tKeybindList = false,
 \tVisible = true,
 })
 
 local MainTab = Window:AddTab("Main")
-local VisualsTab = Window:AddTab("Visuals")
 local SettingsTab = Window:AddTab("Settings")
 
-local GeneralSection = MainTab:AddLeftSection("General")
-local UtilitiesSection = MainTab:AddRightSection("Utilities")
+local General = MainTab:AddLeftSection("General")
+local Utilities = MainTab:AddRightSection("Utilities")
+local Menu = SettingsTab:AddLeftSection("Menu")
 
-local StatusLabel
+local GeneralControls, UtilitiesControls
 
-local EnabledToggle = GeneralSection:AddToggle({
-\tText = "Feature Enabled",
-\tFlag = "Main_Enabled",
-\tDefault = false,
-\tCallback = function(state)
-\t\tif StatusLabel then
-\t\t\tStatusLabel:SetText("Status: " .. (state and "Active" or "Idle"))
-\t\tend
-\tend,
+GeneralControls = General:AddList({
+\t{
+\t\tType = "Toggle",
+\t\tText = "Feature Enabled",
+\t\tDefault = false,
+\t\tKeybind = { Default = Enum.KeyCode.Q, Mode = "Toggle" },
+\t\tCallback = function(state)
+\t\t\tif UtilitiesControls and UtilitiesControls.Status then
+\t\t\t\tUtilitiesControls.Status:SetText("Status: " .. (state and "Active" or "Idle"))
+\t\t\tend
+\t\tend,
+\t},
+\t{
+\t\tType = "Toggle",
+\t\tText = "Highlight Accent",
+\t\tDefault = true,
+\t\tColorPicker = { Default = Color3.fromRGB(220, 42, 42) },
+\t},
+\t{
+\t\tType = "Slider",
+\t\tText = "Speed Multiplier",
+\t\tMin = 0.1,
+\t\tMax = 5.0,
+\t\tDefault = 1.0,
+\t\tIncrement = 0.1,
+\t\tRounding = 1,
+\t\tSuffix = "x",
+\t},
+\t{ Type = "Separator", Text = "Selection" },
+\t{
+\t\tType = "Dropdown",
+\t\tText = "Target Mode",
+\t\tValues = { "Closest", "Lowest HP", "Crosshair", "Random" },
+\t\tDefault = "Closest",
+\t},
+\t{
+\t\tType = "Button",
+\t\tText = "Run Action",
+\t\tCallback = function()
+\t\t\tWindow:Notify({ Title = "Valkyrie Halcyon", Content = "Action executed.", Type = "Success", Duration = 3 })
+\t\tend,
+\t\tSubButton = {
+\t\t\tText = "Reset",
+\t\t\tCallback = function()
+\t\t\t\tGeneralControls["Feature Enabled"]:Set(false)
+\t\t\t\tGeneralControls["Speed Multiplier"]:Set(1.0)
+\t\t\tend,
+\t\t},
+\t},
 })
 
-EnabledToggle:AddKeybind({
-\tName = "Feature Toggle",
-\tFlag = "Main_EnabledBind",
-\tDefault = Enum.KeyCode.Q,
-\tMode = "Toggle",
+UtilitiesControls = Utilities:AddList({
+\t{ Type = "Keybind", Text = "Quick Bind", Default = Enum.KeyCode.F, Mode = "Hold" },
+\t{ Type = "TextBox", Text = "Custom Label", Placeholder = "Enter text...", Finished = true },
+\t{ Type = "ColorPicker", Text = "Primary Color", Default = Color3.fromRGB(255, 255, 255) },
+\t{ Type = "Separator", Text = "Info" },
+\t{ Type = "Label", Key = "Status", Text = "Status: Idle" },
 })
 
-local HighlightToggle = GeneralSection:AddToggle({
-\tText = "Highlight Accent",
-\tFlag = "Main_Highlight",
-\tDefault = true,
-})
-
-HighlightToggle:AddColorPicker({
-\tName = "Highlight Color",
-\tFlag = "Main_HighlightColor",
-\tDefault = Color3.fromRGB(220, 42, 42),
-})
-
-GeneralSection:AddSlider({
-\tText = "Speed Multiplier",
-\tFlag = "Main_Multiplier",
-\tMin = 0.1,
-\tMax = 5.0,
-\tDefault = 1.0,
-\tIncrement = 0.1,
-\tRounding = 1,
-\tSuffix = "x",
-})
-
-GeneralSection:AddSeparator("Selection")
-
-GeneralSection:AddDropdown({
-\tText = "Target Mode",
-\tFlag = "Main_TargetMode",
-\tValues = { "Closest", "Lowest HP", "Crosshair", "Random" },
-\tDefault = "Closest",
-})
-
-GeneralSection:AddDropdown({
-\tText = "Active Channels",
-\tFlag = "Main_Channels",
-\tValues = { "Primary", "Secondary", "Tertiary", "Debug" },
-\tMulti = true,
-\tDefault = { "Primary" },
-})
-
-local ActionBtn = GeneralSection:AddButton({
-\tText = "Run Action",
-\tCallback = function()
-\t\tLibrary:Notify({
-\t\t\tTitle = "Valkyrie Halcyon",
-\t\t\tContent = "Action executed.",
-\t\t\tType = "Success",
-\t\t\tDuration = 3,
-\t\t})
-\tend,
-})
-
-ActionBtn:AddButton({
-\tText = "Reset",
-\tCallback = function()
-\t\tLibrary.Toggles.Main_Enabled:Set(false)
-\t\tLibrary.Options.Main_Multiplier:Set(1.0)
-\tend,
-})
-
-UtilitiesSection:AddKeybind({
-\tText = "Quick Bind",
-\tFlag = "Util_QuickBind",
-\tDefault = Enum.KeyCode.F,
-\tMode = "Hold",
-\tCallback = function(isActive)
-\t\tif StatusLabel then
-\t\t\tStatusLabel:SetText("Status: " .. (isActive and "Quick Bind Held" or "Idle"))
-\t\tend
-\tend,
-})
-
-UtilitiesSection:AddTextBox({
-\tText = "Custom Label",
-\tFlag = "Util_CustomLabel",
-\tPlaceholder = "Enter text...",
-\tDefault = "",
-\tFinished = true,
-\tCallback = function(text)
-\t\tif text ~= "" and StatusLabel then
-\t\t\tStatusLabel:SetText("Tag: " .. text)
-\t\tend
-\tend,
-})
-
-UtilitiesSection:AddColorPicker({
-\tText = "Primary Color",
-\tFlag = "Util_PrimaryColor",
-\tDefault = Color3.fromRGB(255, 255, 255),
-})
-
-UtilitiesSection:AddSeparator("Info")
-StatusLabel = UtilitiesSection:AddLabel("Status: Idle")
-UtilitiesSection:AddLabel("Press RightShift to toggle menu.", Color3.fromRGB(150, 150, 150))
-
-local MenuSection = SettingsTab:AddLeftSection("Menu")
-local ConfigSection = SettingsTab:AddRightSection("Configs")
-
-MenuSection:AddKeybind({
-\tText = "Menu Keybind",
-\tFlag = "Settings_MenuKey",
-\tDefault = Enum.KeyCode.RightShift,
-\tNoUI = true,
-\tNoModeMenu = true,
-\tIgnoreConfig = true,
-\tChangedCallback = function(newKey)
-\t\tif newKey then Window:SetToggleKey(newKey) end
-\tend,
-})
-
-MenuSection:AddColorPicker({
-\tText = "Theme Accent",
-\tFlag = "Settings_Accent",
-\tDefault = Color3.fromRGB(220, 42, 42),
-\tCallback = function(color) Library:SetAccent(color) end,
-})
-
-MenuSection:AddToggle({
-\tText = "Show Watermark",
-\tFlag = "Settings_Watermark",
-\tDefault = true,
-\tCallback = function(state) Library:SetWatermarkVisible(state) end,
-})
-
-MenuSection:AddToggle({
-\tText = "Show Keybind List",
-\tFlag = "Settings_KeybindList",
-\tDefault = false,
-\tCallback = function(state) Library:SetKeybindListVisible(state) end,
-})
-
-MenuSection:AddButton({
-\tText = "Unload UI",
-\tCallback = function() Library:Unload() end,
-})
-
-local ConfigNameBox = ConfigSection:AddTextBox({
-\tText = "Config Name",
-\tFlag = "Cfg_Name",
-\tPlaceholder = "default",
-\tDefault = "default",
-\tIgnoreConfig = true,
-})
-
-local ConfigDropdown = ConfigSection:AddDropdown({
-\tText = "Saved Configs",
-\tFlag = "Cfg_Selected",
-\tValues = Library:ListConfigs(),
-\tIgnoreConfig = true,
-})
-
-local SaveLoadRow = ConfigSection:AddButton({
-\tText = "Save",
-\tCallback = function()
-\t\tlocal name = ConfigNameBox:Get()
-\t\tif name == "" then name = tostring(ConfigDropdown:Get() or "default") end
-\t\tlocal ok = Library:SaveConfig(name)
-\t\tif ok then ConfigDropdown:Refresh(Library:ListConfigs(), name) end
-\tend,
-})
-
-SaveLoadRow:AddButton({
-\tText = "Load",
-\tCallback = function()
-\t\tLibrary:LoadConfig(tostring(ConfigDropdown:Get() or ConfigNameBox:Get()))
-\tend,
+Menu:AddList({
+\t{ Type = "ColorPicker", Text = "Theme Accent", Default = Color3.fromRGB(220, 42, 42), Callback = function(c) Window:SetAccent(c) end },
+\t{ Type = "Toggle", Text = "Show Watermark", Default = true, Callback = function(s) Window:SetWatermarkVisible(s) end },
+\t{ Type = "Button", Text = "Unload UI", Callback = function() Window:Unload() end },
 })
 `,
 		initCode: `local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
-local Library = Halcyon.Init({
+
+local Window = Halcyon:Init({
+\tTitle = "Valkyrie Halcyon",
+\tSubtitle = "v1.0",
+\tSize = UDim2.fromOffset(540, 590),
+\tToggleKey = Enum.KeyCode.RightShift,
 \tConfigFolder = "ValkyrieHalcyon",
+\tWatermark = true,
 })`,
 		localInitCode: `local Halcyon = assert(loadfile("Frameworks/Valkyrie Halcyon/main.lua"))()
-local Library = Halcyon.Init({
+
+local Window = Halcyon:Init({
 \tLocal = true,
 \tRoot = "Frameworks/Valkyrie Halcyon/",
+\tTitle = "Valkyrie Halcyon",
 \tConfigFolder = "ValkyrieHalcyon",
 })`,
 		initOptions: [
