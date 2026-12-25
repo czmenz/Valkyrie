@@ -23,26 +23,6 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/
 
 ## Documentation
 
-- 📖 [Valkyrie Halcyon Documentation](Documentation/Halcyon.md)
-- 🧩 [Template Sample (`Samples/Halcyon.lua`)](Samples/Halcyon.lua)
+- 🌐 [Valkyrie UI Documentation Website](https://czmenz.github.io/Valkyrie/) (`docs/index.html`)
+- 🧩 [Sample Template (`Samples/Halcyon.lua`)](Samples/Halcyon.lua)
 - 🔗 [GitHub Repository](https://github.com/czmenz/Valkyrie)
-
-## Repository Structure
-
-```text
-Valkyrie/
-├── Assets/
-│   └── ValkyrieHalcyon.png
-├── Documentation/
-│   └── Halcyon.md
-├── Samples/
-│   └── Halcyon.lua
-├── Valkyrie Halcyon/
-│   ├── main.lua
-│   ├── core/
-│   ├── components/
-│   └── elements/
-├── README.md
-└── upload_github.py
-```
-

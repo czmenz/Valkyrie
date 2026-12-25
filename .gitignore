@@ -9,3 +9,6 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Local uploader scripts (never upload to GitHub)
+upload.bat
+upload_github.py
