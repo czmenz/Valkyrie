@@ -27,13 +27,28 @@ local function httpGet(url)
 	return nil
 end
 
-local function resolveLatestRemoteRoot(fallbackRoot)
+local function resolveLatestCommitSha()
+	local api = httpGet("https://api.github.com/repos/czmenz/Valkyrie/commits/main")
+	if type(api) == "string" then
+		local sha = api:match('"sha"%s*:%s*"([0-9a-f]+)"')
+		if sha and #sha >= 7 then
+			return sha
+		end
+	end
 	local feed = httpGet("https://github.com/czmenz/Valkyrie/commits/main.atom")
 	if type(feed) == "string" then
 		local sha = feed:match("Commit/([0-9a-f]+)")
 		if sha and #sha >= 7 then
-			return "https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@" .. sha .. "/Valkyrie%20Solace/", sha
+			return sha
 		end
+	end
+	return nil
+end
+
+local function resolveLatestRemoteRoot(fallbackRoot)
+	local sha = resolveLatestCommitSha()
+	if sha then
+		return "https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@" .. sha .. "/Valkyrie%20Solace/", sha
 	end
 	return fallbackRoot, "main"
 end

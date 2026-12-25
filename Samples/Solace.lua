@@ -1,5 +1,9 @@
-local okFeed, feed = pcall(game.HttpGet, game, "https://github.com/czmenz/Valkyrie/commits/main.atom")
-local sha = (okFeed and type(feed) == "string" and feed:match("Commit/([0-9a-f]+)")) or "main"
+local okApi, api = pcall(game.HttpGet, game, "https://api.github.com/repos/czmenz/Valkyrie/commits/main")
+local sha = (okApi and type(api) == "string" and api:match('"sha"%s*:%s*"([0-9a-f]+)"'))
+if not sha then
+	local okFeed, feed = pcall(game.HttpGet, game, "https://github.com/czmenz/Valkyrie/commits/main.atom")
+	sha = (okFeed and type(feed) == "string" and feed:match("Commit/([0-9a-f]+)")) or "main"
+end
 local Solace = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@" .. sha .. "/Valkyrie%20Solace/main.lua"))()
 
 local LoadingSteps = {
