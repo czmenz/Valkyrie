@@ -1,53 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 	<meta charset="UTF-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Valkyrie UI Frameworks — Documentation</title>
+	<title>Valkyrie — UI Framework Documentation</title>
 	<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+	<div class="ambient-glow" aria-hidden="true"></div>
+
 	<header class="topbar">
 		<div class="topbar-inner">
-			<div class="brand">
-				<span class="brand-mark"></span>
-				<span class="brand-name">VALKYRIE</span>
-				<span class="brand-tag">FRAMEWORKS</span>
-			</div>
+			<a class="brand" href="#top">
+				<span class="brand-icon" aria-hidden="true">V</span>
+				<span class="brand-text">
+					<span class="brand-name">Valkyrie</span>
+					<span class="brand-sub">Documentation</span>
+				</span>
+			</a>
 
-			<div class="topbar-actions">
-				<div class="search-box">
-					<input id="searchInput" type="search" placeholder="Search API, elements... (/)" autocomplete="off" />
-				</div>
-				<button id="downloadSampleTop" class="btn btn-accent" type="button">Download Sample</button>
-				<a class="btn btn-ghost" href="https://github.com/czmenz/Valkyrie" target="_blank" rel="noopener">GitHub</a>
+			<div class="topbar-controls">
+				<label class="search-pill" aria-label="Search documentation">
+					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="11" cy="11" r="8"></circle>
+						<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+					</svg>
+					<input id="searchInput" type="search" placeholder="Search API or elements" autocomplete="off" />
+					<kbd>/</kbd>
+				</label>
+
+				<button id="themeToggle" class="ios-btn ios-btn-glass" type="button" title="Toggle Light / Dark appearance">
+					<span id="themeIcon">☀</span>
+					<span id="themeLabel">Light</span>
+				</button>
+
+				<button id="downloadSampleTop" class="ios-btn ios-btn-primary" type="button">
+					Download Sample
+				</button>
+
+				<a class="ios-btn ios-btn-glass" href="https://github.com/czmenz/Valkyrie" target="_blank" rel="noopener">
+					GitHub
+				</a>
 			</div>
 		</div>
 	</header>
 
-	<main class="page-wrap">
-		<!-- Centered Framework Hub & Category Switcher -->
-		<section class="hub-header">
-			<h1>Valkyrie UI Frameworks</h1>
-			<p class="hub-sub">Select a UI category and framework to browse documentation, live previews, and downloadable samples.</p>
+	<main id="top" class="container">
+		<!-- Global Valkyrie Hub -->
+		<section class="hub-hero">
+			<span class="eyebrow">Valkyrie Ecosystem</span>
+			<h1>UI Frameworks, Designed Cleanly.</h1>
+			<p class="hub-desc">
+				Explore modular Roblox UI libraries by category, inspect interactive components, and download ready-to-run templates.
+			</p>
 
-			<div id="fwCategoryBar" class="category-bar" role="tablist" aria-label="Framework Categories"></div>
+			<div id="fwCategoryControl" class="segmented-control" role="tablist" aria-label="Framework Categories"></div>
 			<div id="frameworkGrid" class="framework-grid"></div>
 		</section>
 
-		<!-- Selected Framework Showcase & Doc Categories -->
-		<section id="frameworkContent"></section>
+		<!-- Selected Framework Content -->
+		<section id="frameworkContent" class="framework-stage"></section>
 	</main>
 
-	<footer class="site-footer">
+	<footer class="footer">
 		<div class="footer-inner">
-			<span>Valkyrie UI Frameworks</span>
-			<span>•</span>
+			<span>Valkyrie UI Ecosystem</span>
+			<span class="dot">•</span>
 			<a href="https://github.com/czmenz/Valkyrie" target="_blank" rel="noopener">github.com/czmenz/Valkyrie</a>
 		</div>
 	</footer>
 
-	<div id="toast" class="toast" role="status" aria-live="polite"></div>
+	<div id="toast" class="ios-toast" role="status" aria-live="polite"></div>
 
 	<script src="data/frameworks.js"></script>
 	<script src="app.js"></script>
