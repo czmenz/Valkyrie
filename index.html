@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Valkyrie UI Frameworks — Documentation</title>
+	<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-inner">
+			<div class="brand">
+				<span class="brand-mark"></span>
+				<span class="brand-name">VALKYRIE</span>
+				<span class="brand-tag">FRAMEWORKS</span>
+			</div>
+
+			<div class="topbar-actions">
+				<div class="search-box">
+					<input id="searchInput" type="search" placeholder="Search API, elements... (/)" autocomplete="off" />
+				</div>
+				<button id="downloadSampleTop" class="btn btn-accent" type="button">Download Sample</button>
+				<a class="btn btn-ghost" href="https://github.com/czmenz/Valkyrie" target="_blank" rel="noopener">GitHub</a>
+			</div>
+		</div>
+	</header>
+
+	<main class="page-wrap">
+		<!-- Centered Framework Hub & Category Switcher -->
+		<section class="hub-header">
+			<h1>Valkyrie UI Frameworks</h1>
+			<p class="hub-sub">Select a UI category and framework to browse documentation, live previews, and downloadable samples.</p>
+
+			<div id="fwCategoryBar" class="category-bar" role="tablist" aria-label="Framework Categories"></div>
+			<div id="frameworkGrid" class="framework-grid"></div>
+		</section>
+
+		<!-- Selected Framework Showcase & Doc Categories -->
+		<section id="frameworkContent"></section>
+	</main>
+
+	<footer class="site-footer">
+		<div class="footer-inner">
+			<span>Valkyrie UI Frameworks</span>
+			<span>•</span>
+			<a href="https://github.com/czmenz/Valkyrie" target="_blank" rel="noopener">github.com/czmenz/Valkyrie</a>
+		</div>
+	</footer>
+
+	<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+	<script src="data/frameworks.js"></script>
+	<script src="app.js"></script>
+</body>
+</html>
