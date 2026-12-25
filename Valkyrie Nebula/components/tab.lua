@@ -477,3 +477,4 @@ function Tab:AddRightGroupbox(title, opts)
 end
 
 return Tab
+

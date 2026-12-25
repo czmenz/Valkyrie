@@ -96,3 +96,4 @@ function Theme:Set(key, color)
 end
 
 return Theme
+

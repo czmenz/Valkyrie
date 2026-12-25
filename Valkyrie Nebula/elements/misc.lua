@@ -73,3 +73,4 @@ function Misc.NewLabel(section, text, color)
 end
 
 return Misc
+

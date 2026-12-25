@@ -205,3 +205,4 @@ function Notifications:Notify(opts)
 end
 
 return Notifications
+

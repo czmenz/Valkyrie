@@ -371,3 +371,4 @@ Window:Notify({
 	Type = "Info",
 	Duration = 3,
 })
+
