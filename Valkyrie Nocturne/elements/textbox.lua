@@ -16,7 +16,7 @@ function TextBox.New(section, opts)
 	local finishedOnly = opts.Finished == true
 	local callback = opts.Callback
 
-	local row, titleLbl = section:CreateRowShell(opts, 39)
+	local row, titleLbl = section:CreateRowShell(opts, 34)
 	titleLbl.Size = UDim2.new(1, -158, 0, 18)
 
 	local frame = utils.Create("Frame", {

@@ -1,10 +1,12 @@
 local Nocturne = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nocturne/main.lua"))()
 
 local LoadingSteps = {
-	{ Text = "Initializing Nocturne runtime...", Duration = 0.7 },
-	{ Text = "Loading Neverlose layout engine...", Duration = 0.8 },
-	{ Text = "Synchronizing Lucide icon registry...", Duration = 0.75 },
-	{ Text = "Ready to inject...", Duration = 0.55 },
+	{ Text = "Initialization in progress", Duration = 0.45 },
+	{ Text = "Loading Neverlose geometry", Duration = 0.45 },
+	{ Text = "Loading palette & glass surface", Duration = 0.45 },
+	{ Text = "Synchronizing Lucide icons", Duration = 0.50 },
+	{ Text = "Mounting HUD overlays", Duration = 0.45 },
+	{ Text = "Ready to inject", Duration = 0.45 },
 }
 
 Nocturne:Loading({

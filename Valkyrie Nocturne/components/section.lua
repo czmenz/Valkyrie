@@ -26,11 +26,11 @@ function Section.New(tab, columnFrame, title, order, opts)
 	})
 
 	local titleLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(2, 0),
-		Size = UDim2.new(1, -4, 0, 16),
+		Position = UDim2.fromOffset(14, 0),
+		Size = UDim2.new(1, -28, 0, 14),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 11,
+		TextSize = theme.HeadingSize or 10,
 		Text = string.upper(tostring(title or "MAIN")),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
@@ -41,10 +41,10 @@ function Section.New(tab, columnFrame, title, order, opts)
 
 	local card = utils.Create("Frame", {
 		Name = "Card_" .. tostring(title),
-		Position = UDim2.fromOffset(0, 20),
+		Position = UDim2.fromOffset(0, 19),
 		Size = UDim2.new(1, 0, 0, 12),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 0.28,
+		BackgroundTransparency = 0.29,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 4,
@@ -95,16 +95,25 @@ function Section:CreateRowShell(opts, customHeight)
 
 	self._itemOrder += 1
 	local order = self._itemOrder
-	local h = customHeight or 39
+	local h = customHeight or 34
 
 	local row = utils.Create("Frame", {
 		Name = "Row_" .. tostring(opts.Text or order),
 		Size = UDim2.new(1, 0, 0, h),
 		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
 		LayoutOrder = order,
 		ZIndex = 5,
 		Parent = self.ItemsHolder,
 	})
+	theme:Bind(row, "BackgroundColor3", "SidebarActive")
+
+	self.Ctx.Maid:Connect(row.MouseEnter, function()
+		utils.Tween(row, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.85 })
+	end)
+	self.Ctx.Maid:Connect(row.MouseLeave, function()
+		utils.Tween(row, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+	end)
 
 	local divider = nil
 	if order > 1 then
@@ -177,7 +186,7 @@ function Section:AddSubMenu(text, buildFn)
 	local input = ctx.Input
 	local window = self.Window
 
-	local row, titleLbl = self:CreateRowShell({ Text = text }, 39)
+	local row, titleLbl = self:CreateRowShell({ Text = text }, 34)
 	titleLbl.Size = UDim2.new(1, -46, 0, 18)
 
 	local rowBtn = utils.Create("TextButton", {

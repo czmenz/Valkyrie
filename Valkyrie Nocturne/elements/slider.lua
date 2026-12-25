@@ -18,7 +18,7 @@ function Slider.New(section, opts)
 	local currentVal = math.clamp(tonumber(opts.Default) or minVal, minVal, maxVal)
 	local callback = opts.Callback
 
-	local row, titleLbl = section:CreateRowShell(opts, 39)
+	local row, titleLbl = section:CreateRowShell(opts, 34)
 	titleLbl.Size = UDim2.new(1, -162, 0, 18)
 
 	local rightGroup = utils.Create("Frame", {

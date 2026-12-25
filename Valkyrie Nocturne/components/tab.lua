@@ -92,7 +92,7 @@ function Tab.New(window, category, name, order, opts)
 		ZIndex = 7,
 		Parent = parentHolder,
 	})
-	utils.AddCorner(rowBtn, 7)
+	utils.AddCorner(rowBtn, 8)
 
 	local rowIcon = utils.Create("ImageLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -110,7 +110,7 @@ function Tab.New(window, category, name, order, opts)
 		Size = UDim2.new(1, -42, 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
-		TextSize = 14,
+		TextSize = 13,
 		Text = tostring(name),
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -203,7 +203,7 @@ function Tab.New(window, category, name, order, opts)
 		local targetTransp = self.Active and 0.5 or 1
 
 		if animate then
-			local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			local info = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
 			if self.Active then
 				rowBtn.BackgroundColor3 = targetBg
 			end
@@ -269,10 +269,10 @@ function Tab:Select(instant)
 
 	win.ActiveTab = self
 	if not instant and self.ColumnsHolder then
-		self.ColumnsHolder.Position = UDim2.fromOffset(11, 14)
+		self.ColumnsHolder.Position = UDim2.fromOffset(11, 18)
 		utils.Tween(
 			self.ColumnsHolder,
-			TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			TweenInfo.new(0.15, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out),
 			{ Position = UDim2.fromOffset(11, 8) }
 		)
 	end

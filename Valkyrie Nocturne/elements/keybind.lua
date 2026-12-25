@@ -428,7 +428,7 @@ function Keybind.New(section, opts)
 	local maid = ctx.Maid
 	local window = ctx.Window
 
-	local row = section:CreateRowShell(opts, 39)
+	local row = section:CreateRowShell(opts, 34)
 	local holder = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -14, 0.5, 0),

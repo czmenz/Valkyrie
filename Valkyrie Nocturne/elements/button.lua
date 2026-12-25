@@ -8,7 +8,7 @@ function Button.New(section, opts)
 	local theme = ctx.Theme
 	local maid = ctx.Maid
 
-	local row = section:CreateRowShell(opts, 39)
+	local row = section:CreateRowShell(opts, 34)
 	for _, child in ipairs(row:GetChildren()) do
 		if child:IsA("TextLabel") then
 			child:Destroy()

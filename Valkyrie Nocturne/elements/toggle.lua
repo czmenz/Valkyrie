@@ -22,7 +22,7 @@ function Toggle.New(section, opts)
 	local state = opts.Default == true
 	local callback = opts.Callback
 
-	local row, titleLbl = section:CreateRowShell(opts, 39)
+	local row, titleLbl = section:CreateRowShell(opts, 34)
 
 	local hitBtn = utils.Create("TextButton", {
 		Size = UDim2.new(1, -14, 1, 0),
@@ -51,7 +51,7 @@ function Toggle.New(section, opts)
 	})
 
 	local trackBtn = utils.Create("TextButton", {
-		Size = UDim2.fromOffset(32, 20),
+		Size = UDim2.fromOffset(32, 19),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
 		Text = "",
@@ -63,7 +63,7 @@ function Toggle.New(section, opts)
 
 	local knob = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Size = UDim2.fromOffset(16, 16),
+		Size = UDim2.fromOffset(15, 15),
 		BorderSizePixel = 0,
 		ZIndex = 9,
 		Parent = trackBtn,
@@ -85,11 +85,11 @@ function Toggle.New(section, opts)
 	local function renderVisual(animate)
 		local targetBg = self.Value and theme:Get("Accent") or theme:Get("SwitchOff")
 		local targetKnob = self.Value and theme:Get("SwitchKnobOn") or theme:Get("SwitchKnobOff")
-		local targetPos = self.Value and UDim2.new(0, 14, 0.5, 0) or UDim2.new(0, 2, 0.5, 0)
+		local targetPos = self.Value and UDim2.new(0, 15, 0.5, 0) or UDim2.new(0, 2, 0.5, 0)
 		local targetTxt = self.Value and theme:Get("TextPrimary") or theme:Get("TextRow")
 
 		if animate then
-			local info = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+			local info = TweenInfo.new(0.2, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out)
 			utils.Tween(trackBtn, info, { BackgroundColor3 = targetBg })
 			utils.Tween(knob, info, { Position = targetPos, BackgroundColor3 = targetKnob })
 			utils.Tween(titleLbl, info, { TextColor3 = targetTxt })
