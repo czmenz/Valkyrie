@@ -7,6 +7,7 @@
 [![Documentation](https://img.shields.io/badge/Documentation-Live_Website-0A84FF?style=for-the-badge)](https://czmenz.github.io/Valkyrie/)
 [![Halcyon Sample](https://img.shields.io/badge/Sample-Halcyon.lua-DC2A2A?style=for-the-badge)](Samples/Halcyon.lua)
 [![Solace Sample](https://img.shields.io/badge/Sample-Solace.lua-007AFF?style=for-the-badge)](Samples/Solace.lua)
+[![Nebula Sample](https://img.shields.io/badge/Sample-Nebula.lua-7C5CFF?style=for-the-badge)](Samples/Nebula.lua)
 [![GitHub](https://img.shields.io/badge/GitHub-czmenz%2FValkyrie-1C1C1E?style=for-the-badge)](https://github.com/czmenz/Valkyrie)
 
 <br />
@@ -21,9 +22,17 @@
 
 ### 2. Valkyrie Solace
 
-<img src="Assets/ValkyrieSolace.jpg" alt="Valkyrie Solace Preview" width="540" />
+<img src="Assets/ValkyrieSolace.png" alt="Valkyrie Solace Preview" width="540" />
 
 [Open Documentation](https://czmenz.github.io/Valkyrie/#/solace/overview) &nbsp;|&nbsp; [Sample (`Samples/Solace.lua`)](Samples/Solace.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Solace/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Solace/main.lua)
+
+<br />
+
+### 3. Valkyrie Nebula
+
+*Dark Obsidian / Violet Sidebar + Sub-Tabs UI Framework*
+
+[Open Documentation](https://czmenz.github.io/Valkyrie/#/nebula/overview) &nbsp;|&nbsp; [Sample (`Samples/Nebula.lua`)](Samples/Nebula.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Nebula/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua)
 
 </div>
 
@@ -47,4 +56,13 @@ loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Sample
 
 ```lua
 loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Solace.lua"))()
+```
+
+<p align="center">
+  <strong>Valkyrie Nebula:</strong><br />
+  <code>https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Nebula.lua</code>
+</p>
+
+```lua
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Nebula.lua"))()
 ```
