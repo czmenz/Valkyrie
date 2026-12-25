@@ -38,6 +38,7 @@ local Window = Halcyon:Init({
 	Size = UDim2.fromOffset(540, 590),
 	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieHalcyon",
+	Accent = Color3.fromRGB(220, 42, 42),
 	AutoUnlockMouse = true,
 	Watermark = true,
 })

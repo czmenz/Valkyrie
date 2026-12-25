@@ -6,6 +6,7 @@ local Window = Halcyon:Init({
 	Size = UDim2.fromOffset(540, 590),
 	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieHalcyon",
+	Accent = Color3.fromRGB(220, 42, 42),
 	AutoUnlockMouse = true,
 	Watermark = true,
 	KeybindList = false,
@@ -216,7 +217,7 @@ Menu:AddList({
 	{
 		Type = "ColorPicker",
 		Text = "Theme Accent",
-		Default = Color3.fromRGB(220, 42, 42),
+		Default = Window.Theme:Get("Accent"),
 		Callback = function(color)
 			Window:SetAccent(color)
 		end,

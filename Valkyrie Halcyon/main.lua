@@ -103,7 +103,11 @@ function Halcyon.Init(arg1, arg2)
 	}
 
 	local maid = Utils.NewMaid()
-	local theme = ThemeMod.New(initOpts.Theme)
+	local themeOverrides = type(initOpts.Theme) == "table" and initOpts.Theme or {}
+	if typeof(initOpts.Accent) == "Color3" then
+		themeOverrides.Accent = initOpts.Accent
+	end
+	local theme = ThemeMod.New(themeOverrides)
 	local input = InputMod.New(Utils)
 	local config = ConfigMod.New(Utils, input, initOpts.ConfigFolder or "ValkyrieHalcyon")
 

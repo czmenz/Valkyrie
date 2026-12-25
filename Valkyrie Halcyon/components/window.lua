@@ -31,26 +31,41 @@ function Window.New(ctx, opts)
 		math.max(20, math.floor((vp.Y - size.Y.Offset) / 2))
 	)
 
+	local fullWidth = size.X.Offset
+	local fullHeight = size.Y.Offset
+	local initialVisible = opts.Visible ~= false
+
 	local outerFrame = utils.Create("Frame", {
 		Name = "MainWindow",
-		Size = size,
+		Size = initialVisible and UDim2.fromOffset(fullWidth, 0) or size,
 		Position = startPos,
 		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		Active = true,
+		Visible = initialVisible,
 		Parent = screenGui,
 	})
 	theme:Bind(outerFrame, "BackgroundColor3", "OuterBorder")
 
-	local uiScale = utils.Create("UIScale", {
-		Scale = 1,
+	local inputSink = utils.Create("TextButton", {
+		Name = "InputSink",
+		Size = UDim2.fromOffset(fullWidth, fullHeight),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Active = true,
+		Modal = initialVisible and autoUnlockMouse,
+		ZIndex = 1,
 		Parent = outerFrame,
 	})
 
 	local innerBorder = utils.Create("Frame", {
 		Name = "InnerBorder",
 		Position = UDim2.fromOffset(1, 1),
-		Size = UDim2.new(1, -2, 1, -2),
+		Size = UDim2.fromOffset(fullWidth - 2, fullHeight - 2),
 		BorderSizePixel = 0,
+		Active = true,
+		ZIndex = 2,
 		Parent = outerFrame,
 	})
 	theme:Bind(innerBorder, "BackgroundColor3", "InnerBorder")
@@ -61,6 +76,8 @@ function Window.New(ctx, opts)
 		Size = UDim2.new(1, -2, 1, -2),
 		BorderSizePixel = 0,
 		ClipsDescendants = false,
+		Active = true,
+		ZIndex = 2,
 		Parent = innerBorder,
 	})
 	theme:Bind(body, "BackgroundColor3", "WindowBg")
@@ -74,11 +91,15 @@ function Window.New(ctx, opts)
 		Parent = body,
 	})
 
-	local titleBar = utils.Create("Frame", {
+	local titleBar = utils.Create("TextButton", {
 		Name = "TitleBar",
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		Text = "",
+		AutoButtonColor = false,
+		Active = true,
+		ZIndex = 3,
 		Parent = body,
 	})
 
@@ -92,6 +113,7 @@ function Window.New(ctx, opts)
 		Text = title,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
+		ZIndex = 3,
 		Parent = titleBar,
 	})
 	theme:Bind(titleLabel, "TextColor3", "TextPrimary")
@@ -106,6 +128,7 @@ function Window.New(ctx, opts)
 		Text = opts.Subtitle or "",
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextYAlignment = Enum.TextYAlignment.Center,
+		ZIndex = 3,
 		Parent = titleBar,
 	})
 	theme:Bind(subtitleLabel, "TextColor3", "TextMuted")
@@ -115,6 +138,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(6, 24),
 		Size = UDim2.new(1, -12, 0, 1),
 		BorderSizePixel = 0,
+		ZIndex = 3,
 		Parent = body,
 	})
 	theme:Bind(accentLine, "BackgroundColor3", "Accent")
@@ -141,6 +165,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(6, 51),
 		Size = UDim2.new(1, -12, 1, -57),
 		BorderSizePixel = 0,
+		Active = true,
 		ZIndex = 1,
 		Parent = body,
 	})
@@ -152,6 +177,7 @@ function Window.New(ctx, opts)
 		Size = UDim2.new(1, -2, 1, -2),
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
+		Active = true,
 		ZIndex = 2,
 		Parent = contentBorder,
 	})
@@ -167,12 +193,11 @@ function Window.New(ctx, opts)
 
 	input:MakeDraggable(titleBar, outerFrame, maid)
 
-	local initialVisible = opts.Visible ~= false
 	local self = setmetatable({
 		Ctx = ctx,
 		ScreenGui = screenGui,
 		Root = outerFrame,
-		UIScale = uiScale,
+		InputSink = inputSink,
 		Body = body,
 		TitleLabel = titleLabel,
 		SubtitleLabel = subtitleLabel,
@@ -184,24 +209,50 @@ function Window.New(ctx, opts)
 		Visible = initialVisible,
 		ToggleKey = toggleKey,
 		AutoUnlockMouse = autoUnlockMouse,
+		_fullWidth = fullWidth,
+		_fullHeight = fullHeight,
 		_animToken = 0,
-		_savedPos = startPos,
 		_prevMouseBehavior = nil,
 		_prevMouseIcon = nil,
 		_onToggleCallbacks = {},
 	}, Window)
 
-	outerFrame.Visible = initialVisible
 	if initialVisible then
-		uiScale.Scale = 0.94
-		outerFrame.Position = UDim2.fromOffset(startPos.X.Offset, startPos.Y.Offset + 10)
-		local info = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		utils.Tween(uiScale, info, { Scale = 1 })
-		utils.Tween(outerFrame, info, { Position = startPos })
+		local info = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		utils.Tween(outerFrame, info, { Size = UDim2.fromOffset(fullWidth, fullHeight) })
 	end
 
 	local uis = input.UIS
 	local runService = utils.Services.RunService
+	local cas = utils.Services.ContextActionService
+	local sinkActionName = "ValkyrieHalcyon_MouseSink_" .. tostring(math.random(1000, 9999))
+	local sinkBound = false
+
+	local function setMouseSink(enabled)
+		if not cas then
+			return
+		end
+		if enabled and not sinkBound then
+			sinkBound = true
+			pcall(function()
+				cas:BindActionAtPriority(
+					sinkActionName,
+					function()
+						return Enum.ContextActionResult.Sink
+					end,
+					false,
+					Enum.ContextActionPriority.High.Value + 5000,
+					Enum.UserInputType.MouseButton1,
+					Enum.UserInputType.MouseButton2
+				)
+			end)
+		elseif not enabled and sinkBound then
+			sinkBound = false
+			pcall(function()
+				cas:UnbindAction(sinkActionName)
+			end)
+		end
+	end
 
 	local function applyMouseUnlock()
 		if not self.AutoUnlockMouse or not uis then
@@ -220,6 +271,7 @@ function Window.New(ctx, opts)
 	end
 
 	local function restoreMouseState()
+		setMouseSink(false)
 		if not uis then
 			return
 		end
@@ -237,8 +289,13 @@ function Window.New(ctx, opts)
 		end
 	end
 
+	self._setMouseSink = setMouseSink
 	self._restoreMouse = restoreMouseState
 	maid:Give(restoreMouseState)
+
+	if initialVisible and autoUnlockMouse then
+		setMouseSink(true)
+	end
 
 	if runService then
 		maid:Connect(runService.RenderStepped, function()
@@ -282,6 +339,10 @@ end
 
 function Window:SetAutoUnlockMouse(state)
 	self.AutoUnlockMouse = state and true or false
+	self.InputSink.Modal = self.Visible and self.AutoUnlockMouse
+	if self._setMouseSink then
+		self._setMouseSink(self.Visible and self.AutoUnlockMouse)
+	end
 	if not self.AutoUnlockMouse and self._restoreMouse then
 		self._restoreMouse()
 	end
@@ -297,37 +358,30 @@ function Window:SetVisible(state)
 	local token = self._animToken
 	local utils = self.Ctx.Utils
 
-	if target then
-		local basePos = self._savedPos or self.Root.Position
-		self.UIScale.Scale = 0.94
-		self.Root.Position = UDim2.fromOffset(basePos.X.Offset, basePos.Y.Offset + 10)
-		self.Root.Visible = true
+	self.InputSink.Modal = target and self.AutoUnlockMouse
+	if self._setMouseSink then
+		self._setMouseSink(target and self.AutoUnlockMouse)
+	end
 
-		local info = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		utils.Tween(self.UIScale, info, { Scale = 1 })
-		utils.Tween(self.Root, info, { Position = basePos })
+	if target then
+		self.Root.Visible = true
+		local info = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		utils.Tween(self.Root, info, { Size = UDim2.fromOffset(self._fullWidth, self._fullHeight) })
 	else
 		self.Ctx.Input:CloseAllPopups()
-		self._savedPos = self.Root.Position
 		if self._restoreMouse then
 			self._restoreMouse()
 		end
-
-		local closePos = UDim2.fromOffset(self._savedPos.X.Offset, self._savedPos.Y.Offset + 10)
-		local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		utils.Tween(self.UIScale, info, { Scale = 0.94 })
-		local tw = utils.Tween(self.Root, info, { Position = closePos })
+		local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local tw = utils.Tween(self.Root, info, { Size = UDim2.fromOffset(self._fullWidth, 0) })
 		if tw then
 			tw.Completed:Connect(function()
 				if self._animToken == token and not self.Visible and self.Root then
 					self.Root.Visible = false
-					self.Root.Position = self._savedPos
-					self.UIScale.Scale = 1
 				end
 			end)
 		else
 			self.Root.Visible = false
-			self.UIScale.Scale = 1
 		end
 	end
 
