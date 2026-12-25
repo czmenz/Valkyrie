@@ -7,22 +7,24 @@ local Icons = {
 }
 
 local SOURCES = {
+	"https://cdn.jsdelivr.net/gh/dawid-scripts/Fluent@master/src/Icons.lua",
+	"https://raw.githubusercontent.com/dawid-scripts/Fluent/master/src/Icons.lua",
 	"https://cdn.jsdelivr.net/gh/Footagesus/Icons@main/lucide/dist/Icons.lua",
 	"https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua",
 	"https://raw.githubusercontent.com/Footagesus/Icons/main/lucide/dist/Icons.lua",
-	"https://cdn.jsdelivr.net/gh/dawid-scripts/Fluent@master/src/Icons.lua",
-	"https://raw.githubusercontent.com/dawid-scripts/Fluent/master/src/Icons.lua",
 }
 
 local ALIASES = {
+	["panel-left"] = "sidebar",
+	sparkles = "wand",
 	sliders = "sliders-horizontal",
 	close = "x",
 	gear = "cog",
 	options = "settings",
-	sidebar = "panel-left",
+	sidebar = "sidebar",
 }
 
-local CACHE_FILE = "ValkyrieSolace/lucide_cache.lua"
+local CACHE_FILE = "ValkyrieSolace/lucide_cache.txt"
 
 local function fetchUrl(url)
 	local lastErr = "unavailable"
@@ -143,9 +145,9 @@ local function resolveFromMap(map, name)
 		return ""
 	end
 
-	local key = cleanIconKey(name)
-	key = ALIASES[key] or key
-	return map[key] or map[cleanIconKey(name)] or map["layers"] or ""
+	local rawClean = cleanIconKey(name)
+	local aliased = ALIASES[rawClean] or rawClean
+	return map[rawClean] or map[aliased] or map["layers"] or ""
 end
 
 local function flushBindings()
