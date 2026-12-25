@@ -119,7 +119,7 @@ function Nocturne.Loading(arg1, arg2)
 	if typeof(opts.Accent) == "Color3" then
 		themeOverrides.Accent = opts.Accent
 	end
-	local theme = ThemeMod.New(themeOverrides, opts.ThemeMode or "Dark")
+	local theme = ThemeMod.New(themeOverrides, opts.ThemeMode or "Dark", opts.Badge, opts.Scale)
 
 	local loader = LoadingMod.New(Utils, theme, opts)
 	local steps = opts.Steps or opts.Texts
@@ -174,9 +174,10 @@ function Nocturne.Init(arg1, arg2)
 	if typeof(initOpts.Accent) == "Color3" then
 		themeOverrides.Accent = initOpts.Accent
 	end
-	local theme = ThemeMod.New(themeOverrides, initOpts.ThemeMode or "Dark")
+	local theme = ThemeMod.New(themeOverrides, initOpts.ThemeMode or "Dark", initOpts.Badge, initOpts.Scale)
 	local input = InputMod.New(Utils)
 	local config = ConfigMod.New(Utils, input, initOpts.ConfigFolder or "ValkyrieNocturne")
+	config:AttachTheme(theme)
 
 	local Library = {
 		Version = "1.0.0",
@@ -250,6 +251,15 @@ function Nocturne.Init(arg1, arg2)
 		end
 		function win:SetThemeMode(mode)
 			return Library:SetThemeMode(mode)
+		end
+		function win:SetBadge(opts)
+			return Library:SetBadge(opts)
+		end
+		function win:GetBadge()
+			return Library:GetBadge()
+		end
+		function win:SetScale(scale)
+			return Library:SetScale(scale)
 		end
 		function win:SetBlurEnabled(state)
 			if self.SetMenuBlur then
@@ -338,6 +348,18 @@ function Nocturne.Init(arg1, arg2)
 
 	function Library:SetThemeMode(mode)
 		self.Theme:SetMode(mode)
+	end
+
+	function Library:SetBadge(opts)
+		self.Theme:SetBadge(opts)
+	end
+
+	function Library:GetBadge()
+		return self.Theme:GetBadge()
+	end
+
+	function Library:SetScale(scale)
+		self.Theme:SetScale(scale)
 	end
 
 	function Library:SaveConfig(name)

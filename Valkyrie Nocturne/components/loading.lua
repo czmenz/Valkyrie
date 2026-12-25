@@ -7,7 +7,9 @@ function Loading.New(utils, theme, opts)
 	local guiParent = utils.GetGuiParent()
 
 	local title = tostring(opts.Title or "Nocturne")
-	local badgeText = tostring(opts.BadgeText or "NC")
+	local badgeState = theme:GetBadge()
+	local showBadge = opts.ShowBadge ~= nil and (opts.ShowBadge == true) or badgeState.Visible
+	local badgeText = tostring(opts.BadgeText or badgeState.Text or "NC")
 
 	local screenGui = utils.Create("ScreenGui", {
 		Name = "ValkyrieNocturneLoading_" .. tostring(math.random(1000, 9999)),
@@ -81,9 +83,10 @@ function Loading.New(utils, theme, opts)
 	local tile = utils.Create("Frame", {
 		Position = UDim2.fromOffset(14, 12),
 		Size = UDim2.fromOffset(42, 42),
-		BackgroundColor3 = theme:Get("BadgeBg"),
+		BackgroundColor3 = badgeState.BgColor,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		Visible = showBadge,
 		ZIndex = 11,
 		Parent = card,
 	})
@@ -96,7 +99,7 @@ function Loading.New(utils, theme, opts)
 		Font = theme.BoldFont,
 		TextSize = 16,
 		Text = badgeText,
-		TextColor3 = accent,
+		TextColor3 = badgeState.AccentColor,
 		TextTransparency = 1,
 		ZIndex = 12,
 		Parent = tile,
@@ -108,15 +111,16 @@ function Loading.New(utils, theme, opts)
 		Font = theme.BoldFont,
 		TextSize = 16,
 		Text = badgeText,
-		TextColor3 = Color3.fromRGB(230, 238, 255),
+		TextColor3 = badgeState.TextColor,
 		TextTransparency = 1,
 		ZIndex = 13,
 		Parent = tile,
 	})
 
+	local textLeft = showBadge and 70 or 18
 	local titleLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(70, 12),
-		Size = UDim2.new(1, -138, 0, 18),
+		Position = UDim2.fromOffset(textLeft, 12),
+		Size = UDim2.new(1, -(textLeft + 68), 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
 		TextSize = 14,
@@ -145,8 +149,8 @@ function Loading.New(utils, theme, opts)
 	})
 
 	local stepLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(70, 33),
-		Size = UDim2.new(1, -84, 0, 18),
+		Position = UDim2.fromOffset(textLeft, 33),
+		Size = UDim2.new(1, -(textLeft + 14), 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = 13,

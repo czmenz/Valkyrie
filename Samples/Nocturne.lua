@@ -9,10 +9,16 @@ local LoadingSteps = {
 	{ Text = "Ready to inject", Duration = 0.45 },
 }
 
+local NocturneBadge = {
+	Visible = true,
+	Text = "NC",
+	AboutText = "Valkyrie Nocturne",
+}
+
 Nocturne:Loading({
 	Title = "Nocturne",
 	Subtitle = "Valkyrie Nocturne",
-	BadgeText = "NC",
+	Badge = NocturneBadge,
 	Accent = Color3.fromRGB(79, 125, 255),
 	Steps = LoadingSteps,
 })
@@ -22,9 +28,11 @@ local Window = Nocturne:Init({
 	Subtitle = "Valkyrie Nocturne",
 	Username = "Nocturne",
 	UserSub = "LifeTime",
+	Badge = NocturneBadge,
 	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieNocturne",
 	Accent = Color3.fromRGB(79, 125, 255),
+	Scale = 1,
 	AutoUnlockMouse = true,
 	Watermark = true,
 	KeybindList = true,

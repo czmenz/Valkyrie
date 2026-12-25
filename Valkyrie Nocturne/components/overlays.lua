@@ -55,9 +55,11 @@ function Overlays.New(ctx, window)
 		Parent = wmInner,
 	})
 
+	local initBadge = theme:GetBadge()
 	local wmBadge = utils.Create("Frame", {
 		Size = UDim2.fromOffset(22, 20),
 		BackgroundTransparency = 1,
+		Visible = initBadge.Visible,
 		LayoutOrder = 1,
 		ZIndex = 101,
 		Parent = wmInner,
@@ -68,21 +70,32 @@ function Overlays.New(ctx, window)
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
 		TextSize = 13,
-		Text = "NC",
+		Text = initBadge.Text,
+		TextColor3 = initBadge.AccentColor,
 		ZIndex = 102,
 		Parent = wmBadge,
 	})
-	theme:Bind(wmBadgeShadow, "TextColor3", "BadgeShadow")
 	local wmBadgeFront = utils.Create("TextLabel", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
 		TextSize = 13,
-		Text = "NC",
+		Text = initBadge.Text,
+		TextColor3 = initBadge.TextColor,
 		ZIndex = 103,
 		Parent = wmBadge,
 	})
-	theme:Bind(wmBadgeFront, "TextColor3", "TextPrimary")
+	local function syncWmBadge(bState)
+		wmBadge.Visible = bState.Visible
+		wmBadgeShadow.Text = bState.Text
+		wmBadgeFront.Text = bState.Text
+		wmBadgeShadow.TextColor3 = bState.AccentColor
+		wmBadgeFront.TextColor3 = bState.TextColor
+		local tw = math.max(20, math.ceil(utils.GetTextBounds(bState.Text, 13, theme.BoldFont, 120).X) + 4)
+		wmBadge.Size = UDim2.fromOffset(tw, 20)
+	end
+	syncWmBadge(initBadge)
+	theme:OnBadgeChanged(syncWmBadge)
 
 	local function createStatPair(iconName, defaultText, order)
 		local seg = utils.Create("Frame", {
@@ -368,30 +381,43 @@ function Overlays.New(ctx, window)
 				utils.AddCorner(leftPill, 8)
 				theme:Bind(leftPill, "BackgroundColor3", "OverlayBg")
 
-				local miniTrack = utils.Create("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromScale(0.5, 0.5),
-					Size = UDim2.fromOffset(18, 11),
-					BackgroundTransparency = 0.15,
-					BorderSizePixel = 0,
-					ZIndex = 103,
-					Parent = leftPill,
-				})
-				utils.AddCorner(miniTrack, 999)
-				theme:Bind(miniTrack, "BackgroundColor3", "ControlBg")
-				local miniStroke = utils.AddStroke(miniTrack, theme:Get("TextPrimary"), 1.2, 0.2)
-				theme:Bind(miniStroke, "Color", "TextPrimary")
+				if kb.Mode == "Hold" then
+					local holdDot = utils.Create("Frame", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(9, 9),
+						BorderSizePixel = 0,
+						ZIndex = 103,
+						Parent = leftPill,
+					})
+					utils.AddCorner(holdDot, 999)
+					theme:Bind(holdDot, "BackgroundColor3", "Accent")
+				else
+					local miniTrack = utils.Create("Frame", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(18, 11),
+						BackgroundTransparency = 0.15,
+						BorderSizePixel = 0,
+						ZIndex = 103,
+						Parent = leftPill,
+					})
+					utils.AddCorner(miniTrack, 999)
+					theme:Bind(miniTrack, "BackgroundColor3", "ControlBg")
+					local miniStroke = utils.AddStroke(miniTrack, theme:Get("TextPrimary"), 1.2, 0.2)
+					theme:Bind(miniStroke, "Color", "TextPrimary")
 
-				local miniDot = utils.Create("Frame", {
-					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -2.5, 0.5, 0),
-					Size = UDim2.fromOffset(6, 6),
-					BorderSizePixel = 0,
-					ZIndex = 104,
-					Parent = miniTrack,
-				})
-				utils.AddCorner(miniDot, 999)
-				theme:Bind(miniDot, "BackgroundColor3", "TextPrimary")
+					local miniDot = utils.Create("Frame", {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -2.5, 0.5, 0),
+						Size = UDim2.fromOffset(6, 6),
+						BorderSizePixel = 0,
+						ZIndex = 104,
+						Parent = miniTrack,
+					})
+					utils.AddCorner(miniDot, 999)
+					theme:Bind(miniDot, "BackgroundColor3", "TextPrimary")
+				end
 
 				local namePill = utils.Create("Frame", {
 					Position = UDim2.fromOffset(26, 0),
@@ -537,12 +563,23 @@ function Overlays:SetSpectators(entries)
 			Position = UDim2.fromOffset(0, 0),
 			Size = UDim2.fromOffset(3, plateH),
 			BackgroundColor3 = accentLineCol,
-			BackgroundTransparency = 0.14,
+			BackgroundTransparency = 0,
 			BorderSizePixel = 0,
 			ZIndex = 103,
 			Parent = pill,
 		})
 		self.Utils.AddCorner(leftStrip, 3)
+		self.Utils.Create("UIGradient", {
+			Rotation = 90,
+			Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.1, 1),
+				NumberSequenceKeypoint.new(0.5, 0.14),
+				NumberSequenceKeypoint.new(0.9, 1),
+				NumberSequenceKeypoint.new(1, 1),
+			}),
+			Parent = leftStrip,
+		})
 
 		local lbl = self.Utils.Create("TextLabel", {
 			Position = UDim2.fromOffset(9, 0),

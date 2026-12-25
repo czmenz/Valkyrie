@@ -227,7 +227,7 @@ function Keybind.AttachRightClick(owner, opts)
 	end)
 
 	local popup = utils.Create("Frame", {
-		Size = UDim2.fromOffset(214, 108),
+		Size = UDim2.fromOffset(224, 126),
 		BackgroundTransparency = 0.05,
 		BorderSizePixel = 0,
 		Visible = false,
@@ -242,7 +242,7 @@ function Keybind.AttachRightClick(owner, opts)
 
 	local keyRowLabel = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(12, 10),
-		Size = UDim2.fromOffset(80, 22),
+		Size = UDim2.fromOffset(68, 22),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = 12,
@@ -253,10 +253,27 @@ function Keybind.AttachRightClick(owner, opts)
 	})
 	theme:Bind(keyRowLabel, "TextColor3", "TextRow")
 
-	local keyBtn = utils.Create("TextButton", {
+	local clearBtn = utils.Create("TextButton", {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -12, 0, 10),
-		Size = UDim2.fromOffset(72, 22),
+		Size = UDim2.fromOffset(22, 22),
+		BackgroundTransparency = 0.5,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = theme.Font,
+		TextSize = 11,
+		Text = "x",
+		ZIndex = 227,
+		Parent = popup,
+	})
+	utils.AddCorner(clearBtn, 6)
+	theme:Bind(clearBtn, "BackgroundColor3", "ControlBg")
+	theme:Bind(clearBtn, "TextColor3", "TextMuted")
+
+	local keyBtn = utils.Create("TextButton", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -38, 0, 10),
+		Size = UDim2.fromOffset(64, 22),
 		BackgroundTransparency = 0.5,
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
@@ -339,10 +356,34 @@ function Keybind.AttachRightClick(owner, opts)
 	})
 	utils.AddCorner(hotKnob, 999)
 
+	local conflictLbl = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(12, 102),
+		Size = UDim2.new(1, -24, 0, 16),
+		BackgroundTransparency = 1,
+		Font = theme.Font,
+		TextSize = 11,
+		Text = "",
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 226,
+		Parent = popup,
+	})
+	theme:Bind(conflictLbl, "TextColor3", "Warning")
+
 	local function refreshPopup()
 		keyBtn.Text = kb._listening and "..." or input.FormatKey(kb.Key)
 		keyBtn.TextColor3 = kb._listening and theme:Get("Accent") or theme:Get("TextPrimary")
 		keyStroke.Color = kb._listening and theme:Get("Accent") or theme:Get("ControlBorder")
+		clearBtn.Visible = (kb.Key ~= nil)
+
+		local conflicts = input:GetKeyConflicts(kb.Key, kb)
+		if #conflicts > 0 then
+			conflictLbl.Text = "Shared key: " .. tostring(conflicts[1].Name)
+			conflictLbl.Visible = true
+		else
+			conflictLbl.Text = ""
+			conflictLbl.Visible = false
+		end
 
 		for mName, mBtn in pairs(modeBtns) do
 			local activeMode = (mName == kb.Mode)
@@ -358,6 +399,13 @@ function Keybind.AttachRightClick(owner, opts)
 
 	kb._onUiRefresh = refreshPopup
 	theme:OnChanged(refreshPopup)
+
+	maid:Connect(clearBtn.MouseButton1Click, function()
+		kb._listening = false
+		ctx.IsBindingKey = false
+		kb:SetValue(nil)
+		refreshPopup()
+	end)
 
 	maid:Connect(hotTrack.MouseButton1Click, function()
 		kb.ShowInList = not kb.ShowInList
@@ -403,11 +451,11 @@ function Keybind.AttachRightClick(owner, opts)
 		menuOpen = true
 		local abs = targetInst.AbsolutePosition
 		local sz = targetInst.AbsoluteSize
-		popup.Position = UDim2.fromOffset(abs.X + sz.X - 214, abs.Y + sz.Y + 1)
+		popup.Position = UDim2.fromOffset(abs.X + sz.X - 224, abs.Y + sz.Y + 1)
 		popup.Visible = true
 		input:SyncBackdrop()
 		utils.Tween(popup, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = UDim2.fromOffset(abs.X + sz.X - 214, abs.Y + sz.Y + 4),
+			Position = UDim2.fromOffset(abs.X + sz.X - 224, abs.Y + sz.Y + 4),
 		})
 	end
 

@@ -70,6 +70,7 @@ Theme.Defaults = Theme.Palettes.Dark
 local okBuilder = pcall(function()
 	return Enum.Font.BuilderSansMedium
 end)
+Theme.RegularFont = okBuilder and Enum.Font.BuilderSans or Enum.Font.SourceSans
 Theme.Font = okBuilder and Enum.Font.BuilderSansMedium or Enum.Font.SourceSansSemibold
 Theme.BoldFont = okBuilder and Enum.Font.BuilderSansBold or Enum.Font.SourceSansBold
 Theme.MonoFont = Enum.Font.Code
@@ -77,7 +78,7 @@ Theme.TextSize = 13
 Theme.HeadingSize = 10
 Theme.SmallTextSize = 12
 
-function Theme.New(overrides, mode)
+function Theme.New(overrides, mode, badgeOpts, scale)
 	local modeName = (tostring(mode or "Dark"):lower() == "light") and "Light" or "Dark"
 	local base = Theme.Palettes[modeName]
 	local colors = {}
@@ -92,17 +93,104 @@ function Theme.New(overrides, mode)
 		end
 	end
 
+	local bOpts = type(badgeOpts) == "table" and badgeOpts or {}
+	local badge = {
+		Visible = bOpts.Visible ~= false,
+		Text = tostring(bOpts.Text or "NC"),
+		AboutText = tostring(bOpts.AboutText or "Valkyrie Nocturne"),
+		BgColor = typeof(bOpts.BgColor) == "Color3" and bOpts.BgColor or nil,
+		TextColor = typeof(bOpts.TextColor) == "Color3" and bOpts.TextColor or nil,
+		AccentColor = typeof(bOpts.AccentColor) == "Color3" and bOpts.AccentColor or nil,
+	}
+
 	return setmetatable({
 		Mode = modeName,
+		Scale = math.clamp(tonumber(scale) or 1, 0.75, 1.5),
 		Colors = colors,
+		Badge = badge,
 		_customOverrides = overrides or {},
 		_bindings = {},
 		_callbacks = {},
+		_badgeCallbacks = {},
+		_scaleCallbacks = {},
+		_transitionId = 0,
 	}, Theme)
 end
 
 function Theme:Get(key)
 	return self.Colors[key] or Theme.Defaults.TextPrimary
+end
+
+function Theme:GetBadge()
+	return {
+		Visible = self.Badge.Visible,
+		Text = self.Badge.Text,
+		AboutText = self.Badge.AboutText,
+		BgColor = self.Badge.BgColor or self:Get("BadgeBg"),
+		TextColor = self.Badge.TextColor or self:Get("TextPrimary"),
+		AccentColor = self.Badge.AccentColor or self:Get("BadgeShadow"),
+	}
+end
+
+function Theme:SetBadge(opts)
+	if type(opts) == "string" then
+		opts = { Text = opts }
+	end
+	if type(opts) ~= "table" then
+		return
+	end
+	if opts.Visible ~= nil then
+		self.Badge.Visible = opts.Visible == true
+	end
+	if opts.Text ~= nil then
+		local t = tostring(opts.Text):sub(1, 12)
+		self.Badge.Text = t ~= "" and t or "NC"
+	end
+	if opts.AboutText ~= nil then
+		self.Badge.AboutText = tostring(opts.AboutText)
+	end
+	if opts.BgColor == false then
+		self.Badge.BgColor = nil
+	elseif typeof(opts.BgColor) == "Color3" then
+		self.Badge.BgColor = opts.BgColor
+	end
+	if opts.TextColor == false then
+		self.Badge.TextColor = nil
+	elseif typeof(opts.TextColor) == "Color3" then
+		self.Badge.TextColor = opts.TextColor
+	end
+	if opts.AccentColor == false then
+		self.Badge.AccentColor = nil
+	elseif typeof(opts.AccentColor) == "Color3" then
+		self.Badge.AccentColor = opts.AccentColor
+	end
+	local snapshot = self:GetBadge()
+	for _, fn in ipairs(self._badgeCallbacks) do
+		pcall(fn, snapshot)
+	end
+end
+
+function Theme:OnBadgeChanged(fn)
+	table.insert(self._badgeCallbacks, fn)
+end
+
+function Theme:GetScale()
+	return self.Scale
+end
+
+function Theme:SetScale(scale)
+	local nextScale = math.clamp(tonumber(scale) or 1, 0.75, 1.5)
+	if math.abs(nextScale - self.Scale) < 0.001 then
+		return
+	end
+	self.Scale = nextScale
+	for _, fn in ipairs(self._scaleCallbacks) do
+		pcall(fn, nextScale)
+	end
+end
+
+function Theme:OnScaleChanged(fn)
+	table.insert(self._scaleCallbacks, fn)
 end
 
 function Theme:Bind(instance, prop, key)
@@ -118,18 +206,7 @@ function Theme:OnChanged(fn)
 	table.insert(self._callbacks, fn)
 end
 
-function Theme:SetMode(mode)
-	local modeName = (tostring(mode or "Dark"):lower() == "light") and "Light" or "Dark"
-	if self.Mode == modeName then
-		return
-	end
-	self.Mode = modeName
-	local base = Theme.Palettes[modeName]
-	for k, v in pairs(base) do
-		if self._customOverrides[k] == nil then
-			self.Colors[k] = v
-		end
-	end
+function Theme:_applyBindingsNow()
 	for i = #self._bindings, 1, -1 do
 		local entry = self._bindings[i]
 		if entry.Instance and entry.Instance.Parent then
@@ -141,6 +218,81 @@ function Theme:SetMode(mode)
 			table.remove(self._bindings, i)
 		end
 	end
+end
+
+function Theme:SetMode(mode, instant)
+	local modeName = (tostring(mode or "Dark"):lower() == "light") and "Light" or "Dark"
+	if self.Mode == modeName then
+		return
+	end
+	self.Mode = modeName
+	self._transitionId += 1
+	local tid = self._transitionId
+
+	local base = Theme.Palettes[modeName]
+	local fromColors = {}
+	local toColors = {}
+	for k, v in pairs(base) do
+		fromColors[k] = self.Colors[k] or v
+		toColors[k] = (self._customOverrides[k] ~= nil) and self._customOverrides[k] or v
+	end
+
+	if instant then
+		for k, v in pairs(toColors) do
+			self.Colors[k] = v
+		end
+		self:_applyBindingsNow()
+		for _, fn in ipairs(self._callbacks) do
+			pcall(fn, "Mode", modeName)
+		end
+		for _, fn in ipairs(self._badgeCallbacks) do
+			pcall(fn, self:GetBadge())
+		end
+		return
+	end
+
+	local okRs, rs = pcall(function()
+		return game:GetService("RunService")
+	end)
+	if not okRs or not rs then
+		for k, v in pairs(toColors) do
+			self.Colors[k] = v
+		end
+		self:_applyBindingsNow()
+		for _, fn in ipairs(self._callbacks) do
+			pcall(fn, "Mode", modeName)
+		end
+		return
+	end
+
+	local elapsed = 0
+	local duration = 0.2
+	local conn
+	conn = rs.RenderStepped:Connect(function(dt)
+		if self._transitionId ~= tid then
+			conn:Disconnect()
+			return
+		end
+		elapsed = math.min(duration, elapsed + math.max(0, dt or 0))
+		local t = math.clamp(elapsed / duration, 0, 1)
+		local u = 1 - t
+		local ease = 1 - u * u * u
+		for k, dst in pairs(toColors) do
+			local src = fromColors[k] or dst
+			self.Colors[k] = src:Lerp(dst, ease)
+		end
+		self:_applyBindingsNow()
+		if t >= 1 then
+			conn:Disconnect()
+			for _, fn in ipairs(self._callbacks) do
+				pcall(fn, "Mode", modeName)
+			end
+			for _, fn in ipairs(self._badgeCallbacks) do
+				pcall(fn, self:GetBadge())
+			end
+		end
+	end)
+
 	for _, fn in ipairs(self._callbacks) do
 		pcall(fn, "Mode", modeName)
 	end
@@ -152,18 +304,15 @@ function Theme:Set(key, color)
 	end
 	self.Colors[key] = color
 	self._customOverrides[key] = color
-	for i = #self._bindings, 1, -1 do
-		local entry = self._bindings[i]
-		if entry.Instance and entry.Instance.Parent then
-			if entry.Key == key then
-				entry.Instance[entry.Property] = color
-			end
-		else
-			table.remove(self._bindings, i)
-		end
-	end
+	self:_applyBindingsNow()
 	for _, fn in ipairs(self._callbacks) do
 		pcall(fn, key, color)
+	end
+	if key == "Accent" or key == "BadgeBg" or key == "BadgeShadow" then
+		local snap = self:GetBadge()
+		for _, fn in ipairs(self._badgeCallbacks) do
+			pcall(fn, snap)
+		end
 	end
 end
 

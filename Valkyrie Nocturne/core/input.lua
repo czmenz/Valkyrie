@@ -25,7 +25,7 @@ end
 
 function Input.FormatKey(key)
 	if not key then
-		return "None"
+		return "-"
 	end
 	local name = key.Name
 	local aliases = {
@@ -37,15 +37,28 @@ function Input.FormatKey(key)
 		LeftAlt = "LAlt",
 		Insert = "Ins",
 		Delete = "Del",
-		MouseButton1 = "MB1",
-		MouseButton2 = "MB2",
-		MouseButton3 = "MB3",
+		MouseButton1 = "M1",
+		MouseButton2 = "M2",
+		MouseButton3 = "M3",
 	}
 	return aliases[name] or name
 end
 
 function Input:IsIgnored(key)
 	return IGNORED_KEYS[key] == true
+end
+
+function Input:GetKeyConflicts(key, excludeKb)
+	if not key then
+		return {}
+	end
+	local conflicts = {}
+	for _, kb in ipairs(self.Keybinds) do
+		if kb ~= excludeKb and kb.Key == key then
+			table.insert(conflicts, kb)
+		end
+	end
+	return conflicts
 end
 
 function Input:SetMouseUnlocked(unlock)
@@ -173,4 +186,3 @@ function Input:Init(maid)
 end
 
 return Input
-

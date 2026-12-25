@@ -183,15 +183,17 @@ function Window.New(ctx, opts)
 		Parent = sidebar,
 	})
 
+	local initBadge = theme:GetBadge()
 	local brandBadge = utils.Create("Frame", {
 		Position = UDim2.fromOffset(15, 10),
 		Size = UDim2.fromOffset(35, 35),
+		BackgroundColor3 = initBadge.BgColor,
+		Visible = initBadge.Visible,
 		BorderSizePixel = 0,
 		ZIndex = 7,
 		Parent = brandDrag,
 	})
-	utils.AddCorner(brandBadge, 7)
-	theme:Bind(brandBadge, "BackgroundColor3", "BadgeBg")
+	utils.AddCorner(brandBadge, 8)
 
 	local badgeShadow = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(-1, 1),
@@ -199,29 +201,29 @@ function Window.New(ctx, opts)
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
 		TextSize = 15,
-		Text = "NC",
+		Text = initBadge.Text,
+		TextColor3 = initBadge.AccentColor,
 		ZIndex = 8,
 		Parent = brandBadge,
 	})
-	theme:Bind(badgeShadow, "TextColor3", "BadgeShadow")
 
 	local badgeFront = utils.Create("TextLabel", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
 		TextSize = 15,
-		Text = "NC",
+		Text = initBadge.Text,
+		TextColor3 = initBadge.TextColor,
 		ZIndex = 9,
 		Parent = brandBadge,
 	})
-	theme:Bind(badgeFront, "TextColor3", "TextPrimary")
 
 	local titleLabel = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(59, 10),
-		Size = UDim2.fromOffset(102, 18),
+		Position = UDim2.fromOffset(initBadge.Visible and 59 or 15, 10),
+		Size = UDim2.fromOffset(initBadge.Visible and 102 or 146, 18),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 15,
+		TextSize = 14,
 		Text = title,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -232,11 +234,11 @@ function Window.New(ctx, opts)
 	theme:Bind(titleLabel, "TextColor3", "TextPrimary")
 
 	local subtitleLabel = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(59, 28),
-		Size = UDim2.fromOffset(102, 13),
+		Position = UDim2.fromOffset(initBadge.Visible and 59 or 15, 28),
+		Size = UDim2.fromOffset(initBadge.Visible and 102 or 146, 13),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
-		TextSize = 11,
+		TextSize = 10,
 		Text = subtitle,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -650,7 +652,15 @@ function Window.New(ctx, opts)
 		_searchOpen = false,
 	}, Window)
 
-	local function buildTopMenu(pillObj, getValues, getSelected, onPick)
+	local windowScaleObj = utils.Create("UIScale", {
+		Scale = theme:GetScale(),
+		Parent = outerFrame,
+	})
+	theme:OnScaleChanged(function(s)
+		windowScaleObj.Scale = s
+	end)
+
+	local function buildTopMenu(pillObj, getValues, getSelected, onPick, customCfgMode)
 		local pop = utils.Create("Frame", {
 			Size = UDim2.fromOffset(pillObj.Button.AbsoluteSize.X, 10),
 			BackgroundTransparency = 0.06,
@@ -660,7 +670,7 @@ function Window.New(ctx, opts)
 			ZIndex = 215,
 			Parent = popupLayer,
 		})
-		utils.AddCorner(pop, 8)
+		utils.AddCorner(pop, 10)
 		local pStroke = utils.AddStroke(pop, theme:Get("ControlBorder"), 1, 0.55)
 		theme:Bind(pStroke, "Color", "ControlBorder")
 		theme:Bind(pop, "BackgroundColor3", "PopupBg")
@@ -678,15 +688,103 @@ function Window.New(ctx, opts)
 			Parent = list,
 		})
 
+		local function closePop()
+			if not pillObj.Open then
+				return
+			end
+			pillObj.Open = false
+			pop.Visible = false
+			input:SyncBackdrop()
+			utils.Tween(pillObj.Arrow, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Rotation = 0 })
+		end
+
 		local function rebuild()
 			for _, ch in ipairs(list:GetChildren()) do
-				if ch:IsA("TextButton") then
+				if ch:IsA("TextButton") or ch:IsA("Frame") then
 					ch:Destroy()
 				end
 			end
 			local vals = getValues()
 			local current = tostring(getSelected())
+			local rowCount = 0
+
+			if customCfgMode then
+				rowCount += 1
+				local createRow = utils.Create("Frame", {
+					Size = UDim2.new(1, 0, 0, 26),
+					BackgroundTransparency = 1,
+					LayoutOrder = 0,
+					ZIndex = 217,
+					Parent = list,
+				})
+				local newBox = utils.Create("TextBox", {
+					Position = UDim2.fromOffset(2, 1),
+					Size = UDim2.new(1, -30, 0, 24),
+					BackgroundTransparency = 0.5,
+					BorderSizePixel = 0,
+					Font = theme.Font,
+					TextSize = 12,
+					Text = "",
+					PlaceholderText = "New config...",
+					ClearTextOnFocus = false,
+					TextXAlignment = Enum.TextXAlignment.Left,
+					ZIndex = 218,
+					Parent = createRow,
+				})
+				utils.AddCorner(newBox, 5)
+				utils.AddPadding(newBox, 0, 6, 0, 6)
+				theme:Bind(newBox, "BackgroundColor3", "ControlBg")
+				theme:Bind(newBox, "TextColor3", "TextPrimary")
+				theme:Bind(newBox, "PlaceholderColor3", "TextMuted")
+
+				local addBtn = utils.Create("TextButton", {
+					AnchorPoint = Vector2.new(1, 0),
+					Position = UDim2.new(1, -1, 0, 1),
+					Size = UDim2.fromOffset(24, 24),
+					BackgroundTransparency = 0.35,
+					BorderSizePixel = 0,
+					AutoButtonColor = false,
+					Font = theme.BoldFont,
+					TextSize = 14,
+					Text = "+",
+					ZIndex = 218,
+					Parent = createRow,
+				})
+				utils.AddCorner(addBtn, 5)
+				theme:Bind(addBtn, "BackgroundColor3", "Accent")
+				theme:Bind(addBtn, "TextColor3", "SwitchKnobOn")
+
+				local function createCfg()
+					local nextName = config:SanitizeName(newBox.Text)
+					if newBox.Text:gsub("%s+", "") == "" then
+						return
+					end
+					local ok, savedName = config:Save(nextName)
+					if ok then
+						activeCfgName = savedName
+						pillObj.Label.Text = savedName
+						closePop()
+						if ctx.Notifications then
+							ctx.Notifications:Notify({
+								Title = "Nocturne",
+								Content = "Created config '" .. tostring(savedName) .. "'",
+								Type = "Success",
+								Duration = 2.5,
+							})
+						end
+					end
+				end
+				maid:Connect(addBtn.MouseButton1Click, createCfg)
+				maid:Connect(newBox.FocusLost, function(enterPressed)
+					if enterPressed then
+						createCfg()
+					end
+				end)
+			end
+
+			local autoName = customCfgMode and config:GetAutoload() or nil
 			for idx, v in ipairs(vals) do
+				rowCount += 1
 				local str = tostring(v)
 				local b = utils.Create("TextButton", {
 					Size = UDim2.new(1, 0, 0, 24),
@@ -700,16 +798,80 @@ function Window.New(ctx, opts)
 				utils.AddCorner(b, 5)
 				local lbl = utils.Create("TextLabel", {
 					Position = UDim2.fromOffset(8, 0),
-					Size = UDim2.new(1, -16, 1, 0),
+					Size = UDim2.new(1, customCfgMode and -54 or -16, 1, 0),
 					BackgroundTransparency = 1,
 					Font = theme.Font,
 					TextSize = 13,
 					Text = str,
+					TextTruncate = Enum.TextTruncate.AtEnd,
 					TextColor3 = (str == current) and theme:Get("Accent") or theme:Get("TextRow"),
 					TextXAlignment = Enum.TextXAlignment.Left,
 					ZIndex = 218,
 					Parent = b,
 				})
+				if customCfgMode then
+					local starBtn = utils.Create("TextButton", {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -26, 0.5, 0),
+						Size = UDim2.fromOffset(20, 20),
+						BackgroundTransparency = 1,
+						AutoButtonColor = false,
+						Text = "",
+						ZIndex = 219,
+						Parent = b,
+					})
+					local starIco = utils.Create("ImageLabel", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(11, 11),
+						BackgroundTransparency = 1,
+						ImageColor3 = (autoName == str) and theme:Get("Warning") or theme:Get("TextMuted"),
+						ZIndex = 220,
+						Parent = starBtn,
+					})
+					bindIcon(ctx, starIco, "star")
+					maid:Connect(starBtn.MouseButton1Click, function()
+						local nextAuto = (autoName == str) and "" or str
+						config:SetAutoload(nextAuto)
+						autoName = nextAuto ~= "" and str or nil
+						starIco.ImageColor3 = autoName == str and theme:Get("Warning") or theme:Get("TextMuted")
+					end)
+
+					local delBtn = utils.Create("TextButton", {
+						AnchorPoint = Vector2.new(1, 0.5),
+						Position = UDim2.new(1, -4, 0.5, 0),
+						Size = UDim2.fromOffset(20, 20),
+						BackgroundTransparency = 1,
+						AutoButtonColor = false,
+						Text = "",
+						ZIndex = 219,
+						Parent = b,
+					})
+					local delIco = utils.Create("ImageLabel", {
+						AnchorPoint = Vector2.new(0.5, 0.5),
+						Position = UDim2.fromScale(0.5, 0.5),
+						Size = UDim2.fromOffset(11, 11),
+						BackgroundTransparency = 1,
+						ImageColor3 = theme:Get("Danger"),
+						ZIndex = 220,
+						Parent = delBtn,
+					})
+					bindIcon(ctx, delIco, "trash-2")
+					maid:Connect(delBtn.MouseButton1Click, function()
+						local ok = config:Delete(str)
+						if ok then
+							closePop()
+							if ctx.Notifications then
+								ctx.Notifications:Notify({
+									Title = "Nocturne",
+									Content = "Deleted config '" .. str .. "'",
+									Type = "Warning",
+									Duration = 2,
+								})
+							end
+						end
+					end)
+				end
 				maid:Connect(b.MouseEnter, function()
 					b.BackgroundColor3 = theme:Get("ControlHover")
 					utils.Tween(b, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.25 })
@@ -719,24 +881,11 @@ function Window.New(ctx, opts)
 				end)
 				maid:Connect(b.MouseButton1Click, function()
 					pillObj.Label.Text = str
-					pillObj.Open = false
-					pop.Visible = false
-					input:SyncBackdrop()
-					utils.Tween(pillObj.Arrow, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Rotation = 0 })
+					closePop()
 					onPick(str)
 				end)
 			end
-			return #vals
-		end
-
-		local function closePop()
-			if not pillObj.Open then
-				return
-			end
-			pillObj.Open = false
-			pop.Visible = false
-			input:SyncBackdrop()
-			utils.Tween(pillObj.Arrow, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Rotation = 0 })
+			return rowCount
 		end
 
 		input:RegisterPopup({
@@ -759,7 +908,7 @@ function Window.New(ctx, opts)
 			local sz = anchor.AbsoluteSize
 			local h = math.max(count, 1) * 26 + 8
 			pop.Position = UDim2.fromOffset(abs.X, abs.Y + sz.Y + 2)
-			pop.Size = UDim2.fromOffset(math.max(sz.X, 116), h)
+			pop.Size = UDim2.fromOffset(math.max(sz.X, customCfgMode and 196 or 116), h)
 			pop.Visible = true
 			input:SyncBackdrop()
 			utils.Tween(pop, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
@@ -792,7 +941,8 @@ function Window.New(ctx, opts)
 					Duration = 2.5,
 				})
 			end
-		end
+		end,
+		true
 	)
 
 	if configPill.IconButton then
@@ -883,9 +1033,10 @@ function Window.New(ctx, opts)
 		end
 	end)
 
+	local userPopupH = 382
 	local userPopup = utils.Create("Frame", {
 		Name = "UserInfoPopup",
-		Size = UDim2.fromOffset(230, 260),
+		Size = UDim2.fromOffset(230, userPopupH),
 		BackgroundTransparency = 0.04,
 		BorderSizePixel = 0,
 		Visible = false,
@@ -900,7 +1051,7 @@ function Window.New(ctx, opts)
 
 	local upAvatar = utils.Create("ImageLabel", {
 		Position = UDim2.fromOffset(14, 14),
-		Size = UDim2.fromOffset(36, 36),
+		Size = UDim2.fromOffset(40, 40),
 		BorderSizePixel = 0,
 		ScaleType = Enum.ScaleType.Crop,
 		ZIndex = 223,
@@ -910,11 +1061,13 @@ function Window.New(ctx, opts)
 	theme:Bind(upAvatar, "BackgroundColor3", "BadgeBg")
 	if lp then
 		upAvatar.Image = avatarImg.Image
+	else
+		bindIcon(ctx, upAvatar, "user")
 	end
 
 	local upHeader = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(60, 15),
-		Size = UDim2.new(1, -72, 0, 17),
+		Position = UDim2.fromOffset(64, 14),
+		Size = UDim2.new(1, -76, 0, 17),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
 		TextSize = 13,
@@ -926,8 +1079,8 @@ function Window.New(ctx, opts)
 	theme:Bind(upHeader, "TextColor3", "TextPrimary")
 
 	local upSubHeader = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(60, 32),
-		Size = UDim2.new(1, -72, 0, 15),
+		Position = UDim2.fromOffset(64, 31),
+		Size = UDim2.new(1, -130, 0, 15),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = 12,
@@ -936,10 +1089,34 @@ function Window.New(ctx, opts)
 		ZIndex = 223,
 		Parent = userPopup,
 	})
-	theme:Bind(upSubHeader, "TextColor3", "TextMuted")
+	theme:Bind(upSubHeader, "TextColor3", "TextRow")
+
+	local renewBtn = utils.Create("TextButton", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 31),
+		Size = UDim2.fromOffset(50, 16),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Font = theme.BoldFont,
+		TextSize = 12,
+		Text = "Renew",
+		ZIndex = 224,
+		Parent = userPopup,
+	})
+	theme:Bind(renewBtn, "TextColor3", "Accent")
+	maid:Connect(renewBtn.MouseButton1Click, function()
+		if ctx.Notifications then
+			ctx.Notifications:Notify({
+				Title = "Subscription",
+				Content = "License status: " .. tostring(userSubLbl.Text),
+				Type = "Info",
+				Duration = 2.5,
+			})
+		end
+	end)
 
 	local upTopDiv = utils.Create("Frame", {
-		Position = UDim2.fromOffset(14, 60),
+		Position = UDim2.fromOffset(14, 62),
 		Size = UDim2.new(1, -28, 0, 1),
 		BorderSizePixel = 0,
 		ZIndex = 223,
@@ -948,7 +1125,7 @@ function Window.New(ctx, opts)
 	theme:Bind(upTopDiv, "BackgroundColor3", "Divider")
 
 	local upThemeTitle = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(14, 70),
+		Position = UDim2.fromOffset(14, 72),
 		Size = UDim2.new(1, -28, 0, 14),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
@@ -961,7 +1138,7 @@ function Window.New(ctx, opts)
 	theme:Bind(upThemeTitle, "TextColor3", "TextMuted")
 
 	local darkPill = utils.Create("TextButton", {
-		Position = UDim2.fromOffset(14, 88),
+		Position = UDim2.fromOffset(14, 90),
 		Size = UDim2.fromOffset(98, 25),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
@@ -974,7 +1151,7 @@ function Window.New(ctx, opts)
 	utils.AddCorner(darkPill, 6)
 
 	local lightPill = utils.Create("TextButton", {
-		Position = UDim2.fromOffset(118, 88),
+		Position = UDim2.fromOffset(118, 90),
 		Size = UDim2.fromOffset(98, 25),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
@@ -987,7 +1164,7 @@ function Window.New(ctx, opts)
 	utils.AddCorner(lightPill, 6)
 
 	local upColorTitle = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(14, 122),
+		Position = UDim2.fromOffset(14, 123),
 		Size = UDim2.new(1, -28, 0, 14),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
@@ -1038,8 +1215,154 @@ function Window.New(ctx, opts)
 		end)
 	end
 
+	local upDivBadge = utils.Create("Frame", {
+		Position = UDim2.fromOffset(14, 169),
+		Size = UDim2.new(1, -28, 0, 1),
+		BorderSizePixel = 0,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(upDivBadge, "BackgroundColor3", "Divider")
+
+	local badgeTitle = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(14, 177),
+		Size = UDim2.fromOffset(90, 14),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 10,
+		Text = "BADGE",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(badgeTitle, "TextColor3", "TextMuted")
+
+	local badgeRow = utils.Create("Frame", {
+		Position = UDim2.fromOffset(14, 195),
+		Size = UDim2.new(1, -28, 0, 26),
+		BackgroundTransparency = 1,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	local badgeBox = utils.Create("TextBox", {
+		Size = UDim2.fromOffset(82, 24),
+		BackgroundTransparency = 0.45,
+		BorderSizePixel = 0,
+		Font = theme.BoldFont,
+		TextSize = 12,
+		Text = initBadge.Text,
+		PlaceholderText = "Badge...",
+		ClearTextOnFocus = false,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		ZIndex = 224,
+		Parent = badgeRow,
+	})
+	utils.AddCorner(badgeBox, 6)
+	theme:Bind(badgeBox, "BackgroundColor3", "ControlBg")
+	theme:Bind(badgeBox, "TextColor3", "TextPrimary")
+
+	local badgeBgSwatches = {
+		Color3.fromRGB(7, 17, 31),
+		Color3.fromRGB(24, 24, 34),
+		Color3.fromRGB(16, 42, 82),
+	}
+	for idx, bgCol in ipairs(badgeBgSwatches) do
+		local bsw = utils.Create("TextButton", {
+			Position = UDim2.fromOffset(88 + (idx - 1) * 22, 3),
+			Size = UDim2.fromOffset(18, 18),
+			BackgroundColor3 = bgCol,
+			BorderSizePixel = 0,
+			AutoButtonColor = false,
+			Text = "",
+			ZIndex = 224,
+			Parent = badgeRow,
+		})
+		utils.AddCorner(bsw, 5)
+		utils.AddStroke(bsw, Color3.new(1, 1, 1), 1, 0.72)
+		maid:Connect(bsw.MouseButton1Click, function()
+			theme:SetBadge({ BgColor = bgCol })
+		end)
+	end
+
+	local badgeVisTrack = utils.Create("TextButton", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		Size = UDim2.fromOffset(32, 18),
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = 224,
+		Parent = badgeRow,
+	})
+	utils.AddCorner(badgeVisTrack, 999)
+	local badgeVisKnob = utils.Create("Frame", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Size = UDim2.fromOffset(14, 14),
+		BorderSizePixel = 0,
+		ZIndex = 225,
+		Parent = badgeVisTrack,
+	})
+	utils.AddCorner(badgeVisKnob, 999)
+
+	maid:Connect(badgeBox.FocusLost, function()
+		theme:SetBadge({ Text = badgeBox.Text })
+	end)
+	maid:Connect(badgeVisTrack.MouseButton1Click, function()
+		local cur = theme:GetBadge()
+		theme:SetBadge({ Visible = not cur.Visible })
+	end)
+
+	local scaleRow = utils.Create("Frame", {
+		Position = UDim2.fromOffset(14, 229),
+		Size = UDim2.new(1, -28, 0, 26),
+		BackgroundTransparency = 1,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	local scaleLbl = utils.Create("TextLabel", {
+		Size = UDim2.new(1, -110, 1, 0),
+		BackgroundTransparency = 1,
+		Font = theme.Font,
+		TextSize = 13,
+		Text = "Menu Scale",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 224,
+		Parent = scaleRow,
+	})
+	theme:Bind(scaleLbl, "TextColor3", "TextRow")
+
+	local scaleValues = { 0.75, 1, 1.25, 1.5 }
+	local scalePill = utils.Create("TextButton", {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		Size = UDim2.fromOffset(64, 22),
+		BackgroundTransparency = 0.45,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = theme.Font,
+		TextSize = 12,
+		Text = tostring(math.round(theme:GetScale() * 100)) .. "%",
+		ZIndex = 224,
+		Parent = scaleRow,
+	})
+	utils.AddCorner(scalePill, 6)
+	theme:Bind(scalePill, "BackgroundColor3", "ControlBg")
+	theme:Bind(scalePill, "TextColor3", "TextPrimary")
+	maid:Connect(scalePill.MouseButton1Click, function()
+		local cur = theme:GetScale()
+		local nextVal = scaleValues[1]
+		for i, v in ipairs(scaleValues) do
+			if math.abs(cur - v) < 0.05 then
+				nextVal = scaleValues[(i % #scaleValues) + 1]
+				break
+			end
+		end
+		theme:SetScale(nextVal)
+		scalePill.Text = tostring(math.round(nextVal * 100)) .. "%"
+	end)
+
 	local upDiv = utils.Create("Frame", {
-		Position = UDim2.fromOffset(14, 172),
+		Position = UDim2.fromOffset(14, 263),
 		Size = UDim2.new(1, -28, 0, 1),
 		BorderSizePixel = 0,
 		ZIndex = 223,
@@ -1048,7 +1371,7 @@ function Window.New(ctx, opts)
 	theme:Bind(upDiv, "BackgroundColor3", "Divider")
 
 	local syncRow = utils.Create("Frame", {
-		Position = UDim2.fromOffset(14, 180),
+		Position = UDim2.fromOffset(14, 271),
 		Size = UDim2.new(1, -28, 0, 28),
 		BackgroundTransparency = 1,
 		ZIndex = 223,
@@ -1118,38 +1441,78 @@ function Window.New(ctx, opts)
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 118),
 		Size = UDim2.fromOffset(58, 58),
+		BackgroundColor3 = initBadge.BgColor,
+		Visible = initBadge.Visible,
 		BorderSizePixel = 0,
 		ZIndex = 241,
 		Parent = aboutModal,
 	})
 	utils.AddCorner(aboutLogoBox, 14)
-	theme:Bind(aboutLogoBox, "BackgroundColor3", "BadgeBg")
+	local aboutLogoShadow = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(-1, 1),
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 24,
+		Text = initBadge.Text,
+		TextColor3 = initBadge.AccentColor,
+		ZIndex = 242,
+		Parent = aboutLogoBox,
+	})
 	local aboutLogoText = utils.Create("TextLabel", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
 		TextSize = 24,
-		Text = "NC",
-		ZIndex = 242,
+		Text = initBadge.Text,
+		TextColor3 = initBadge.TextColor,
+		ZIndex = 243,
 		Parent = aboutLogoBox,
 	})
-	theme:Bind(aboutLogoText, "TextColor3", "TextPrimary")
 
 	local aboutBadgePill = utils.Create("TextLabel", {
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 186),
-		Size = UDim2.fromOffset(140, 22),
+		Size = UDim2.fromOffset(152, 22),
 		BackgroundTransparency = 0.45,
 		BorderSizePixel = 0,
 		Font = theme.Font,
 		TextSize = 12,
-		Text = subtitle,
+		Text = initBadge.AboutText,
 		ZIndex = 241,
 		Parent = aboutModal,
 	})
 	utils.AddCorner(aboutBadgePill, 6)
 	theme:Bind(aboutBadgePill, "BackgroundColor3", "ControlBg")
 	theme:Bind(aboutBadgePill, "TextColor3", "TextRow")
+
+	local function syncWindowBadges(bState)
+		brandBadge.Visible = bState.Visible
+		brandBadge.BackgroundColor3 = bState.BgColor
+		badgeShadow.Text = bState.Text
+		badgeShadow.TextColor3 = bState.AccentColor
+		badgeFront.Text = bState.Text
+		badgeFront.TextColor3 = bState.TextColor
+		titleLabel.Position = UDim2.fromOffset(bState.Visible and 59 or 15, 10)
+		titleLabel.Size = UDim2.fromOffset(bState.Visible and 102 or 146, 18)
+		subtitleLabel.Position = UDim2.fromOffset(bState.Visible and 59 or 15, 28)
+		subtitleLabel.Size = UDim2.fromOffset(bState.Visible and 102 or 146, 13)
+
+		aboutLogoBox.Visible = bState.Visible
+		aboutLogoBox.BackgroundColor3 = bState.BgColor
+		aboutLogoShadow.Text = bState.Text
+		aboutLogoShadow.TextColor3 = bState.AccentColor
+		aboutLogoText.Text = bState.Text
+		aboutLogoText.TextColor3 = bState.TextColor
+		aboutBadgePill.Text = bState.AboutText
+
+		badgeBox.Text = bState.Text
+		badgeVisTrack.BackgroundColor3 = bState.Visible and theme:Get("Accent") or theme:Get("SwitchOff")
+		badgeVisKnob.BackgroundColor3 = bState.Visible and theme:Get("SwitchKnobOn") or theme:Get("SwitchKnobOff")
+		badgeVisKnob.Position = bState.Visible and UDim2.new(0, 16, 0.5, 0) or UDim2.new(0, 2, 0.5, 0)
+	end
+	syncWindowBadges(initBadge)
+	theme:OnBadgeChanged(syncWindowBadges)
 
 	local aboutPanel = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -1224,7 +1587,7 @@ function Window.New(ctx, opts)
 	end)
 
 	local aboutMiniBtn = utils.Create("TextButton", {
-		Position = UDim2.fromOffset(14, 218),
+		Position = UDim2.fromOffset(14, 340),
 		Size = UDim2.fromOffset(98, 26),
 		BackgroundTransparency = 0.45,
 		BorderSizePixel = 0,
@@ -1240,7 +1603,7 @@ function Window.New(ctx, opts)
 	theme:Bind(aboutMiniBtn, "TextColor3", "TextRow")
 
 	local unloadMiniBtn = utils.Create("TextButton", {
-		Position = UDim2.fromOffset(118, 218),
+		Position = UDim2.fromOffset(118, 340),
 		Size = UDim2.fromOffset(98, 26),
 		BackgroundTransparency = 0.45,
 		BorderSizePixel = 0,
@@ -1261,11 +1624,13 @@ function Window.New(ctx, opts)
 		darkPill.TextColor3 = isDark and theme:Get("SwitchKnobOn") or theme:Get("TextRow")
 		lightPill.BackgroundColor3 = (not isDark) and theme:Get("Accent") or theme:Get("ControlBg")
 		lightPill.TextColor3 = (not isDark) and theme:Get("SwitchKnobOn") or theme:Get("TextRow")
+		scalePill.Text = tostring(math.round(theme:GetScale() * 100)) .. "%"
 		upHeader.Text = userLbl.Text
 		upSubHeader.Text = "Till: " .. userSubLbl.Text
 	end
 	refreshUserPopup()
 	theme:OnChanged(refreshUserPopup)
+	theme:OnScaleChanged(refreshUserPopup)
 
 	maid:Connect(darkPill.MouseButton1Click, function()
 		theme:SetMode("Dark")
@@ -1314,11 +1679,13 @@ function Window.New(ctx, opts)
 		end
 		input:CloseAllPopups()
 		refreshUserPopup()
+		syncWindowBadges(theme:GetBadge())
 		userMenuOpen = true
 		local sideAbs = sidebar.AbsolutePosition
+		local sideSize = sidebar.AbsoluteSize
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-		local targetX = sideAbs.X + sidebarWidth - 5
-		local targetY = math.clamp(sideAbs.Y + fullHeight - 268, 44, vp.Y - 268)
+		local targetX = sideAbs.X + sideSize.X - 5
+		local targetY = math.clamp(sideAbs.Y + sideSize.Y - userPopupH - 6, 44, vp.Y - userPopupH - 6)
 		userPopup.Position = UDim2.fromOffset(targetX - 8, targetY)
 		userPopup.Visible = true
 		input:SyncBackdrop()
