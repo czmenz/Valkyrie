@@ -19,7 +19,14 @@ local VisualsTab = Window:AddTab("Visuals")
 local SettingsTab = Window:AddTab("Settings")
 
 local General = MainTab:AddLeftSection("General")
+local Combat = MainTab:AddLeftSection("Combat")
+local Movement = MainTab:AddLeftSection("Movement")
+local Safety = MainTab:AddLeftSection("Safety")
+
 local Utilities = MainTab:AddRightSection("Utilities")
+local Weapon = MainTab:AddRightSection("Weapon")
+local Automation = MainTab:AddRightSection("Automation")
+local Diagnostics = MainTab:AddRightSection("Diagnostics")
 
 local Overlay = VisualsTab:AddLeftSection("Overlay")
 local World = VisualsTab:AddRightSection("World")
@@ -101,6 +108,153 @@ GeneralControls = General:AddList({
 	},
 })
 
+Combat:AddList({
+	{
+		Type = "Toggle",
+		Text = "Silent Aim",
+		Default = false,
+		Keybind = { Default = Enum.KeyCode.E, Mode = "Hold" },
+	},
+	{
+		Type = "Toggle",
+		Text = "Triggerbot",
+		Default = false,
+		Keybind = { Default = Enum.KeyCode.T, Mode = "Hold" },
+	},
+	{
+		Type = "Toggle",
+		Text = "Team Check",
+		Default = true,
+	},
+	{
+		Type = "Toggle",
+		Text = "Wall Check",
+		Default = true,
+	},
+	{
+		Type = "Slider",
+		Text = "FOV Radius",
+		Min = 10,
+		Max = 450,
+		Default = 120,
+		Increment = 5,
+		Rounding = 0,
+		Suffix = "px",
+	},
+	{
+		Type = "Slider",
+		Text = "Smoothing",
+		Min = 0,
+		Max = 100,
+		Default = 25,
+		Increment = 1,
+		Rounding = 0,
+		Suffix = "%",
+	},
+	{
+		Type = "Slider",
+		Text = "Hit Chance",
+		Min = 1,
+		Max = 100,
+		Default = 85,
+		Increment = 1,
+		Rounding = 0,
+		Suffix = "%",
+	},
+	{
+		Type = "Dropdown",
+		Text = "Hitboxes",
+		Values = { "Head", "UpperTorso", "LowerTorso", "Arms", "Legs" },
+		Multi = true,
+		Default = { "Head", "UpperTorso" },
+	},
+})
+
+Movement:AddList({
+	{
+		Type = "Toggle",
+		Text = "Speed Hack",
+		Default = false,
+		Keybind = { Default = Enum.KeyCode.Z, Mode = "Toggle" },
+	},
+	{
+		Type = "Slider",
+		Text = "Walk Speed",
+		Min = 16,
+		Max = 150,
+		Default = 24,
+		Increment = 1,
+		Rounding = 0,
+	},
+	{
+		Type = "Toggle",
+		Text = "Fly",
+		Default = false,
+		Keybind = { Default = Enum.KeyCode.V, Mode = "Toggle" },
+	},
+	{
+		Type = "Slider",
+		Text = "Fly Speed",
+		Min = 10,
+		Max = 200,
+		Default = 55,
+		Increment = 5,
+		Rounding = 0,
+	},
+	{
+		Type = "Toggle",
+		Text = "Infinite Jump",
+		Default = false,
+	},
+	{
+		Type = "Toggle",
+		Text = "NoClip",
+		Default = false,
+		Keybind = { Default = Enum.KeyCode.N, Mode = "Toggle" },
+	},
+	{
+		Type = "Slider",
+		Text = "Jump Power",
+		Min = 50,
+		Max = 200,
+		Default = 50,
+		Increment = 5,
+		Rounding = 0,
+	},
+})
+
+Safety:AddList({
+	{
+		Type = "Toggle",
+		Text = "Anti AFK",
+		Default = true,
+	},
+	{
+		Type = "Toggle",
+		Text = "Staff Watcher",
+		Default = false,
+	},
+	{
+		Type = "Dropdown",
+		Text = "Alert Action",
+		Values = { "Notify", "Server Hop", "Disconnect" },
+		Default = "Notify",
+	},
+	{
+		Type = "Button",
+		Text = "Server Hop",
+		Callback = function()
+			Window:Notify({ Title = "Safety", Content = "Server hop triggered.", Type = "Warning", Duration = 2.5 })
+		end,
+		SubButton = {
+			Text = "Rejoin",
+			Callback = function()
+				Window:Notify({ Title = "Safety", Content = "Rejoin triggered.", Type = "Info", Duration = 2.5 })
+			end,
+		},
+	},
+})
+
 UtilitiesControls = Utilities:AddList({
 	{
 		Type = "Keybind",
@@ -147,6 +301,145 @@ UtilitiesControls = Utilities:AddList({
 	},
 })
 
+Weapon:AddList({
+	{
+		Type = "Toggle",
+		Text = "No Recoil",
+		Default = false,
+	},
+	{
+		Type = "Toggle",
+		Text = "No Spread",
+		Default = false,
+	},
+	{
+		Type = "Toggle",
+		Text = "Rapid Fire",
+		Default = false,
+	},
+	{
+		Type = "Slider",
+		Text = "Recoil Scale",
+		Min = 0,
+		Max = 100,
+		Default = 100,
+		Increment = 5,
+		Rounding = 0,
+		Suffix = "%",
+	},
+	{
+		Type = "Slider",
+		Text = "Spread Scale",
+		Min = 0,
+		Max = 100,
+		Default = 100,
+		Increment = 5,
+		Rounding = 0,
+		Suffix = "%",
+	},
+	{
+		Type = "Slider",
+		Text = "Fire Rate Mult",
+		Min = 1.0,
+		Max = 3.0,
+		Default = 1.0,
+		Increment = 0.1,
+		Rounding = 1,
+		Suffix = "x",
+	},
+	{
+		Type = "Toggle",
+		Text = "Instant Reload",
+		Default = false,
+	},
+})
+
+Automation:AddList({
+	{
+		Type = "Toggle",
+		Text = "Auto Collect",
+		Default = false,
+	},
+	{
+		Type = "Slider",
+		Text = "Collect Range",
+		Min = 5,
+		Max = 100,
+		Default = 25,
+		Increment = 5,
+		Rounding = 0,
+		Suffix = "m",
+	},
+	{
+		Type = "Toggle",
+		Text = "Auto Sell",
+		Default = false,
+	},
+	{
+		Type = "Slider",
+		Text = "Sell Interval",
+		Min = 1,
+		Max = 60,
+		Default = 10,
+		Increment = 1,
+		Rounding = 0,
+		Suffix = "s",
+	},
+	{
+		Type = "Dropdown",
+		Text = "Priority Items",
+		Values = { "Coins", "Gems", "Crates", "Boosts", "Tokens" },
+		Multi = true,
+		Default = { "Coins", "Gems" },
+	},
+	{
+		Type = "TextBox",
+		Text = "Target Player",
+		Placeholder = "Username...",
+		Default = "",
+	},
+	{
+		Type = "Button",
+		Text = "Teleport to Target",
+		Callback = function()
+			Window:Notify({ Title = "Automation", Content = "Teleport requested.", Type = "Info", Duration = 2 })
+		end,
+	},
+})
+
+Diagnostics:AddList({
+	{
+		Type = "Label",
+		Text = "Scroll test active across both columns.",
+	},
+	{
+		Type = "Separator",
+		Text = "Telemetry",
+	},
+	{
+		Type = "Toggle",
+		Text = "Log Network Events",
+		Default = false,
+	},
+	{
+		Type = "Toggle",
+		Text = "Show Debug Toast",
+		Default = false,
+		Callback = function(v)
+			if v then
+				Window:Notify({ Title = "Debug", Content = "Debug logging enabled.", Type = "Info", Duration = 2 })
+			end
+		end,
+	},
+	{
+		Type = "Button",
+		Text = "Test Notification",
+		Callback = function()
+			Window:Notify({ Title = "Diagnostics", Content = "Notification stack test.", Type = "Success", Duration = 3 })
+		end,
+	},
+})
+
 Overlay:AddList({
 	{
 		Type = "Toggle",
@@ -158,6 +451,18 @@ Overlay:AddList({
 		Type = "Toggle",
 		Text = "Show Names",
 		Default = false,
+	},
+	{
+		Type = "Toggle",
+		Text = "Show Health Bar",
+		Default = false,
+		ColorPicker = { Default = Color3.fromRGB(70, 200, 110) },
+	},
+	{
+		Type = "Toggle",
+		Text = "Show Tracers",
+		Default = false,
+		ColorPicker = { Default = Color3.fromRGB(220, 42, 42) },
 	},
 	{
 		Type = "Slider",
@@ -180,6 +485,16 @@ World:AddList({
 		Default = 70,
 		Increment = 1,
 		Rounding = 0,
+	},
+	{
+		Type = "Slider",
+		Text = "Clock Time",
+		Min = 0,
+		Max = 24,
+		Default = 14,
+		Increment = 0.5,
+		Rounding = 1,
+		Suffix = "h",
 	},
 	{
 		Type = "ColorPicker",
