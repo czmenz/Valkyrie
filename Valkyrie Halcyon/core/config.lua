@@ -23,10 +23,15 @@ function Config:_ensureFolder()
 	if not self:_hasFS() then
 		return false
 	end
-	if not isfolder(self.Folder) then
-		pcall(makefolder, self.Folder)
+	local normalized = tostring(self.Folder):gsub("\\", "/")
+	local acc = ""
+	for part in normalized:gmatch("[^/]+") do
+		acc = (acc == "") and part or (acc .. "/" .. part)
+		if not isfolder(acc) then
+			pcall(makefolder, acc)
+		end
 	end
-	local cfgDir = self.Folder .. "/configs"
+	local cfgDir = normalized .. "/configs"
 	if not isfolder(cfgDir) then
 		pcall(makefolder, cfgDir)
 	end
@@ -197,10 +202,13 @@ end
 
 function Config:SetAutoload(name)
 	if not self:_ensureFolder() then
-		return false
+		return false, "Filesystem not available"
 	end
-	local path = self.Folder .. "/autoload.txt"
-	pcall(writefile, path, tostring(name or ""))
+	local path = tostring(self.Folder):gsub("\\", "/") .. "/autoload.txt"
+	local ok, err = pcall(writefile, path, tostring(name or ""))
+	if not ok then
+		return false, tostring(err)
+	end
 	return true
 end
 
@@ -208,7 +216,7 @@ function Config:GetAutoload()
 	if not self:_ensureFolder() then
 		return nil
 	end
-	local path = self.Folder .. "/autoload.txt"
+	local path = tostring(self.Folder):gsub("\\", "/") .. "/autoload.txt"
 	if isfile(path) then
 		local ok, txt = pcall(readfile, path)
 		if ok and type(txt) == "string" and txt ~= "" then
