@@ -20,8 +20,8 @@ function TextBox.New(section, opts)
 
 	local frame = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0),
-		Size = UDim2.fromOffset(142, 22),
+		Position = UDim2.new(1, -12, 0.5, 0),
+		Size = UDim2.fromOffset(132, 22),
 		BorderSizePixel = 0,
 		ZIndex = 7,
 		Parent = row,

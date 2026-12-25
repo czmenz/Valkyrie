@@ -36,7 +36,7 @@ function Toggle.New(section, opts)
 
 	local rightHolder = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0),
+		Position = UDim2.new(1, -12, 0.5, 0),
 		Size = UDim2.fromOffset(170, 22),
 		BackgroundTransparency = 1,
 		ZIndex = 7,

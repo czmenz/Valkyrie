@@ -28,11 +28,13 @@ function Overlays.New(ctx, window)
 	theme:Bind(watermark, "BackgroundColor3", "WindowBg")
 
 	local wmAccent = utils.Create("Frame", {
-		Size = UDim2.new(1, 0, 0, 2),
+		Position = UDim2.fromOffset(8, 0),
+		Size = UDim2.new(1, -16, 0, 2),
 		BorderSizePixel = 0,
 		ZIndex = 101,
 		Parent = watermark,
 	})
+	utils.AddCorner(wmAccent, 999)
 	theme:Bind(wmAccent, "BackgroundColor3", "Accent")
 
 	local wmText = utils.Create("TextLabel", {
@@ -73,7 +75,17 @@ function Overlays.New(ctx, window)
 		ZIndex = 101,
 		Parent = kbCard,
 	})
+	utils.AddCorner(kbTop, 8)
 	theme:Bind(kbTop, "BackgroundColor3", "GroupHeaderBg")
+
+	local kbTopFill = utils.Create("Frame", {
+		Position = UDim2.new(0, 0, 1, -8),
+		Size = UDim2.new(1, 0, 0, 8),
+		BorderSizePixel = 0,
+		ZIndex = 101,
+		Parent = kbTop,
+	})
+	theme:Bind(kbTopFill, "BackgroundColor3", "GroupHeaderBg")
 
 	local kbTitle = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(10, 0),
@@ -134,7 +146,17 @@ function Overlays.New(ctx, window)
 		ZIndex = 101,
 		Parent = specCard,
 	})
+	utils.AddCorner(specTop, 8)
 	theme:Bind(specTop, "BackgroundColor3", "GroupHeaderBg")
+
+	local specTopFill = utils.Create("Frame", {
+		Position = UDim2.new(0, 0, 1, -8),
+		Size = UDim2.new(1, 0, 0, 8),
+		BorderSizePixel = 0,
+		ZIndex = 101,
+		Parent = specTop,
+	})
+	theme:Bind(specTopFill, "BackgroundColor3", "GroupHeaderBg")
 
 	local specTitle = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(10, 0),

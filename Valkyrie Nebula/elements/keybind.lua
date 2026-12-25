@@ -316,7 +316,7 @@ function Keybind.New(section, opts)
 	local row = section:CreateRowShell(opts, 30)
 	local holder = section.Ctx.Utils.Create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0),
+		Position = UDim2.new(1, -12, 0.5, 0),
 		Size = UDim2.fromOffset(100, 22),
 		BackgroundTransparency = 1,
 		ZIndex = 7,

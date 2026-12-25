@@ -288,25 +288,22 @@ function Tab:AddSubTab(name, opts)
 	})
 	theme:Bind(pageScroll, "ScrollBarImageColor3", "TextMuted")
 
-	local pagePadding = utils.Create("UIPadding", {
-		PaddingTop = UDim.new(0, 12),
-		PaddingBottom = UDim.new(0, 14),
-		PaddingLeft = UDim.new(0, 12),
-		PaddingRight = UDim.new(0, 12),
-		Parent = pageScroll,
-	})
-
 	local columnsHolder = utils.Create("Frame", {
-		Size = UDim2.new(1, 0, 0, 0),
+		Position = UDim2.fromOffset(12, 12),
+		Size = UDim2.new(1, -28, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 3,
 		Parent = pageScroll,
 	})
+	utils.Create("UIPadding", {
+		PaddingBottom = UDim.new(0, 14),
+		Parent = columnsHolder,
+	})
 
 	local leftColumn = utils.Create("Frame", {
 		Name = "LeftColumn",
-		Size = UDim2.new(0.5, -6, 0, 0),
+		Size = UDim2.new(0.5, -5, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 3,
@@ -320,8 +317,8 @@ function Tab:AddSubTab(name, opts)
 
 	local rightColumn = utils.Create("Frame", {
 		Name = "RightColumn",
-		Position = UDim2.new(0.5, 6, 0, 0),
-		Size = UDim2.new(0.5, -6, 0, 0),
+		Position = UDim2.new(0.5, 5, 0, 0),
+		Size = UDim2.new(0.5, -5, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		ZIndex = 3,
@@ -342,7 +339,7 @@ function Tab:AddSubTab(name, opts)
 		TopLabel = topLabel,
 		Underline = underline,
 		Page = pageScroll,
-		PagePadding = pagePadding,
+		ColumnsHolder = columnsHolder,
 		LeftColumn = leftColumn,
 		RightColumn = rightColumn,
 		Active = false,
@@ -420,12 +417,12 @@ function SubTab:Select(instant)
 	end
 
 	tab.ActiveSubTab = self
-	if not instant and tab.Active and self.PagePadding then
-		self.PagePadding.PaddingTop = UDim.new(0, 20)
+	if not instant and tab.Active and self.ColumnsHolder then
+		self.ColumnsHolder.Position = UDim2.fromOffset(12, 18)
 		utils.Tween(
-			self.PagePadding,
-			TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-			{ PaddingTop = UDim.new(0, 12) }
+			self.ColumnsHolder,
+			TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			{ Position = UDim2.fromOffset(12, 12) }
 		)
 	end
 end

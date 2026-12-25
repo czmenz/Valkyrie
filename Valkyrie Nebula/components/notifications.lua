@@ -90,17 +90,19 @@ function Notifications:Notify(opts)
 	local stroke = utils.AddStroke(card, theme:Get("WindowBorder"), 1, 1)
 
 	local accentBar = utils.Create("Frame", {
-		Size = UDim2.new(0, 3, 1, 0),
+		Position = UDim2.fromOffset(6, 8),
+		Size = UDim2.new(0, 3, 1, -16),
 		BackgroundColor3 = barColor,
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 123,
 		Parent = card,
 	})
+	utils.AddCorner(accentBar, 999)
 
 	local badge = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 14, 0.5, -1),
+		Position = UDim2.new(0, 16, 0.5, -1),
 		Size = UDim2.fromOffset(24, 24),
 		BackgroundColor3 = barColor,
 		BackgroundTransparency = 1,
@@ -155,13 +157,15 @@ function Notifications:Notify(opts)
 	})
 
 	local progTrack = utils.Create("Frame", {
-		Position = UDim2.new(0, 3, 1, -2),
-		Size = UDim2.new(1, -3, 0, 2),
+		Position = UDim2.new(0, 10, 1, -4),
+		Size = UDim2.new(1, -20, 0, 2),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		ZIndex = 124,
 		Parent = card,
 	})
+	utils.AddCorner(progTrack, 999)
 
 	local progFill = utils.Create("Frame", {
 		Size = UDim2.fromScale(1, 1),

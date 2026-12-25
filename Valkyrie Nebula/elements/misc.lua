@@ -19,8 +19,8 @@ function Misc.NewSeparator(section, text)
 	if text and text ~= "" then
 		local lbl = utils.Create("TextLabel", {
 			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 10, 0.5, 0),
-			Size = UDim2.new(1, -20, 0, 16),
+			Position = UDim2.new(0, 12, 0.5, 0),
+			Size = UDim2.new(1, -24, 0, 16),
 			BackgroundTransparency = 1,
 			Font = theme.BoldFont,
 			TextSize = 10,
@@ -34,8 +34,8 @@ function Misc.NewSeparator(section, text)
 	else
 		local line = utils.Create("Frame", {
 			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 10, 0.5, 0),
-			Size = UDim2.new(1, -20, 0, 1),
+			Position = UDim2.new(0, 12, 0.5, 0),
+			Size = UDim2.new(1, -24, 0, 1),
 			BorderSizePixel = 0,
 			ZIndex = 6,
 			Parent = row,
@@ -52,7 +52,7 @@ function Misc.NewLabel(section, text, color)
 	local theme = ctx.Theme
 
 	local row, lbl = section:CreateRowShell({ Text = tostring(text or "") }, 26)
-	lbl.Size = UDim2.new(1, -20, 1, 0)
+	lbl.Size = UDim2.new(1, -24, 1, 0)
 	if typeof(color) == "Color3" then
 		lbl.TextColor3 = color
 	end

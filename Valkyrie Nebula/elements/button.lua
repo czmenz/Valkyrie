@@ -17,8 +17,8 @@ function Button.New(section, opts)
 
 	local container = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, 0),
-		Size = UDim2.new(1, -20, 0, 24),
+		Position = UDim2.new(0, 12, 0.5, 0),
+		Size = UDim2.new(1, -24, 0, 24),
 		BackgroundTransparency = 1,
 		ZIndex = 6,
 		Parent = row,

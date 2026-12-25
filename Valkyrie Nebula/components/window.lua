@@ -80,7 +80,26 @@ function Window.New(ctx, opts)
 		ZIndex = 3,
 		Parent = outerFrame,
 	})
+	utils.AddCorner(sidebar, 10)
 	theme:Bind(sidebar, "BackgroundColor3", "SidebarBg")
+
+	local sidebarRightFill = utils.Create("Frame", {
+		Position = UDim2.new(1, -10, 0, 0),
+		Size = UDim2.new(0, 10, 1, 0),
+		BorderSizePixel = 0,
+		ZIndex = 3,
+		Parent = sidebar,
+	})
+	theme:Bind(sidebarRightFill, "BackgroundColor3", "SidebarBg")
+
+	local sidebarBottomFill = utils.Create("Frame", {
+		Position = UDim2.new(0, 0, 1, -10),
+		Size = UDim2.new(1, 0, 0, 10),
+		BorderSizePixel = 0,
+		ZIndex = 3,
+		Parent = sidebar,
+	})
+	theme:Bind(sidebarBottomFill, "BackgroundColor3", "SidebarBg")
 
 	local sidebarDivider = utils.Create("Frame", {
 		Name = "SidebarDivider",
@@ -186,7 +205,25 @@ function Window.New(ctx, opts)
 		ZIndex = 4,
 		Parent = rightPane,
 	})
+	utils.AddCorner(topBar, 10)
 	theme:Bind(topBar, "BackgroundColor3", "TopBarBg")
+
+	local topBarLeftFill = utils.Create("Frame", {
+		Size = UDim2.new(0, 10, 1, 0),
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = topBar,
+	})
+	theme:Bind(topBarLeftFill, "BackgroundColor3", "TopBarBg")
+
+	local topBarBottomFill = utils.Create("Frame", {
+		Position = UDim2.new(0, 0, 1, -10),
+		Size = UDim2.new(1, 0, 0, 10),
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = topBar,
+	})
+	theme:Bind(topBarBottomFill, "BackgroundColor3", "TopBarBg")
 
 	local topBarLine = utils.Create("Frame", {
 		Position = UDim2.new(0, 0, 1, -1),
@@ -231,7 +268,16 @@ function Window.New(ctx, opts)
 		ZIndex = 6,
 		Parent = outerFrame,
 	})
+	utils.AddCorner(footerBar, 10)
 	theme:Bind(footerBar, "BackgroundColor3", "FooterBg")
+
+	local footerTopFill = utils.Create("Frame", {
+		Size = UDim2.new(1, 0, 0, 10),
+		BorderSizePixel = 0,
+		ZIndex = 6,
+		Parent = footerBar,
+	})
+	theme:Bind(footerTopFill, "BackgroundColor3", "FooterBg")
 
 	local footerTopLine = utils.Create("Frame", {
 		Size = UDim2.new(1, 0, 0, 1),
@@ -345,10 +391,9 @@ function Window.New(ctx, opts)
 
 	if initialVisible then
 		outerFrame.Visible = true
-		windowScale.Scale = 0.96
-		outerFrame.BackgroundTransparency = 0.25
+		outerFrame.BackgroundTransparency = 0
+		windowScale.Scale = 0.94
 		utils.Tween(windowScale, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
-		utils.Tween(outerFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 0 })
 		if autoUnlockMouse then
 			input:SetMouseUnlocked(true)
 		end
@@ -453,24 +498,18 @@ function Window:SetVisible(state)
 
 	if target then
 		self.MainFrame.Visible = true
-		self.WindowScale.Scale = 0.95
-		self.MainFrame.BackgroundTransparency = 0.35
-		utils.Tween(self.WindowScale, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+		self.MainFrame.BackgroundTransparency = 0
+		self.WindowScale.Scale = 0.93
+		utils.Tween(self.WindowScale, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 			Scale = 1,
-		})
-		utils.Tween(self.MainFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-			BackgroundTransparency = 0,
 		})
 		if self.AutoUnlockMouse then
 			self.Ctx.Input:SetMouseUnlocked(true)
 		end
 	else
 		self.Ctx.Input:SetMouseUnlocked(false)
-		local tw = utils.Tween(self.WindowScale, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
-			Scale = 0.95,
-		})
-		utils.Tween(self.MainFrame, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-			BackgroundTransparency = 0.4,
+		local tw = utils.Tween(self.WindowScale, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+			Scale = 0.93,
 		})
 		if tw then
 			tw.Completed:Connect(function()

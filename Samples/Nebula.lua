@@ -1,10 +1,4 @@
-local okApi, api = pcall(game.HttpGet, game, "https://api.github.com/repos/czmenz/Valkyrie/commits/main")
-local sha = (okApi and type(api) == "string" and api:match('"sha"%s*:%s*"([0-9a-f]+)"'))
-if not sha then
-	local okFeed, feed = pcall(game.HttpGet, game, "https://github.com/czmenz/Valkyrie/commits/main.atom")
-	sha = (okFeed and type(feed) == "string" and feed:match("Commit/([0-9a-f]+)")) or "main"
-end
-local Nebula = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@" .. sha .. "/Valkyrie%20Nebula/main.lua"))()
+local Nebula = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua"))()
 
 local LoadingSteps = {
 	{ Text = "Initializing Nebula runtime...", Duration = 0.7 },

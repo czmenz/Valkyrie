@@ -48,8 +48,8 @@ function Dropdown.New(section, opts)
 
 	local boxBtn = utils.Create("TextButton", {
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0),
-		Size = UDim2.fromOffset(142, 22),
+		Position = UDim2.new(1, -12, 0.5, 0),
+		Size = UDim2.fromOffset(132, 22),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
 		Text = "",
@@ -88,7 +88,7 @@ function Dropdown.New(section, opts)
 	theme:Bind(arrowIcon, "ImageColor3", "TextMuted")
 
 	local popupCard = utils.Create("Frame", {
-		Size = UDim2.fromOffset(142, 10),
+		Size = UDim2.fromOffset(132, 10),
 		BorderSizePixel = 0,
 		Visible = false,
 		ClipsDescendants = true,
@@ -100,12 +100,17 @@ function Dropdown.New(section, opts)
 	theme:Bind(popupStroke, "Color", "ControlBorder")
 	theme:Bind(popupCard, "BackgroundColor3", "PopupBg")
 
+	local popupScale = utils.Create("UIScale", {
+		Scale = 0.94,
+		Parent = popupCard,
+	})
+
 	local popupScroll = utils.Create("ScrollingFrame", {
 		Position = UDim2.fromOffset(4, 4),
 		Size = UDim2.new(1, -8, 1, -8),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 2,
+		ScrollBarThickness = 0,
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ZIndex = 211,
@@ -245,16 +250,20 @@ function Dropdown.New(section, opts)
 		local absPos = boxBtn.AbsolutePosition
 		local absSize = boxBtn.AbsoluteSize
 		local count = math.max(#self.Values, 1)
-		local targetH = math.min(count * 26 + 8, 176)
+		local rawH = count * 26 + 8
+		local maxH = 176
+		local targetH = math.min(rawH, maxH)
+		popupScroll.ScrollBarThickness = (rawH > maxH) and 2 or 0
 
 		popupCard.Position = UDim2.fromOffset(absPos.X, absPos.Y + absSize.Y + 4)
-		popupCard.Size = UDim2.fromOffset(absSize.X, 4)
+		popupCard.Size = UDim2.fromOffset(absSize.X, targetH)
+		popupScale.Scale = 0.94
 		popupCard.Visible = true
 
-		utils.Tween(popupCard, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Size = UDim2.fromOffset(absSize.X, targetH),
+		utils.Tween(popupScale, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Scale = 1,
 		})
-		utils.Tween(arrowIcon, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		utils.Tween(arrowIcon, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 			Rotation = 180,
 		})
 		utils.Tween(boxStroke, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
@@ -269,10 +278,9 @@ function Dropdown.New(section, opts)
 		self.Open = false
 		self._animToken += 1
 		local token = self._animToken
-		local w = boxBtn.AbsoluteSize.X
 
-		local tw = utils.Tween(popupCard, TweenInfo.new(0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-			Size = UDim2.fromOffset(w, 4),
+		local tw = utils.Tween(popupScale, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Scale = 0.94,
 		})
 		utils.Tween(arrowIcon, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
 			Rotation = 0,

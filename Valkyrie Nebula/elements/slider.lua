@@ -18,7 +18,7 @@ function Slider.New(section, opts)
 	local currentVal = math.clamp(tonumber(opts.Default) or minVal, minVal, maxVal)
 	local callback = opts.Callback
 
-	local row = section:CreateRowShell(opts, 42)
+	local row = section:CreateRowShell(opts, 44)
 	for _, child in ipairs(row:GetChildren()) do
 		if child:IsA("TextLabel") then
 			child:Destroy()
@@ -26,8 +26,8 @@ function Slider.New(section, opts)
 	end
 
 	local titleLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(10, 5),
-		Size = UDim2.new(1, -86, 0, 16),
+		Position = UDim2.fromOffset(12, 6),
+		Size = UDim2.new(1, -90, 0, 16),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = theme.TextSize,
@@ -42,8 +42,8 @@ function Slider.New(section, opts)
 
 	local valBox = utils.Create("TextBox", {
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 5),
-		Size = UDim2.fromOffset(62, 16),
+		Position = UDim2.new(1, -12, 0, 6),
+		Size = UDim2.fromOffset(64, 16),
 		BackgroundTransparency = 1,
 		Font = theme.MonoFont,
 		TextSize = 11,
@@ -56,8 +56,8 @@ function Slider.New(section, opts)
 	theme:Bind(valBox, "TextColor3", "TextPrimary")
 
 	local hitArea = utils.Create("TextButton", {
-		Position = UDim2.fromOffset(10, 22),
-		Size = UDim2.new(1, -20, 0, 16),
+		Position = UDim2.fromOffset(12, 24),
+		Size = UDim2.new(1, -24, 0, 16),
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,

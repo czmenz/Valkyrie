@@ -39,7 +39,17 @@ function Section.New(pageOwner, columnFrame, title, order, opts)
 		ZIndex = 5,
 		Parent = card,
 	})
+	utils.AddCorner(header, 8)
 	theme:Bind(header, "BackgroundColor3", "GroupHeaderBg")
+
+	local headerBottomFill = utils.Create("Frame", {
+		Position = UDim2.new(0, 0, 1, -8),
+		Size = UDim2.new(1, 0, 0, 8),
+		BorderSizePixel = 0,
+		ZIndex = 5,
+		Parent = header,
+	})
+	theme:Bind(headerBottomFill, "BackgroundColor3", "GroupHeaderBg")
 
 	local iconBadge = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
@@ -225,8 +235,8 @@ function Section:CreateRowShell(opts, customHeight)
 
 	if order > 1 then
 		local topLine = utils.Create("Frame", {
-			Position = UDim2.fromOffset(10, 0),
-			Size = UDim2.new(1, -20, 0, 1),
+			Position = UDim2.fromOffset(12, 0),
+			Size = UDim2.new(1, -24, 0, 1),
 			BorderSizePixel = 0,
 			ZIndex = 5,
 			Parent = row,
@@ -236,8 +246,8 @@ function Section:CreateRowShell(opts, customHeight)
 
 	local label = utils.Create("TextLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, 0),
-		Size = UDim2.new(1, -96, 0, 18),
+		Position = UDim2.new(0, 12, 0.5, 0),
+		Size = UDim2.new(1, -104, 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = theme.TextSize,

@@ -39,15 +39,6 @@ function Loading.New(utils, theme, opts)
 		Parent = card,
 	})
 
-	local topLine = utils.Create("Frame", {
-		Size = UDim2.new(1, 0, 0, 2),
-		BackgroundColor3 = accent,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ZIndex = 12,
-		Parent = card,
-	})
-
 	local titleBounds = utils.GetTextBounds(title, 18, theme.BoldFont, 260)
 	local titleLbl = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(22, 18),
@@ -158,7 +149,6 @@ function Loading.New(utils, theme, opts)
 	utils.Tween(card, showInfo, { BackgroundTransparency = 0 })
 	utils.Tween(scale, showInfo, { Scale = 1 })
 	utils.Tween(cardStroke, showInfo, { Transparency = 0 })
-	utils.Tween(topLine, showInfo, { BackgroundTransparency = 0 })
 	utils.Tween(brandUnderline, showInfo, { BackgroundTransparency = 0 })
 	utils.Tween(titleLbl, showInfo, { TextTransparency = 0 })
 	utils.Tween(subLbl, showInfo, { TextTransparency = 0 })
@@ -175,7 +165,6 @@ function Loading.New(utils, theme, opts)
 		Card = card,
 		Scale = scale,
 		Stroke = cardStroke,
-		TopLine = topLine,
 		BrandUnderline = brandUnderline,
 		TitleLabel = titleLbl,
 		SubLabel = subLbl,
@@ -238,7 +227,6 @@ function Loading:Finish()
 	self.Utils.Tween(self.Card, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.Scale, hideInfo, { Scale = 0.94 })
 	self.Utils.Tween(self.Stroke, hideInfo, { Transparency = 1 })
-	self.Utils.Tween(self.TopLine, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.BrandUnderline, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.TitleLabel, hideInfo, { TextTransparency = 1 })
 	self.Utils.Tween(self.SubLabel, hideInfo, { TextTransparency = 1 })
