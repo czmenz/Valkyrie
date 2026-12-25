@@ -1,6 +1,3 @@
-// Valkyrie UI Frameworks Registry
-// Organized into UI Categories so new frameworks plug right in.
-
 window.VALKYRIE_CATEGORIES = [
 	{ id: "all", label: "All Frameworks" },
 	{ id: "classic", label: "Classic / Informant" },
@@ -17,7 +14,7 @@ window.VALKYRIE_FRAMEWORKS = [
 		version: "v1.0.0",
 		styleTag: "Sharp 1px / Crimson",
 		tagline:
-			"Modular Roblox UI framework featuring sharp 1px double borders, cutout section headers, crimson accent lines, floating HSV color picker, keybind modes, watermark, keybind list, notifications, and JSON config management.",
+			"Modular Roblox UI framework with sharp 1px double borders, cutout section headers, crimson accents, smooth open/close animation, auto mouse unlock, watermark, keybind list, spectators list, notifications, and JSON config saving.",
 		previewImage: "assets/halcyon-preview.png",
 		repoUrl: "https://github.com/czmenz/Valkyrie",
 		rawMainUrl:
@@ -25,153 +22,78 @@ window.VALKYRIE_FRAMEWORKS = [
 		rawSampleUrl:
 			"https://raw.githubusercontent.com/czmenz/Valkyrie/main/Samples/Halcyon.lua",
 		sampleFilename: "Halcyon.lua",
-		sampleCode: `-- Samples/Halcyon.lua
--- Template UI napojený přímo na GitHub: https://github.com/czmenz/Valkyrie
-
-local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
+		sampleCode: `local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
 
 local Window = Halcyon:Init({
 \tTitle = "Valkyrie Halcyon",
 \tSubtitle = "v1.0",
 \tSize = UDim2.fromOffset(540, 590),
-\tToggleKey = Enum.KeyCode.RightShift,
+\tToggleKey = Enum.KeyCode.Insert,
 \tConfigFolder = "ValkyrieHalcyon",
+\tAutoUnlockMouse = true,
 \tWatermark = true,
 \tKeybindList = false,
+\tSpectators = false,
 \tVisible = true,
-})
-
-local MainTab = Window:AddTab("Main")
-local SettingsTab = Window:AddTab("Settings")
-
-local General = MainTab:AddLeftSection("General")
-local Utilities = MainTab:AddRightSection("Utilities")
-local Menu = SettingsTab:AddLeftSection("Menu")
-
-local GeneralControls, UtilitiesControls
-
-GeneralControls = General:AddList({
-\t{
-\t\tType = "Toggle",
-\t\tText = "Feature Enabled",
-\t\tDefault = false,
-\t\tKeybind = { Default = Enum.KeyCode.Q, Mode = "Toggle" },
-\t\tCallback = function(state)
-\t\t\tif UtilitiesControls and UtilitiesControls.Status then
-\t\t\t\tUtilitiesControls.Status:SetText("Status: " .. (state and "Active" or "Idle"))
-\t\t\tend
-\t\tend,
-\t},
-\t{
-\t\tType = "Toggle",
-\t\tText = "Highlight Accent",
-\t\tDefault = true,
-\t\tColorPicker = { Default = Color3.fromRGB(220, 42, 42) },
-\t},
-\t{
-\t\tType = "Slider",
-\t\tText = "Speed Multiplier",
-\t\tMin = 0.1,
-\t\tMax = 5.0,
-\t\tDefault = 1.0,
-\t\tIncrement = 0.1,
-\t\tRounding = 1,
-\t\tSuffix = "x",
-\t},
-\t{ Type = "Separator", Text = "Selection" },
-\t{
-\t\tType = "Dropdown",
-\t\tText = "Target Mode",
-\t\tValues = { "Closest", "Lowest HP", "Crosshair", "Random" },
-\t\tDefault = "Closest",
-\t},
-\t{
-\t\tType = "Button",
-\t\tText = "Run Action",
-\t\tCallback = function()
-\t\t\tWindow:Notify({ Title = "Valkyrie Halcyon", Content = "Action executed.", Type = "Success", Duration = 3 })
-\t\tend,
-\t\tSubButton = {
-\t\t\tText = "Reset",
-\t\t\tCallback = function()
-\t\t\t\tGeneralControls["Feature Enabled"]:Set(false)
-\t\t\t\tGeneralControls["Speed Multiplier"]:Set(1.0)
-\t\t\tend,
-\t\t},
-\t},
-})
-
-UtilitiesControls = Utilities:AddList({
-\t{ Type = "Keybind", Text = "Quick Bind", Default = Enum.KeyCode.F, Mode = "Hold" },
-\t{ Type = "TextBox", Text = "Custom Label", Placeholder = "Enter text...", Finished = true },
-\t{ Type = "ColorPicker", Text = "Primary Color", Default = Color3.fromRGB(255, 255, 255) },
-\t{ Type = "Separator", Text = "Info" },
-\t{ Type = "Label", Key = "Status", Text = "Status: Idle" },
-})
-
-Menu:AddList({
-\t{ Type = "ColorPicker", Text = "Theme Accent", Default = Color3.fromRGB(220, 42, 42), Callback = function(c) Window:SetAccent(c) end },
-\t{ Type = "Toggle", Text = "Show Watermark", Default = true, Callback = function(s) Window:SetWatermarkVisible(s) end },
-\t{ Type = "Button", Text = "Unload UI", Callback = function() Window:Unload() end },
-})
-`,
+})`,
 		initCode: `local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
 
 local Window = Halcyon:Init({
 \tTitle = "Valkyrie Halcyon",
 \tSubtitle = "v1.0",
 \tSize = UDim2.fromOffset(540, 590),
-\tToggleKey = Enum.KeyCode.RightShift,
+\tToggleKey = Enum.KeyCode.Insert,
 \tConfigFolder = "ValkyrieHalcyon",
+\tAutoUnlockMouse = true,
 \tWatermark = true,
+\tKeybindList = false,
+\tSpectators = false,
 })`,
-		localInitCode: `local Halcyon = assert(loadfile("Frameworks/Valkyrie Halcyon/main.lua"))()
-
-local Window = Halcyon:Init({
-\tLocal = true,
-\tRoot = "Frameworks/Valkyrie Halcyon/",
-\tTitle = "Valkyrie Halcyon",
-\tConfigFolder = "ValkyrieHalcyon",
-})`,
+		localInitCode: "",
 		initOptions: [
-			{ name: "BaseUrl", type: "string", def: "GitHub raw URL", desc: "Forces remote module loading via game:HttpGet from this URL." },
-			{ name: "Root", type: "string", def: "\"Frameworks/Valkyrie Halcyon/\"", desc: "Local directory path used when loading modules via loadfile." },
-			{ name: "Local", type: "boolean", def: "false", desc: "Prefers local loadfile over BaseUrl." },
-			{ name: "ConfigFolder", type: "string", def: "\"ValkyrieHalcyon\"", desc: "Workspace folder for saved JSON configs and autoload.txt." },
-			{ name: "Theme", type: "table", def: "Theme.Defaults", desc: "Optional color overrides, e.g. { Accent = Color3.fromRGB(220, 42, 42) }." },
+			{ name: "Title", type: "string", def: "\"Valkyrie Halcyon\"", desc: "Header title shown in the top-left of the window." },
+			{ name: "Subtitle", type: "string", def: "\"\"", desc: "Optional muted version label shown in the top-right of the title bar." },
+			{ name: "Size", type: "UDim2", def: "UDim2.fromOffset(540, 600)", desc: "Initial width and height of the menu window." },
+			{ name: "ToggleKey", type: "Enum.KeyCode", def: "Enum.KeyCode.Insert", desc: "Keybind used to open and close the menu with animation." },
+			{ name: "AutoUnlockMouse", type: "boolean", def: "true", desc: "Automatically frees and shows the cursor while the menu is open." },
+			{ name: "Watermark", type: "boolean", def: "false", desc: "Shows or hides the top-left draggable watermark bar on startup." },
+			{ name: "KeybindList", type: "boolean", def: "false", desc: "Shows or hides the floating Active Keybinds overlay on startup." },
+			{ name: "Spectators", type: "boolean", def: "false", desc: "Shows or hides the floating Spectators overlay on startup." },
+			{ name: "ConfigFolder", type: "string", def: "\"ValkyrieHalcyon\"", desc: "Folder name used for saved JSON configs and autoload.txt." },
+			{ name: "Theme", type: "table", def: "Theme.Defaults", desc: "Optional color overrides, such as { Accent = Color3.fromRGB(220, 42, 42) }." },
 		],
 		libraryMethods: [
-			{ name: "Library:CreateWindow(opts)", desc: "Creates the main window, notification stack, and watermark/keybind overlays." },
-			{ name: "Library:Notify(opts)", desc: "Displays a toast notification (Title, Content, Duration, Type: Info | Success | Warning | Danger)." },
-			{ name: "Library:SetWatermarkVisible(bool)", desc: "Shows or hides the draggable top-left watermark bar." },
-			{ name: "Library:SetWatermarkText(str)", desc: "Updates the watermark label and automatically resizes the frame." },
-			{ name: "Library:SetKeybindListVisible(bool)", desc: "Shows or hides the floating Active Keybinds window." },
-			{ name: "Library:SetAccent(Color3)", desc: "Updates the primary accent color across all active UI elements live." },
-			{ name: "Library:SaveConfig(name)", desc: "Serializes all registered flags (except IgnoreConfig = true) to JSON." },
-			{ name: "Library:LoadConfig(name)", desc: "Loads a saved JSON config and invokes element callbacks." },
-			{ name: "Library:DeleteConfig(name)", desc: "Deletes a saved config file from disk." },
-			{ name: "Library:ListConfigs()", desc: "Returns a sorted list of saved config names." },
-			{ name: "Library:SetAutoload(name) / LoadAutoload()", desc: "Sets or loads the default autoload config." },
-			{ name: "Library:Unload()", desc: "Disconnects all signals via Maid and destroys the ScreenGui." },
+			{ name: "Window:Notify(opts)", desc: "Displays a toast notification (Title, Content, Duration, Type: Info | Success | Warning | Danger)." },
+			{ name: "Window:SetWatermarkVisible(bool)", desc: "Shows or hides the draggable top-left watermark bar." },
+			{ name: "Window:SetWatermarkText(str)", desc: "Updates the watermark label and automatically resizes the bar." },
+			{ name: "Window:SetKeybindListVisible(bool)", desc: "Shows or hides the floating Keybinds list." },
+			{ name: "Window:SetSpectatorsVisible(bool)", desc: "Shows or hides the floating Spectators list." },
+			{ name: "Window:SetSpectators(list)", desc: "Updates the displayed list of spectator names inside the Spectators overlay." },
+			{ name: "Window:SetAccent(Color3)", desc: "Updates the primary accent color across all active UI elements live." },
+			{ name: "Window:SaveConfig(name)", desc: "Serializes all registered control values (except IgnoreConfig = true) to JSON." },
+			{ name: "Window:LoadConfig(name)", desc: "Loads a saved JSON config and invokes element callbacks." },
+			{ name: "Window:DeleteConfig(name)", desc: "Deletes a saved config file from disk." },
+			{ name: "Window:ListConfigs()", desc: "Returns a sorted list of saved config names." },
+			{ name: "Window:SetAutoload(name) / LoadAutoload()", desc: "Sets or loads the default autoload config." },
+			{ name: "Window:Unload()", desc: "Disconnects all signals, restores mouse state, and destroys the ScreenGui." },
 		],
-		windowApi: `local Window = Library:CreateWindow({
-\tTitle = "Valkyrie Halcyon",
-\tSubtitle = "v1.0",
-\tSize = UDim2.fromOffset(540, 590),
-\tToggleKey = Enum.KeyCode.RightShift,
-\tVisible = true,
-})
+		windowApi: `local MainTab = Window:AddTab("Main")
+local General = MainTab:AddLeftSection("General")
+local Utilities = MainTab:AddRightSection("Utilities")
 
-local MainTab = Window:AddTab("Main")
-local LeftSec = MainTab:AddLeftSection("General")
-local RightSec = MainTab:AddRightSection("Utilities")`,
+local Controls = General:AddList({
+\t{ Type = "Toggle", Text = "Enabled", Default = true },
+\t{ Type = "Button", Text = "Run", Callback = function() end },
+})`,
 		windowMethods: [
 			{ name: "Window:AddTab(name)", desc: "Creates a tab button and a two-column scrollable page." },
 			{ name: "Window:SetTitle(str) / SetSubtitle(str)", desc: "Updates the header title or right-aligned version subtitle." },
-			{ name: "Window:SetVisible(bool) / Toggle()", desc: "Shows, hides, or toggles the window and closes open popups." },
+			{ name: "Window:SetVisible(bool) / Toggle()", desc: "Animates opening or closing the window and closes open popups." },
 			{ name: "Window:SetToggleKey(Enum.KeyCode)", desc: "Changes the global key used to toggle menu visibility." },
+			{ name: "Window:SetAutoUnlockMouse(bool)", desc: "Enables or disables automatic mouse unlock while the menu is visible." },
 			{ name: "Window:OnToggle(fn) / Destroy()", desc: "Subscribes to visibility changes or unloads the UI." },
 			{ name: "Tab:AddLeftSection(title) / AddRightSection(title)", desc: "Adds a cutout-header groupbox to the left or right column." },
+			{ name: "Section:AddList(items) / AddItems(items)", desc: "Builds a list of controls declaratively from a table of { Type = ..., Text = ... } entries." },
 		],
 		elements: [
 			{
@@ -181,9 +103,8 @@ local RightSec = MainTab:AddRightSection("Utilities")`,
 				method: "Section:AddToggle(opts)",
 				summary: "Sharp 11x11 checkbox with optional inline :AddKeybind() and :AddColorPicker() attachments.",
 				demoType: "toggle",
-				code: `local Toggle = LeftSec:AddToggle({
+				code: `local Toggle = General:AddToggle({
 \tText = "Feature Enabled",
-\tFlag = "Main_Enabled",
 \tDefault = false,
 \tCallback = function(state)
 \t\tprint("Toggle:", state)
@@ -192,18 +113,15 @@ local RightSec = MainTab:AddRightSection("Utilities")`,
 
 Toggle:AddKeybind({
 \tName = "Feature Bind",
-\tFlag = "Main_EnabledBind",
 \tDefault = Enum.KeyCode.Q,
-\tMode = "Toggle", -- "Toggle" | "Hold" | "Always"
+\tMode = "Toggle",
 })
 
 Toggle:AddColorPicker({
-\tFlag = "Main_Color",
 \tDefault = Color3.fromRGB(220, 42, 42),
 })`,
 				options: [
 					{ name: "Text", type: "string", def: "\"Toggle\"", desc: "Label displayed next to the checkbox." },
-					{ name: "Flag", type: "string", def: "Text", desc: "Unique key in Library.Toggles and JSON configs." },
 					{ name: "Default", type: "boolean", def: "false", desc: "Initial toggle state." },
 					{ name: "Callback", type: "function", def: "nil", desc: "Fired whenever the toggle state changes." },
 				],
@@ -215,17 +133,17 @@ Toggle:AddColorPicker({
 				method: "Section:AddButton(opts)",
 				summary: "Full-width crisp rectangular button. Chain :AddButton() on the returned object for a 50/50 split row.",
 				demoType: "button",
-				code: `local Btn = LeftSec:AddButton({
+				code: `local Btn = General:AddButton({
 \tText = "Run Action",
 \tCallback = function()
-\t\tLibrary:Notify({ Title = "Halcyon", Content = "Action executed!", Type = "Success" })
+\t\tWindow:Notify({ Title = "Halcyon", Content = "Action executed.", Type = "Success" })
 \tend,
 })
 
 Btn:AddButton({
 \tText = "Reset",
 \tCallback = function()
-\t\tLibrary.Toggles.Main_Enabled:Set(false)
+\t\tWindow.Toggles["Feature Enabled"]:Set(false)
 \tend,
 })`,
 				options: [
@@ -240,9 +158,8 @@ Btn:AddButton({
 				method: "Section:AddSlider(opts)",
 				summary: "Smooth horizontal slider with value readout and clickable + / - stepper controls.",
 				demoType: "slider",
-				code: `local Slider = LeftSec:AddSlider({
+				code: `local Slider = General:AddSlider({
 \tText = "Speed Multiplier",
-\tFlag = "Main_Mult",
 \tMin = 0.1,
 \tMax = 5.0,
 \tDefault = 1.0,
@@ -256,7 +173,7 @@ Btn:AddButton({
 				options: [
 					{ name: "Min / Max", type: "number", def: "0 / 100", desc: "Range bounds." },
 					{ name: "Default", type: "number", def: "Min", desc: "Initial numeric value." },
-					{ name: "Increment", type: "number", def: "10^-Rounding", desc: "Snap & +/- step amount." },
+					{ name: "Increment", type: "number", def: "10^-Rounding", desc: "Snap and +/- step amount." },
 					{ name: "Rounding", type: "number", def: "0 or 1", desc: "Decimal places shown." },
 					{ name: "Suffix", type: "string", def: "\"\"", desc: "Unit appended to value (e.g. \"x\", \"m\", \"%\")." },
 				],
@@ -268,9 +185,8 @@ Btn:AddButton({
 				method: "Section:AddDropdown(opts)",
 				summary: "Single or multi-select list with a floating popup menu and :Refresh(values, default).",
 				demoType: "dropdown",
-				code: `local ModeList = LeftSec:AddDropdown({
+				code: `local ModeList = General:AddDropdown({
 \tText = "Target Mode",
-\tFlag = "Main_Mode",
 \tValues = { "Closest", "Lowest HP", "Crosshair" },
 \tDefault = "Closest",
 \tMulti = false,
@@ -294,9 +210,8 @@ ModeList:Refresh({ "Head", "Torso" }, "Head")`,
 				method: "Section:AddKeybind(opts)",
 				summary: "Left-click to bind keyboard/mouse buttons (Esc/Backspace clears). Right-click opens Toggle/Hold/Always menu.",
 				demoType: "keybind",
-				code: `local Bind = RightSec:AddKeybind({
+				code: `local Bind = Utilities:AddKeybind({
 \tText = "Quick Bind",
-\tFlag = "Util_Bind",
 \tDefault = Enum.KeyCode.F,
 \tMode = "Hold",
 \tCallback = function(active)
@@ -317,10 +232,9 @@ ModeList:Refresh({ "Head", "Torso" }, "Head")`,
 				method: "Section:AddTextBox(opts)",
 				summary: "Labeled text field with placeholder, optional numeric filter, and accent border on focus.",
 				demoType: "textbox",
-				code: `local Input = RightSec:AddTextBox({
+				code: `local Input = Utilities:AddTextBox({
 \tText = "Custom Label",
-\tFlag = "Util_Label",
-\tPlaceholder = "Enter text...",
+\tPlaceholder = "Enter custom text...",
 \tDefault = "",
 \tNumeric = false,
 \tFinished = true,
@@ -341,12 +255,11 @@ ModeList:Refresh({ "Head", "Torso" }, "Head")`,
 				method: "Section:AddColorPicker(opts)",
 				summary: "Color swatch opening a floating 2D Saturation/Value box, Hue rainbow bar, and #RRGGBB Hex input.",
 				demoType: "colorpicker",
-				code: `RightSec:AddColorPicker({
+				code: `Utilities:AddColorPicker({
 \tText = "Primary Color",
-\tFlag = "Util_Color",
 \tDefault = Color3.fromRGB(220, 42, 42),
 \tCallback = function(color)
-\t\tLibrary:SetAccent(color)
+\t\tWindow:SetAccent(color)
 \tend,
 })`,
 				options: [
@@ -361,8 +274,8 @@ ModeList:Refresh({ "Head", "Torso" }, "Head")`,
 				method: "Section:AddSeparator / AddLabel",
 				summary: "Horizontal divider (with optional centered text) and dynamically updatable wrapped text label.",
 				demoType: "misc",
-				code: `RightSec:AddSeparator("Info")
-local Status = RightSec:AddLabel("Status: Idle")
+				code: `Utilities:AddSeparator("Info")
+local Status = Utilities:AddLabel("Status: Idle")
 Status:SetText("Status: Ready")
 Status:SetColor(Color3.fromRGB(70, 200, 110))`,
 				options: [

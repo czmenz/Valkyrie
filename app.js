@@ -153,7 +153,8 @@
 
 	function downloadSample(fw) {
 		if (!fw) return;
-		const blob = new Blob([fw.sampleCode], { type: "text/plain;charset=utf-8" });
+		const code = fw._liveSampleCode || fw.sampleCode;
+		const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
@@ -163,6 +164,25 @@
 		a.remove();
 		setTimeout(() => URL.revokeObjectURL(url), 500);
 		showToast(`Downloaded ${a.download}`);
+	}
+
+	async function fetchLiveSample(fw) {
+		if (!fw || !fw.rawSampleUrl || fw._liveSampleFetched) return;
+		fw._liveSampleFetched = true;
+		if (window.location.protocol === "file:") return;
+		try {
+			const res = await fetch(fw.rawSampleUrl, { cache: "no-store" });
+			if (res.ok) {
+				const text = await res.text();
+				if (text && text.trim().length > 0) {
+					fw._liveSampleCode = text;
+					if (state.route.mode === "docs" && state.route.fwId === fw.id && state.route.section === "sample") {
+						renderMainContent(fw);
+					}
+				}
+			}
+		} catch (_) {
+		}
 	}
 
 	function getFramework(id) {
@@ -355,6 +375,7 @@
 		docsShell.classList.remove("hidden");
 
 		const fw = getFramework(state.route.fwId);
+		fetchLiveSample(fw);
 		renderSidebar(fw);
 		renderMainContent(fw);
 	}
@@ -399,7 +420,7 @@
 					${DISCLOSURE_SVG(state.expandedGroups.gettingStarted || section === "getting-started")}
 				</button>
 				<div class="nav-sublist ${state.expandedGroups.gettingStarted || section === "getting-started" ? "" : "collapsed"}">
-					<button type="button" class="nav-item sub ${section === "getting-started" && !sub ? "active" : ""}" data-route="${escapeHtml(buildHash(fw.id, "getting-started"))}">Online &amp; Local Init</button>
+					<button type="button" class="nav-item sub ${section === "getting-started" && !sub ? "active" : ""}" data-route="${escapeHtml(buildHash(fw.id, "getting-started"))}">Quick Start</button>
 					<button type="button" class="nav-item sub ${section === "getting-started" && sub === "options" ? "active" : ""}" data-route="${escapeHtml(buildHash(fw.id, "getting-started", "options"))}">Init Options</button>
 				</div>
 
@@ -771,7 +792,7 @@
 				<button type="button" class="inset-row" data-jump="${escapeHtml(buildHash(fw.id, "getting-started"))}">
 					<div class="inset-row-text">
 						<div class="inset-row-title">Getting Started</div>
-						<div class="inset-row-sub">Online HttpGet &amp; local loadfile setup with Init options.</div>
+						<div class="inset-row-sub">Quick GitHub loader setup and Init options.</div>
 					</div>
 					${CHEVRON_SVG}
 				</button>
@@ -802,11 +823,16 @@
 
 	function getInitOptionExample(optName) {
 		const map = {
-			BaseUrl: `BaseUrl = "https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/"`,
-			Root: `Root = "Frameworks/Valkyrie Halcyon/"`,
-			Local: `Local = true -- skip HttpGet and load files from workspace`,
-			ConfigFolder: `ConfigFolder = "MyScriptConfigs" -- saves to workspace/MyScriptConfigs/`,
-			Theme: `Theme = { Accent = Color3.fromRGB(10, 132, 255) }`,
+			Title: `Title = "Valkyrie Halcyon"`,
+			Subtitle: `Subtitle = "v1.0"`,
+			Size: `Size = UDim2.fromOffset(540, 590)`,
+			ToggleKey: `ToggleKey = Enum.KeyCode.Insert`,
+			AutoUnlockMouse: `AutoUnlockMouse = true`,
+			Watermark: `Watermark = true`,
+			KeybindList: `KeybindList = false`,
+			Spectators: `Spectators = false`,
+			ConfigFolder: `ConfigFolder = "ValkyrieHalcyon"`,
+			Theme: `Theme = { Accent = Color3.fromRGB(220, 42, 42) }`,
 		};
 		return map[optName] || "";
 	}
@@ -815,17 +841,18 @@
 		const sampleRunner = `loadstring(game:HttpGet("${fw.rawSampleUrl}"))()`;
 		const fullInitExample = `local Halcyon = loadstring(game:HttpGet("${fw.rawMainUrl}"))()
 
-local Library = Halcyon.Init({
+local Window = Halcyon:Init({
+\tTitle = "${fw.name}",
+\tSubtitle = "v1.0",
+\tSize = UDim2.fromOffset(540, 590),
+\tToggleKey = Enum.KeyCode.Insert,
 \tConfigFolder = "ValkyrieHalcyon",
+\tAutoUnlockMouse = true,
+\tWatermark = true,
+\tSpectators = false,
 \tTheme = {
 \t\tAccent = Color3.fromRGB(220, 42, 42),
 \t},
-})
-
-local Window = Library:CreateWindow({
-\tTitle = "${fw.name}",
-\tSubtitle = "v1.0",
-\tToggleKey = Enum.KeyCode.RightShift,
 })`;
 
 		if (sub === "options") {
@@ -833,7 +860,7 @@ local Window = Library:CreateWindow({
 				<div class="info-card">
 					<h3 class="info-card-title">How <code>Init(options)</code> works</h3>
 					<p class="info-card-text">
-						Call <code>Halcyon.Init(options)</code> once at the top of your script. Every field is optional — if you omit them, Valkyrie automatically uses local <code>loadfile</code> when available and falls back to GitHub <code>HttpGet</code>.
+						Call <code>Halcyon:Init(options)</code> once at the top of your script. It initializes the framework, creates the window, enables mouse unlocking when open, and returns <code>Window</code>.
 					</p>
 				</div>
 
@@ -849,7 +876,7 @@ local Window = Library:CreateWindow({
 							<div class="api-row">
 								<div>
 									<div class="api-key">${escapeHtml(o.name)}</div>
-									<div class="api-meta">${escapeHtml(o.type)} • default: ${escapeHtml(o.def)}</div>
+									<div class="api-meta">${escapeHtml(o.type)} - default: ${escapeHtml(o.def)}</div>
 								</div>
 								<div class="api-desc">
 									<div>${escapeHtml(o.desc)}</div>
@@ -864,21 +891,18 @@ local Window = Library:CreateWindow({
 
 		return `
 			<div class="info-card">
-				<h3 class="info-card-title">3-Step Quick Start</h3>
+				<h3 class="info-card-title">Quick Start</h3>
 				<p class="info-card-text">
-					Load the framework from GitHub (or locally in Potassium), initialize <code>Library</code>, and create your first window.
+					Load the framework from GitHub, call <code>Halcyon:Init()</code> to create <code>Window</code>, and build sections using declarative lists.
 				</p>
 			</div>
 
-			<div class="section-label">Step 1 — Load from GitHub (Recommended)</div>
-			${codeSheet("Online Loader (Luau)", fw.initCode, "code-gs-online")}
-			${codeSheet("Or Run the Full Sample Directly", sampleRunner, "code-gs-sample")}
+			<div class="section-label">Step 1: Load and Initialize</div>
+			${codeSheet("Online Loader", fw.initCode, "code-gs-online")}
+			${codeSheet("Run Full Sample Directly", sampleRunner, "code-gs-sample")}
 
-			<div class="section-label">Step 1B — Local Workspace (Potassium)</div>
-			${codeSheet("Local loadfile Setup", fw.localInitCode, "code-gs-local")}
-
-			<div class="section-label">Step 2 — Create Window &amp; First Section</div>
-			${codeSheet("Window, Tab & Toggle", `${fw.windowApi}\n\nLeftSec:AddToggle({\n\tText = "Enabled",\n\tFlag = "Main_Enabled",\n\tDefault = true,\n})`, "code-gs-step2")}
+			<div class="section-label">Step 2: Create Tabs, Sections, and Controls</div>
+			${codeSheet("Declarative List Style", `${fw.windowApi}\n\nControls["Enabled"]:OnChanged(function(state)\n\tWindow:Notify({ Title = "Status", Content = tostring(state) })\nend)`, "code-gs-step2")}
 
 			<div class="pager-row">
 				<div></div>
@@ -892,29 +916,26 @@ local Window = Library:CreateWindow({
 	function renderApiPage(fw, sub) {
 		const configMethods = fw.libraryMethods.filter((m) => isConfigMethod(m.name));
 		const coreLibMethods = fw.libraryMethods.filter((m) => !isConfigMethod(m.name));
-		const windowMethods = fw.windowMethods.filter((m) => !m.name.startsWith("Tab:"));
-		const tabMethods = fw.windowMethods.filter((m) => m.name.startsWith("Tab:"));
+		const windowMethods = fw.windowMethods.filter((m) => !m.name.startsWith("Tab:") && !m.name.startsWith("Section:"));
+		const tabMethods = fw.windowMethods.filter((m) => m.name.startsWith("Tab:") || m.name.startsWith("Section:"));
 
-		const configExample = `-- Save, load, and set an autoload preset
-Library:SaveConfig("legit")
-Library:LoadConfig("legit")
-Library:SetAutoload("legit")
+		const configExample = `Window:SaveConfig("legit")
+Window:LoadConfig("legit")
+Window:SetAutoload("legit")
+Window:LoadAutoload()`;
 
--- Automatically load saved preset on script startup
-Library:LoadAutoload()`;
-
-		const libraryExample = `-- Show a notification toast
-Library:Notify({
+		const libraryExample = `Window:Notify({
 \tTitle = "Valkyrie Halcyon",
 \tContent = "Settings applied.",
-\tType = "Success", -- "Info" | "Success" | "Warning" | "Danger"
+\tType = "Success",
 \tDuration = 3,
 })
 
--- Update watermark & accent live
-Library:SetWatermarkVisible(true)
-Library:SetWatermarkText("Valkyrie | 60 fps")
-Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
+Window:SetWatermarkVisible(true)
+Window:SetWatermarkText("Valkyrie | 60 fps")
+Window:SetSpectatorsVisible(true)
+Window:SetSpectators({ "PlayerOne", "SpectatorTwo" })
+Window:SetAccent(Color3.fromRGB(10, 132, 255))`;
 
 		const renderGroup = (label, rows) => `
 			<div class="section-label">${escapeHtml(label)}</div>
@@ -934,12 +955,12 @@ Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
 		if (sub === "config") {
 			return `
 				<div class="filter-banner">
-					<span>Showing Config saving &amp; loading methods</span>
+					<span>Showing Config saving and loading methods</span>
 					<button type="button" class="ios-pill-btn ios-pill-neutral" style="padding:4px 10px;font-size:12px;" data-jump="${escapeHtml(buildHash(fw.id, "api"))}">Show all API</button>
 				</div>
 				<div class="info-card">
 					<h3 class="info-card-title">JSON Config System</h3>
-					<p class="info-card-text">Every control with a <code>Flag</code> is saved automatically to JSON inside <code>workspace/&lt;ConfigFolder&gt;/configs/</code>.</p>
+					<p class="info-card-text">Every control value is saved automatically to JSON inside <code>workspace/&lt;ConfigFolder&gt;/configs/</code>.</p>
 				</div>
 				${codeSheet("Config Example", configExample, "code-api-config")}
 				${renderGroup("Config Methods", configMethods)}
@@ -948,46 +969,46 @@ Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
 		if (sub === "library") {
 			return `
 				<div class="info-card">
-					<h3 class="info-card-title">Library Helpers</h3>
-					<p class="info-card-text">Control notifications, overlays (watermark &amp; keybind list), live theme colors, and clean script unloading.</p>
+					<h3 class="info-card-title">Window Utilities, Overlays and Spectators</h3>
+					<p class="info-card-text">Trigger notifications, toggle Watermark, Keybinds, and Spectators overlays, change accent colors live, or unload the UI cleanly.</p>
 				</div>
-				${codeSheet("Library Usage", libraryExample, "code-api-library")}
-				${renderGroup("Library, Notifications & Overlays", coreLibMethods)}
+				${codeSheet("Overlays and Notifications", libraryExample, "code-api-library")}
+				${renderGroup("Notifications, Overlays and Theme", coreLibMethods)}
 			`;
 		}
 		if (sub === "window") {
 			return `
 				<div class="info-card">
 					<h3 class="info-card-title">Window Management</h3>
-					<p class="info-card-text">Create the root menu frame, customize its title or toggle keybind, and listen to visibility changes.</p>
+					<p class="info-card-text">Control window visibility, Insert toggle keybind, title, and automatic mouse unlock.</p>
 				</div>
-				${codeSheet("CreateWindow", fw.windowApi, "code-api-window")}
+				${codeSheet("Window and Section Setup", fw.windowApi, "code-api-window")}
 				${renderGroup("Window Methods", windowMethods)}
 			`;
 		}
 		if (sub === "tab") {
 			return `
 				<div class="info-card">
-					<h3 class="info-card-title">Tabs &amp; 2-Column Sections</h3>
-					<p class="info-card-text">Each tab splits into a Left and Right scrollable column. Add sections to either side to organize controls cleanly.</p>
+					<h3 class="info-card-title">Tabs, Sections and Lists</h3>
+					<p class="info-card-text">Each tab splits into Left and Right scrollable columns. Use <code>Section:AddList</code> to create controls cleanly in one table.</p>
 				</div>
-				${codeSheet("AddTab & AddSection", fw.windowApi, "code-api-tab")}
-				${renderGroup("Tab Methods", tabMethods)}
+				${codeSheet("Tabs and Section:AddList", fw.windowApi, "code-api-tab")}
+				${renderGroup("Tab and Section Methods", tabMethods)}
 			`;
 		}
 
 		return `
-			<div class="section-label">Library &amp; Overlays Example</div>
-			${codeSheet("Library Usage", libraryExample, "code-api-all-lib")}
-			${renderGroup("Library, Notifications & Overlays", coreLibMethods)}
+			<div class="section-label">Overlays and Notifications Example</div>
+			${codeSheet("Overlays and Notifications", libraryExample, "code-api-all-lib")}
+			${renderGroup("Notifications, Overlays and Theme", coreLibMethods)}
 
 			<div class="section-label">Config Example</div>
 			${codeSheet("Config Save / Load", configExample, "code-api-all-cfg")}
 			${renderGroup("Config Management", configMethods)}
 
-			<div class="section-label">Window &amp; Section Setup</div>
-			${codeSheet("Window, Tabs & Sections", fw.windowApi, "code-api-all-win")}
-			${renderGroup("Window & Tab Methods", fw.windowMethods)}
+			<div class="section-label">Window and Section Setup</div>
+			${codeSheet("Window, Tabs and Sections", fw.windowApi, "code-api-all-win")}
+			${renderGroup("Window and Tab Methods", fw.windowMethods)}
 		`;
 	}
 
@@ -1001,7 +1022,7 @@ Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
 					<button type="button" class="inset-row" data-jump="${escapeHtml(buildHash(fw.id, "elements", el.id))}">
 						<div class="inset-row-text">
 							<div class="inset-row-title">${escapeHtml(el.title)} <span class="badge-pill" style="margin-left:6px;">${escapeHtml(el.group)}</span></div>
-							<div class="inset-row-sub"><code>${escapeHtml(el.method)}</code> — ${escapeHtml(el.summary)}</div>
+							<div class="inset-row-sub"><code>${escapeHtml(el.method)}</code> - ${escapeHtml(el.summary)}</div>
 						</div>
 						${CHEVRON_SVG}
 					</button>`
@@ -1033,7 +1054,7 @@ Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
 					)
 					.join("")}
 			</div>
-			${codeSheet("Library:Notify Example", `Library:Notify({\n\tTitle = "Valkyrie Halcyon",\n\tContent = "Keybind triggered!",\n\tType = "Success", -- "Info" | "Success" | "Warning" | "Danger"\n\tDuration = 3,\n})`, "code-notify-example")}
+			${codeSheet("Window:Notify Example", `Window:Notify({\n\tTitle = "Valkyrie Halcyon",\n\tContent = "Keybind triggered!",\n\tType = "Success",\n\tDuration = 3,\n})`, "code-notify-example")}
 
 			${keybindEl ? renderSingleElementPage(fw, keybindEl, true) : ""}
 		`;
@@ -1045,7 +1066,7 @@ Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
 		const nextEl = idx >= 0 && idx < fw.elements.length - 1 ? fw.elements[idx + 1] : null;
 
 		return `
-			<p class="overview-summary" style="margin-bottom:18px;"><code>${escapeHtml(el.method)}</code> — ${escapeHtml(el.summary)}</p>
+			<p class="overview-summary" style="margin-bottom:18px;"><code>${escapeHtml(el.method)}</code> - ${escapeHtml(el.summary)}</p>
 
 			<div class="section-label">Interactive Preview</div>
 			${demoMarkup(el)}
@@ -1083,12 +1104,13 @@ Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
 	}
 
 	function renderSamplePage(fw) {
+		const liveCode = fw._liveSampleCode || fw.sampleCode;
 		return `
 			<div class="overview-actions" style="margin-bottom:14px;">
 				<button type="button" class="ios-pill-btn ios-pill-solid" id="samplePageDownloadBtn">Download ${escapeHtml(fw.sampleFilename)}</button>
 				<button type="button" class="ios-pill-btn ios-pill-tint" id="samplePageCopyRunner">Copy HttpGet Runner</button>
 			</div>
-			${codeSheet(`Samples/${fw.sampleFilename}`, fw.sampleCode, "code-full-sample")}
+			${codeSheet(`Samples/${fw.sampleFilename} (Live from GitHub)`, liveCode, "code-full-sample")}
 		`;
 	}
 
@@ -1154,7 +1176,7 @@ Library:SetAccent(Color3.fromRGB(10, 132, 255))`;
 				return `
 					<div class="demo-card">
 						<div style="font-weight:600;margin-bottom:4px;">Status: Ready</div>
-						<div style="font-size:13px;color:var(--text-secondary);">Press RightShift to toggle menu.</div>
+						<div style="font-size:13px;color:var(--text-secondary);">Press Insert to toggle menu.</div>
 					</div>`;
 		}
 	}
