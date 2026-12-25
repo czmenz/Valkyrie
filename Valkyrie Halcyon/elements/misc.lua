@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/misc.lua
--- Informant.wtf style Separator (with optional centered text) and updatable Label
-
 local Misc = {}
 
 function Misc.NewSeparator(section, text)

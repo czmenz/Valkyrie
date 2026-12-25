@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/textbox.lua
--- Informant.wtf style labeled text input box with placeholder and focus border highlight
-
 local TextBox = {}
 TextBox.__index = TextBox
 

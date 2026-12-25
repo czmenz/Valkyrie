@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | main.lua
--- Hlavní spouštěcí soubor frameworku: podporuje lokální loadfile i GitHub HttpGet
-
 local LOCAL_ROOT = "Frameworks/Valkyrie Halcyon/"
 local REMOTE_ROOT = "https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/"
 local _genv = (type(getgenv) == "function" and getgenv()) or _G
@@ -33,10 +30,8 @@ end
 local Halcyon = {}
 
 function Halcyon.Init(arg1, arg2)
-	-- Podporuje jak Halcyon:Init({...}) tak Halcyon.Init({...})
 	local initOpts = (arg1 == Halcyon) and (arg2 or {}) or (arg1 or {})
 
-	-- Při opakovaném spuštění uklidí předchozí aktivní instanci UI
 	local prev = _genv.__ValkyrieHalcyonInstance
 	if prev and type(prev.Unload) == "function" then
 		pcall(prev.Unload, prev)
@@ -79,26 +74,23 @@ function Halcyon.Init(arg1, arg2)
 			end
 		end
 
-		assert(chunk, "[Valkyrie Halcyon] Chyba při načítání '" .. relPath .. "': " .. tostring(err))
+		assert(chunk, "[Valkyrie Halcyon] Failed to load '" .. relPath .. "': " .. tostring(err))
 		local mod = chunk()
 		cache[relPath] = mod
 		return mod
 	end
 
-	-- Core moduly
 	local Utils = loadModule("core/utils.lua")
 	local ThemeMod = loadModule("core/theme.lua")
 	local InputMod = loadModule("core/input.lua")
 	local ConfigMod = loadModule("core/config.lua")
 
-	-- Komponenty
 	local WindowMod = loadModule("components/window.lua")
 	local TabMod = loadModule("components/tab.lua")
 	local SectionMod = loadModule("components/section.lua")
 	local NotificationsMod = loadModule("components/notifications.lua")
 	local OverlaysMod = loadModule("components/overlays.lua")
 
-	-- UI prvky
 	local Elements = {
 		Toggle = loadModule("elements/toggle.lua"),
 		Button = loadModule("elements/button.lua"),
@@ -173,6 +165,12 @@ function Halcyon.Init(arg1, arg2)
 		function win:SetKeybindListVisible(state)
 			return Library:SetKeybindListVisible(state)
 		end
+		function win:SetSpectatorsVisible(state)
+			return Library:SetSpectatorsVisible(state)
+		end
+		function win:SetSpectators(names)
+			return Library:SetSpectators(names)
+		end
 		function win:SetAccent(color)
 			return Library:SetAccent(color)
 		end
@@ -240,6 +238,18 @@ function Halcyon.Init(arg1, arg2)
 		end
 	end
 
+	function Library:SetSpectatorsVisible(state)
+		if self.Overlays then
+			self.Overlays:SetSpectatorsVisible(state)
+		end
+	end
+
+	function Library:SetSpectators(names)
+		if self.Overlays then
+			self.Overlays:SetSpectators(names)
+		end
+	end
+
 	function Library:SetAccent(color)
 		self.Theme:Set("Accent", color)
 	end
@@ -282,7 +292,6 @@ function Halcyon.Init(arg1, arg2)
 	_genv.__ValkyrieHalcyonInstance = Library
 	Halcyon.Library = Library
 
-	-- Pokud jsou předané parametry okna přímo v Init({...}), rovnou okno vytvoří a vrátí ho
 	if initOpts.CreateWindow ~= false then
 		local win = Library:CreateWindow({
 			Title = initOpts.Title,
@@ -291,12 +300,16 @@ function Halcyon.Init(arg1, arg2)
 			Position = initOpts.Position,
 			ToggleKey = initOpts.ToggleKey,
 			Visible = initOpts.Visible,
+			AutoUnlockMouse = initOpts.AutoUnlockMouse,
 		})
 		if initOpts.Watermark ~= nil then
 			Library:SetWatermarkVisible(initOpts.Watermark)
 		end
 		if initOpts.KeybindList ~= nil then
 			Library:SetKeybindListVisible(initOpts.KeybindList)
+		end
+		if initOpts.Spectators ~= nil then
+			Library:SetSpectatorsVisible(initOpts.Spectators)
 		end
 		return win
 	end

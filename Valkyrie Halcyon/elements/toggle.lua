@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/toggle.lua
--- Informant.wtf style checkbox toggle with optional inline Keybind & ColorPicker
-
 local Toggle = {}
 Toggle.__index = Toggle
 
@@ -34,7 +31,6 @@ function Toggle.New(section, opts)
 		Parent = row,
 	})
 
-	-- Crisp 11x11 checkbox
 	local boxBorder = utils.Create("Frame", {
 		Name = "BoxBorder",
 		Position = UDim2.fromOffset(0, 2),
@@ -68,7 +64,6 @@ function Toggle.New(section, opts)
 		Parent = row,
 	})
 
-	-- Right-side container for inline attachments (Keybind / ColorPicker)
 	local addonsHolder = utils.Create("Frame", {
 		Name = "Addons",
 		Position = UDim2.new(1, 0, 0, 0),

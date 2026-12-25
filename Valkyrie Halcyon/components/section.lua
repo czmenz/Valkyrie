@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | components/section.lua
--- Informant.wtf style groupbox with cutout title border and top accent line
-
 local Section = {}
 Section.__index = Section
 
@@ -23,7 +20,6 @@ function Section.New(tab, parentColumn, title, order)
 		Parent = parentColumn,
 	})
 
-	-- Inner fill box starting at y=6 so the title straddles the top border line
 	local fill = utils.Create("Frame", {
 		Name = "Fill",
 		Position = UDim2.fromOffset(0, 6),
@@ -34,7 +30,6 @@ function Section.New(tab, parentColumn, title, order)
 	})
 	theme:Bind(fill, "BackgroundColor3", "SectionBg")
 
-	-- Crisp 1px perimeter lines (with cutout on top for title)
 	local topLeftLine = utils.Create("Frame", {
 		Name = "TopLeft",
 		Position = UDim2.fromOffset(0, 6),
@@ -86,7 +81,6 @@ function Section.New(tab, parentColumn, title, order)
 	})
 	theme:Bind(bottomLine, "BackgroundColor3", "SectionBorder")
 
-	-- Title label sitting in the cutout gap
 	local titleLabel = utils.Create("TextLabel", {
 		Name = "Title",
 		Position = UDim2.fromOffset(11, 0),
@@ -102,7 +96,6 @@ function Section.New(tab, parentColumn, title, order)
 	})
 	theme:Bind(titleLabel, "TextColor3", "TextPrimary")
 
-	-- Signature crimson accent underline inside section header
 	local headerAccent = utils.Create("Frame", {
 		Name = "HeaderAccent",
 		Position = UDim2.fromOffset(6, 15),
@@ -113,7 +106,6 @@ function Section.New(tab, parentColumn, title, order)
 	})
 	theme:Bind(headerAccent, "BackgroundColor3", "Accent")
 
-	-- Elements container
 	local container = utils.Create("Frame", {
 		Name = "Container",
 		Position = UDim2.fromOffset(0, 21),
@@ -176,7 +168,6 @@ function Section:AddDropdown(opts)
 end
 
 function Section:AddList(opts)
-	-- Pokud je předán seznam definic ({ { Type = "Toggle", ... }, ... }), vytvoří všechny prvky najednou
 	if type(opts) == "table" and #opts > 0 and type(opts[1]) == "table" and opts[1].Type ~= nil then
 		return self:AddItems(opts)
 	end

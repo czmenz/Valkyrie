@@ -1,8 +1,98 @@
--- Valkyrie Halcyon | components/overlays.lua
--- Informant.wtf style top-left Watermark bar + Active Keybinds floating list
-
 local Overlays = {}
 Overlays.__index = Overlays
+
+local function createFloatingPanel(ctx, window, name, titleText, startPos, width)
+	local utils = ctx.Utils
+	local theme = ctx.Theme
+	local input = ctx.Input
+	local maid = ctx.Maid
+
+	local outer = utils.Create("Frame", {
+		Name = name,
+		Position = startPos,
+		Size = UDim2.fromOffset(width, 26),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BorderSizePixel = 0,
+		Visible = false,
+		Active = true,
+		ZIndex = 150,
+		Parent = window.ScreenGui,
+	})
+	theme:Bind(outer, "BackgroundColor3", "OuterBorder")
+
+	local border = utils.Create("Frame", {
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.new(1, -2, 1, -2),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BorderSizePixel = 0,
+		ZIndex = 151,
+		Parent = outer,
+	})
+	theme:Bind(border, "BackgroundColor3", "SectionBorder")
+
+	local body = utils.Create("Frame", {
+		Position = UDim2.fromOffset(1, 1),
+		Size = UDim2.new(1, -2, 1, -2),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BorderSizePixel = 0,
+		ZIndex = 152,
+		Parent = border,
+	})
+	theme:Bind(body, "BackgroundColor3", "WindowBg")
+
+	local accent = utils.Create("Frame", {
+		Size = UDim2.new(1, 0, 0, 1),
+		BorderSizePixel = 0,
+		ZIndex = 153,
+		Parent = body,
+	})
+	theme:Bind(accent, "BackgroundColor3", "Accent")
+
+	local header = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(7, 2),
+		Size = UDim2.new(1, -14, 0, 17),
+		BackgroundTransparency = 1,
+		Font = theme.Font,
+		TextSize = theme.SmallTextSize,
+		Text = titleText,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 153,
+		Parent = body,
+	})
+	theme:Bind(header, "TextColor3", "TextPrimary")
+
+	local divider = utils.Create("Frame", {
+		Position = UDim2.fromOffset(5, 20),
+		Size = UDim2.new(1, -10, 0, 1),
+		BorderSizePixel = 0,
+		ZIndex = 153,
+		Parent = body,
+	})
+	theme:Bind(divider, "BackgroundColor3", "SectionBorder")
+
+	local container = utils.Create("Frame", {
+		Position = UDim2.fromOffset(0, 23),
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 153,
+		Parent = body,
+	})
+	utils.Create("UIPadding", {
+		PaddingLeft = UDim.new(0, 7),
+		PaddingRight = UDim.new(0, 7),
+		PaddingBottom = UDim.new(0, 6),
+		Parent = container,
+	})
+	utils.Create("UIListLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 3),
+		Parent = container,
+	})
+
+	input:MakeDraggable(outer, outer, maid)
+	return outer, container
+end
 
 function Overlays.New(ctx, window)
 	local utils = ctx.Utils
@@ -14,9 +104,9 @@ function Overlays.New(ctx, window)
 		Ctx = ctx,
 		Window = window,
 		_keybinds = {},
+		_spectatorRows = {},
 	}, Overlays)
 
-	-- ── Watermark ─────────────────────────────────────────────
 	local wmOuter = utils.Create("Frame", {
 		Name = "Watermark",
 		Position = UDim2.fromOffset(14, 14),
@@ -73,93 +163,28 @@ function Overlays.New(ctx, window)
 	self.WatermarkFrame = wmOuter
 	self.WatermarkLabel = wmLabel
 
-	-- ── Keybind List ──────────────────────────────────────────
-	local kbOuter = utils.Create("Frame", {
-		Name = "KeybindList",
-		Position = UDim2.fromOffset(14, 48),
-		Size = UDim2.fromOffset(185, 26),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BorderSizePixel = 0,
-		Visible = false,
-		Active = true,
-		ZIndex = 150,
-		Parent = window.ScreenGui,
-	})
-	theme:Bind(kbOuter, "BackgroundColor3", "OuterBorder")
-
-	local kbBorder = utils.Create("Frame", {
-		Position = UDim2.fromOffset(1, 1),
-		Size = UDim2.new(1, -2, 1, -2),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BorderSizePixel = 0,
-		ZIndex = 151,
-		Parent = kbOuter,
-	})
-	theme:Bind(kbBorder, "BackgroundColor3", "SectionBorder")
-
-	local kbBody = utils.Create("Frame", {
-		Position = UDim2.fromOffset(1, 1),
-		Size = UDim2.new(1, -2, 1, -2),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BorderSizePixel = 0,
-		ZIndex = 152,
-		Parent = kbBorder,
-	})
-	theme:Bind(kbBody, "BackgroundColor3", "WindowBg")
-
-	local kbAccent = utils.Create("Frame", {
-		Size = UDim2.new(1, 0, 0, 1),
-		BorderSizePixel = 0,
-		ZIndex = 153,
-		Parent = kbBody,
-	})
-	theme:Bind(kbAccent, "BackgroundColor3", "Accent")
-
-	local kbHeader = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(7, 2),
-		Size = UDim2.new(1, -14, 0, 17),
-		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = theme.SmallTextSize,
-		Text = "Keybinds",
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 153,
-		Parent = kbBody,
-	})
-	theme:Bind(kbHeader, "TextColor3", "TextPrimary")
-
-	local kbDivider = utils.Create("Frame", {
-		Position = UDim2.fromOffset(5, 20),
-		Size = UDim2.new(1, -10, 0, 1),
-		BorderSizePixel = 0,
-		ZIndex = 153,
-		Parent = kbBody,
-	})
-	theme:Bind(kbDivider, "BackgroundColor3", "SectionBorder")
-
-	local kbContainer = utils.Create("Frame", {
-		Position = UDim2.fromOffset(0, 23),
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1,
-		ZIndex = 153,
-		Parent = kbBody,
-	})
-	utils.Create("UIPadding", {
-		PaddingLeft = UDim.new(0, 7),
-		PaddingRight = UDim.new(0, 7),
-		PaddingBottom = UDim.new(0, 6),
-		Parent = kbContainer,
-	})
-	utils.Create("UIListLayout", {
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 3),
-		Parent = kbContainer,
-	})
-
-	input:MakeDraggable(kbOuter, kbOuter, maid)
+	local kbOuter, kbContainer = createFloatingPanel(
+		ctx,
+		window,
+		"KeybindList",
+		"Keybinds",
+		UDim2.fromOffset(14, 48),
+		185
+	)
 	self.KeybindListFrame = kbOuter
 	self.KeybindContainer = kbContainer
+
+	local specOuter, specContainer = createFloatingPanel(
+		ctx,
+		window,
+		"SpectatorsList",
+		"Spectators",
+		UDim2.fromOffset(14, 150),
+		185
+	)
+	self.SpectatorsFrame = specOuter
+	self.SpectatorsContainer = specContainer
+	self:SetSpectators({})
 
 	return self
 end
@@ -177,6 +202,55 @@ end
 
 function Overlays:SetKeybindListVisible(state)
 	self.KeybindListFrame.Visible = state and true or false
+end
+
+function Overlays:SetSpectatorsVisible(state)
+	self.SpectatorsFrame.Visible = state and true or false
+end
+
+function Overlays:SetSpectators(names)
+	for _, row in ipairs(self._spectatorRows) do
+		if row and row.Parent then
+			row:Destroy()
+		end
+	end
+	table.clear(self._spectatorRows)
+
+	local utils = self.Ctx.Utils
+	local theme = self.Ctx.Theme
+	local list = type(names) == "table" and names or {}
+
+	if #list == 0 then
+		local emptyLbl = utils.Create("TextLabel", {
+			Size = UDim2.new(1, 0, 0, 14),
+			BackgroundTransparency = 1,
+			Font = theme.Font,
+			TextSize = theme.SmallTextSize,
+			Text = "None",
+			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 154,
+			Parent = self.SpectatorsContainer,
+		})
+		theme:Bind(emptyLbl, "TextColor3", "TextMuted")
+		table.insert(self._spectatorRows, emptyLbl)
+		return
+	end
+
+	for idx, entryName in ipairs(list) do
+		local lbl = utils.Create("TextLabel", {
+			Size = UDim2.new(1, 0, 0, 14),
+			BackgroundTransparency = 1,
+			Font = theme.Font,
+			TextSize = theme.SmallTextSize,
+			Text = tostring(entryName),
+			TextXAlignment = Enum.TextXAlignment.Left,
+			LayoutOrder = idx,
+			ZIndex = 154,
+			Parent = self.SpectatorsContainer,
+		})
+		theme:Bind(lbl, "TextColor3", "TextPrimary")
+		table.insert(self._spectatorRows, lbl)
+	end
 end
 
 function Overlays:RegisterKeybind(id, label, keyStr, mode, active)
@@ -222,4 +296,3 @@ function Overlays:RegisterKeybind(id, label, keyStr, mode, active)
 end
 
 return Overlays
-

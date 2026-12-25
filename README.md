@@ -16,7 +16,7 @@
 
 <br />
 
-[🌐 Open Documentation Website](https://czmenz.github.io/Valkyrie/) &nbsp;•&nbsp; [🧩 View Sample (`Samples/Halcyon.lua`)](Samples/Halcyon.lua) &nbsp;•&nbsp; [📦 Main Loader (`Valkyrie Halcyon/main.lua`)](https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua)
+[Open Documentation Website](https://czmenz.github.io/Valkyrie/) &nbsp;|&nbsp; [View Sample (`Samples/Halcyon.lua`)](Samples/Halcyon.lua) &nbsp;|&nbsp; [Main Loader (`Valkyrie Halcyon/main.lua`)](https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua)
 
 </div>
 
@@ -36,8 +36,9 @@ local Window = Halcyon:Init({
 	Title = "Valkyrie Halcyon",
 	Subtitle = "v1.0",
 	Size = UDim2.fromOffset(540, 590),
-	ToggleKey = Enum.KeyCode.RightShift,
+	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieHalcyon",
+	AutoUnlockMouse = true,
 	Watermark = true,
 })
 ```

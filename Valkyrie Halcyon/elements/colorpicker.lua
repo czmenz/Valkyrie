@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/colorpicker.lua
--- Informant.wtf style ColorPicker swatch + floating HSV Saturation/Value & Hue popup
-
 local ColorPicker = {}
 ColorPicker.__index = ColorPicker
 
@@ -18,7 +15,6 @@ local function buildColorPickerCore(ctx, swatchBorder, swatchFill, opts)
 
 	local h, s, v = defaultColor:ToHSV()
 
-	-- Floating HSV picker popup
 	local popW, popH = 196, 178
 	local popOuter = utils.Create("Frame", {
 		Name = "ColorPickerPopup_" .. tostring(name),
@@ -48,7 +44,6 @@ local function buildColorPickerCore(ctx, swatchBorder, swatchFill, opts)
 	})
 	theme:Bind(popBody, "BackgroundColor3", "PopupBg")
 
-	-- 2D Saturation / Value square (no external images needed)
 	local svBorder = utils.Create("Frame", {
 		Position = UDim2.fromOffset(7, 7),
 		Size = UDim2.fromOffset(154, 136),
@@ -119,7 +114,6 @@ local function buildColorPickerCore(ctx, swatchBorder, swatchFill, opts)
 		Parent = svHue,
 	})
 
-	-- Vertical Hue Rainbow bar
 	local hueBorder = utils.Create("Frame", {
 		Position = UDim2.fromOffset(167, 7),
 		Size = UDim2.fromOffset(18, 136),
@@ -169,7 +163,6 @@ local function buildColorPickerCore(ctx, swatchBorder, swatchFill, opts)
 		Parent = hueBar,
 	})
 
-	-- Bottom Hex / RGB readout bar
 	local hexBorder = utils.Create("Frame", {
 		Position = UDim2.fromOffset(7, 149),
 		Size = UDim2.new(1, -14, 0, 19),

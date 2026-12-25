@@ -1,20 +1,18 @@
--- Samples/Halcyon.lua
--- Template UI napojený přímo na GitHub: https://github.com/czmenz/Valkyrie
-
 local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
 
 local Window = Halcyon:Init({
 	Title = "Valkyrie Halcyon",
 	Subtitle = "v1.0",
 	Size = UDim2.fromOffset(540, 590),
-	ToggleKey = Enum.KeyCode.RightShift,
+	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieHalcyon",
+	AutoUnlockMouse = true,
 	Watermark = true,
 	KeybindList = false,
+	Spectators = false,
 	Visible = true,
 })
 
--- ── Záložky a sekce ───────────────────────────────────────────────────────
 local MainTab = Window:AddTab("Main")
 local VisualsTab = Window:AddTab("Visuals")
 local SettingsTab = Window:AddTab("Settings")
@@ -28,7 +26,6 @@ local World = VisualsTab:AddRightSection("World")
 local Menu = SettingsTab:AddLeftSection("Menu")
 local Configs = SettingsTab:AddRightSection("Configs")
 
--- ── MAIN: Levý sloupec (list prvků) ───────────────────────────────────────
 local GeneralControls, UtilitiesControls
 
 GeneralControls = General:AddList({
@@ -82,7 +79,7 @@ GeneralControls = General:AddList({
 		Callback = function()
 			Window:Notify({
 				Title = "Valkyrie Halcyon",
-				Content = "Akce byla úspěšně provedena.",
+				Content = "Action executed successfully.",
 				Type = "Success",
 				Duration = 3,
 			})
@@ -94,7 +91,7 @@ GeneralControls = General:AddList({
 				GeneralControls["Speed Multiplier"]:Set(1.0)
 				Window:Notify({
 					Title = "Reset",
-					Content = "Základní hodnoty obnoveny.",
+					Content = "Default values restored.",
 					Type = "Info",
 					Duration = 2.5,
 				})
@@ -103,7 +100,6 @@ GeneralControls = General:AddList({
 	},
 })
 
--- ── MAIN: Pravý sloupec (list prvků) ──────────────────────────────────────
 UtilitiesControls = Utilities:AddList({
 	{
 		Type = "Keybind",
@@ -119,7 +115,7 @@ UtilitiesControls = Utilities:AddList({
 	{
 		Type = "TextBox",
 		Text = "Custom Label",
-		Placeholder = "Napiš vlastní text...",
+		Placeholder = "Enter custom text...",
 		Default = "",
 		Finished = true,
 		Callback = function(text)
@@ -145,12 +141,11 @@ UtilitiesControls = Utilities:AddList({
 	{
 		Type = "Label",
 		Key = "Hint",
-		Text = "Press RightShift to toggle menu.",
+		Text = "Press Insert to toggle menu.",
 		Color = Color3.fromRGB(150, 150, 150),
 	},
 })
 
--- ── VISUALS (list prvků) ──────────────────────────────────────────────────
 Overlay:AddList({
 	{
 		Type = "Toggle",
@@ -196,7 +191,7 @@ World:AddList({
 		Callback = function()
 			Window:Notify({
 				Title = "Visuals",
-				Content = "Vizuální nastavení aplikováno.",
+				Content = "Visual preset applied.",
 				Type = "Info",
 				Duration = 2.5,
 			})
@@ -204,12 +199,11 @@ World:AddList({
 	},
 })
 
--- ── SETTINGS (list prvků) ─────────────────────────────────────────────────
 Menu:AddList({
 	{
 		Type = "Keybind",
 		Text = "Menu Keybind",
-		Default = Enum.KeyCode.RightShift,
+		Default = Enum.KeyCode.Insert,
 		NoUI = true,
 		NoModeMenu = true,
 		IgnoreConfig = true,
@@ -229,6 +223,14 @@ Menu:AddList({
 	},
 	{
 		Type = "Toggle",
+		Text = "Auto Unlock Mouse",
+		Default = true,
+		Callback = function(state)
+			Window:SetAutoUnlockMouse(state)
+		end,
+	},
+	{
+		Type = "Toggle",
 		Text = "Show Watermark",
 		Default = true,
 		Callback = function(state)
@@ -241,6 +243,14 @@ Menu:AddList({
 		Default = false,
 		Callback = function(state)
 			Window:SetKeybindListVisible(state)
+		end,
+	},
+	{
+		Type = "Toggle",
+		Text = "Show Spectators",
+		Default = false,
+		Callback = function(state)
+			Window:SetSpectatorsVisible(state)
 		end,
 	},
 	{
@@ -288,7 +298,7 @@ ConfigControls = Configs:AddList({
 			local ok, err = Window:SaveConfig(name)
 			if ok then
 				refreshConfigs(name)
-				Window:Notify({ Title = "Config", Content = "Uloženo: " .. name, Type = "Success" })
+				Window:Notify({ Title = "Config", Content = "Saved: " .. name, Type = "Success" })
 			else
 				Window:Notify({ Title = "Config Error", Content = tostring(err), Type = "Danger" })
 			end
@@ -302,7 +312,7 @@ ConfigControls = Configs:AddList({
 				end
 				local ok, err = Window:LoadConfig(name)
 				if ok then
-					Window:Notify({ Title = "Config", Content = "Načteno: " .. name, Type = "Success" })
+					Window:Notify({ Title = "Config", Content = "Loaded: " .. name, Type = "Success" })
 				else
 					Window:Notify({ Title = "Config Error", Content = tostring(err), Type = "Danger" })
 				end
@@ -317,7 +327,7 @@ ConfigControls = Configs:AddList({
 			local ok, err = Window:DeleteConfig(name)
 			if ok then
 				refreshConfigs()
-				Window:Notify({ Title = "Config", Content = "Smazáno: " .. name, Type = "Warning" })
+				Window:Notify({ Title = "Config", Content = "Deleted: " .. name, Type = "Warning" })
 			else
 				Window:Notify({ Title = "Config Error", Content = tostring(err), Type = "Danger" })
 			end
@@ -336,13 +346,12 @@ ConfigControls = Configs:AddList({
 			local name = tostring(ConfigControls["Saved Configs"]:Get() or "")
 			if name ~= "" and name ~= "None" then
 				Window:SetAutoload(name)
-				Window:Notify({ Title = "Autoload", Content = "Nastaveno na: " .. name, Type = "Info" })
+				Window:Notify({ Title = "Autoload", Content = "Set to: " .. name, Type = "Info" })
 			end
 		end,
 	},
 })
 
--- ── Live Watermark Updater (FPS + Ping) ───────────────────────────────────
 do
 	local Players = Window.Utils.Services.Players
 	local RunService = Window.Utils.Services.RunService
@@ -385,7 +394,7 @@ Window:LoadAutoload()
 
 Window:Notify({
 	Title = "Valkyrie Halcyon",
-	Content = "Framework připraven. Stiskni RightShift pro skrytí/zobrazení.",
+	Content = "Framework ready. Press Insert to toggle menu.",
 	Type = "Info",
 	Duration = 4,
 })

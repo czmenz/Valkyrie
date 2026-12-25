@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/button.lua
--- Informant.wtf style crisp bordered button with optional split sub-button
-
 local Button = {}
 Button.__index = Button
 
@@ -113,7 +110,6 @@ function Button.New(section, opts)
 		self._setCb(fn)
 	end
 
-	-- Split button: puts a second button on the right half of the same row
 	function self:AddButton(subOpts, subCallback)
 		if type(subOpts) == "string" then
 			subOpts = { Text = subOpts, Callback = subCallback }

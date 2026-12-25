@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | components/tab.lua
--- Tab button in TabStrip + 2-column scrollable page + Section builder
-
 local Tab = {}
 Tab.__index = Tab
 
@@ -13,7 +10,6 @@ function Tab.New(window, name, order)
 	local textBounds = utils.GetTextSize(name, theme.Font, theme.TextSize)
 	local width = math.max(54, math.ceil(textBounds.X) + 18)
 
-	-- Outer tab frame (acts as 1px border around tab)
 	local tabBorder = utils.Create("Frame", {
 		Name = "Tab_" .. tostring(name),
 		Size = UDim2.fromOffset(width, 22),
@@ -39,7 +35,6 @@ function Tab.New(window, name, order)
 	theme:Bind(tabFill, "BackgroundColor3", "TabInactiveBg")
 	theme:Bind(tabFill, "TextColor3", "TextSecondary")
 
-	-- Bottom 1px connector bar so the active tab seamlessly merges with ContentBg
 	local bottomBridge = utils.Create("Frame", {
 		Name = "BottomBridge",
 		Position = UDim2.new(0, 1, 1, -1),
@@ -51,7 +46,6 @@ function Tab.New(window, name, order)
 	})
 	theme:Bind(bottomBridge, "BackgroundColor3", "TabActiveBg")
 
-	-- Tab Page with 2 scrollable columns
 	local page = utils.Create("Frame", {
 		Name = "Page_" .. tostring(name),
 		Size = UDim2.fromScale(1, 1),

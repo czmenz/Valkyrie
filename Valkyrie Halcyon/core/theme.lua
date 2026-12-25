@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | core/theme.lua
--- Informant.wtf inspired dark & crimson theme registry with live property binding
-
 local Theme = {}
 Theme.__index = Theme
 
@@ -55,7 +52,7 @@ function Theme.New(overrides)
 
 	return setmetatable({
 		Colors = colors,
-		_bindings = {}, -- { { Instance, Property, KeyOrFn } }
+		_bindings = {},
 		_listeners = {},
 	}, Theme)
 end

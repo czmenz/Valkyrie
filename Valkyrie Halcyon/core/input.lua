@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | core/input.lua
--- Dragging, popup focus management, and keybind serialization/formatting
-
 local Input = {}
 Input.__index = Input
 
@@ -46,7 +43,6 @@ function Input:Init(maid)
 end
 
 function Input:RegisterPopup(popupData)
-	-- popupData: { Frame, IgnoreFrames = {}, OnClose = fn, IsOpen = fn }
 	table.insert(self.Popups, popupData)
 end
 

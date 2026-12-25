@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/dropdown.lua
--- Informant.wtf style List / Dropdown (single & multi-select) with floating popup menu
-
 local Dropdown = {}
 Dropdown.__index = Dropdown
 
@@ -108,7 +105,6 @@ function Dropdown.New(section, opts)
 	})
 	theme:Bind(arrowLbl, "TextColor3", "TextSecondary")
 
-	-- Floating popup list
 	local popupBorder = utils.Create("Frame", {
 		Name = "DropdownPopup_" .. tostring(text),
 		Size = UDim2.fromOffset(180, 60),

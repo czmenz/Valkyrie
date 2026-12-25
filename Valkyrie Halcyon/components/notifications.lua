@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | components/notifications.lua
--- Stacked sharp-bordered toast notifications matching the Halcyon theme
-
 local Notifications = {}
 Notifications.__index = Notifications
 

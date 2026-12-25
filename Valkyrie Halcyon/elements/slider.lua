@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/slider.lua
--- Informant.wtf style slider with "Name: val" header + clickable [+] [-] steppers
-
 local Slider = {}
 Slider.__index = Slider
 
@@ -81,7 +78,6 @@ function Slider.New(section, opts)
 	})
 	theme:Bind(minusBtn, "TextColor3", "TextSecondary")
 
-	-- Track bar
 	local trackBorder = utils.Create("Frame", {
 		Name = "TrackBorder",
 		Position = UDim2.fromOffset(0, 16),

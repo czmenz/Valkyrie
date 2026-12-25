@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | elements/keybind.lua
--- Informant.wtf style keybind selector [Q] with Hold / Toggle / Always mode menu
-
 local Keybind = {}
 Keybind.__index = Keybind
 
@@ -21,7 +18,7 @@ local function createKeybindCore(ctx, button, opts)
 	if type(defaultKey) == "string" then
 		defaultKey = input.DeserializeKey(defaultKey)
 	end
-	local defaultMode = opts.Mode or "Toggle" -- "Toggle" | "Hold" | "Always"
+	local defaultMode = opts.Mode or "Toggle"
 	local showInList = opts.NoUI ~= true
 	local parentToggle = opts.ParentToggle
 
@@ -100,7 +97,6 @@ local function createKeybindCore(ctx, button, opts)
 		end
 	end
 
-	-- Right-click Mode Popup (Hold / Toggle / Always)
 	if not opts.NoModeMenu then
 		local window = ctx.Window
 		local modeBorder = utils.Create("Frame", {
@@ -189,7 +185,6 @@ local function createKeybindCore(ctx, button, opts)
 		end)
 	end
 
-	-- Left-click to bind key
 	maid:Connect(button.MouseButton1Click, function()
 		if self.Listening then
 			return

@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | core/utils.lua
--- Shared utilities, safe Roblox service access, instance builders, and connection cleanup
-
 local Utils = {}
 
 local _cloneref = cloneref or function(obj)
@@ -129,7 +126,6 @@ function Utils.Tween(inst, info, props)
 	return tween
 end
 
--- Maid / Janitor for deterministic cleanup of RBXScriptConnections & Instances
 local Maid = {}
 Maid.__index = Maid
 

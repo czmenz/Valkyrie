@@ -1,6 +1,3 @@
--- Valkyrie Halcyon | core/config.lua
--- Flag registry and JSON configuration Save / Load / Delete / Autoload manager
-
 local Config = {}
 Config.__index = Config
 
@@ -10,7 +7,7 @@ function Config.New(utils, inputMgr, folderName)
 		Input = inputMgr,
 		Http = utils.Services.HttpService,
 		Folder = folderName or "ValkyrieHalcyon",
-		Flags = {}, -- [flag] = { Type, Get, Set }
+		Flags = {},
 	}, Config)
 end
 
