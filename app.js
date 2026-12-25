@@ -32,6 +32,7 @@
 	const compactNavBar = document.getElementById("compactNavBar");
 	const compactBreadcrumb = document.getElementById("compactBreadcrumb");
 	const compactTitle = document.getElementById("compactTitle");
+	const topSegments = document.getElementById("topSegments");
 	const downloadSampleBtn = document.getElementById("downloadSampleBtn");
 	const docMain = document.getElementById("docMain");
 	const pageEyebrow = document.getElementById("pageEyebrow");
@@ -747,6 +748,8 @@
 			html = renderOverviewPage(fw);
 		}
 
+		renderTopSegments(fw);
+
 		pageEyebrow.textContent = eyebrow;
 		largeTitle.textContent = title;
 		compactTitle.textContent = title;
@@ -759,6 +762,26 @@
 		pageBody.style.animation = "";
 
 		bindPageInteractions(fw);
+	}
+
+	function renderTopSegments(fw) {
+		const { section } = state.route;
+		const items = [
+			{ label: "Overview", route: buildHash(fw.id, "overview"), key: "overview" },
+			{ label: "Getting Started", route: buildHash(fw.id, "getting-started"), key: "getting-started" },
+			{ label: "API Reference", route: buildHash(fw.id, "api"), key: "api" },
+			{ label: "UI Elements", route: buildHash(fw.id, "elements"), key: "elements" },
+			{ label: "Full Sample", route: buildHash(fw.id, "sample"), key: "sample" },
+		];
+		topSegments.innerHTML = items
+			.map(
+				(it) =>
+					`<button type="button" class="top-seg ${section === it.key ? "active" : ""}" data-seg="${escapeHtml(it.route)}">${escapeHtml(it.label)}</button>`
+			)
+			.join("");
+		topSegments.querySelectorAll("[data-seg]").forEach((btn) => {
+			btn.addEventListener("click", () => navigate(btn.dataset.seg));
+		});
 	}
 
 	function renderOverviewPage(fw) {

@@ -298,7 +298,7 @@ Status:SetColor(Color3.fromRGB(70, 200, 110))`,
 		styleTag: "macOS Settings / Light & Dark",
 		tagline:
 			"Clean macOS and iPadOS Settings UI framework with collapsible sidebar trees, nested subpages, top toolbar with back/forward history and live search, inset grouped cards, animated switches, steppers, radio groups, and Light/Dark mode.",
-		previewImage: "assets/solace-preview.jpg",
+		previewImage: "assets/solace-preview.png",
 		repoUrl: "https://github.com/czmenz/Valkyrie",
 		rawMainUrl:
 			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Solace/main.lua",
@@ -546,6 +546,216 @@ Card:AddList({
 				options: [
 					{ name: "Value", type: "string", def: "\"\"", desc: "Right-aligned status text." },
 					{ name: "InfoText", type: "string", def: "Subtitle", desc: "Notification text shown when (i) is clicked." },
+				],
+			},
+		],
+	},
+	{
+		id: "nebula",
+		name: "Valkyrie Nebula",
+		category: "modern",
+		categoryLabel: "Modern / Sleek",
+		version: "v1.0.0",
+		styleTag: "Obsidian / Violet Sub-Tabs",
+		tagline:
+			"Dark obsidian Roblox UI framework with categorized Lucide sidebar, animated sub-tabs bar, master group toggles, centered icons, inline HSV ColorPicker & settings cog popups, footer status bar, loading screen, and JSON configs.",
+		previewImage: "",
+		repoUrl: "https://github.com/czmenz/Valkyrie",
+		rawMainUrl:
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua",
+		rawSampleUrl:
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Nebula.lua",
+		sampleFilename: "Nebula.lua",
+		sampleCode: `local Nebula = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua"))()
+
+local Window = Nebula:Init({
+\tTitle = "Nebula",
+\tFooterLeft = "Valkyrie Nebula for Roblox",
+\tUsageTime = "32 days left",
+\tUsername = "Nebula",
+\tSize = UDim2.fromOffset(740, 540),
+\tToggleKey = Enum.KeyCode.Insert,
+\tConfigFolder = "ValkyrieNebula",
+\tAccent = Color3.fromRGB(124, 92, 255),
+\tAutoUnlockMouse = true,
+\tWatermark = true,
+})`,
+		initCode: `local Nebula = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua"))()
+
+local Window = Nebula:Init({
+\tTitle = "Nebula",
+\tFooterLeft = "Valkyrie Nebula for Roblox",
+\tUsageTime = "32 days left",
+\tUsername = "Nebula",
+\tSize = UDim2.fromOffset(740, 540),
+\tToggleKey = Enum.KeyCode.Insert,
+\tConfigFolder = "ValkyrieNebula",
+\tAccent = Color3.fromRGB(124, 92, 255),
+\tAutoUnlockMouse = true,
+\tWatermark = true,
+})`,
+		localInitCode: "",
+		initOptions: [
+			{ name: "Title", type: "string", def: "\"Nebula\"", desc: "Sidebar brand text shown with the signature violet underline." },
+			{ name: "BrandHighlight", type: "number", def: "math.ceil(#Title * 0.55)", desc: "Length proportion highlighted by the accent underline bar." },
+			{ name: "FooterLeft", type: "string", def: "\"Nebula for Roblox\"", desc: "Bottom-left status string inside the footer bar." },
+			{ name: "UsageTime", type: "string", def: "\"32 days left\"", desc: "Bottom-right usage/subscription label (settable dynamically via Window:SetUsageTime)." },
+			{ name: "Username", type: "string", def: "\"Nebula\"", desc: "Bottom-right accented username label (settable dynamically via Window:SetUsername)." },
+			{ name: "Size", type: "UDim2", def: "UDim2.fromOffset(740, 540)", desc: "Initial width and height of the window." },
+			{ name: "ToggleKey", type: "Enum.KeyCode", def: "Enum.KeyCode.Insert", desc: "Keybind used to open and close the menu with scale animation." },
+			{ name: "Accent", type: "Color3", def: "Color3.fromRGB(124, 92, 255)", desc: "Primary violet accent applied to checkboxes, sliders, sub-tabs, and underlines." },
+			{ name: "AutoUnlockMouse", type: "boolean", def: "true", desc: "Automatically frees the cursor and sinks clicks while open." },
+			{ name: "Watermark / KeybindList / Spectators", type: "boolean", def: "false", desc: "Initial visibility state for floating Nebula overlays." },
+			{ name: "ConfigFolder", type: "string", def: "\"ValkyrieNebula\"", desc: "Workspace folder used for saved JSON configs and autoload.txt." },
+		],
+		libraryMethods: [
+			{ name: "Nebula:Loading(opts)", desc: "Displays a dark Nebula loading card with accent underline, step progress, and animations." },
+			{ name: "Window:Notify(opts)", desc: "Displays an animated Nebula notification with Lucide type badge and progress countdown." },
+			{ name: "Window:SetFooter(left, usage, user)", desc: "Updates bottom footer text, usage time, and username dynamically at runtime." },
+			{ name: "Window:SetAccent(Color3)", desc: "Updates the primary accent color across all controls live." },
+			{ name: "Window:SetWatermarkVisible(bool) / SetWatermarkText(str)", desc: "Controls the draggable Nebula watermark bar." },
+			{ name: "Window:SetKeybindListVisible(bool)", desc: "Shows or hides the floating Keybinds card." },
+			{ name: "Window:SetSpectatorsVisible(bool) / SetSpectators(list)", desc: "Controls the floating Spectators overlay." },
+			{ name: "Window:SaveConfig(name) / LoadConfig(name)", desc: "Saves or loads JSON config profiles." },
+			{ name: "Window:DeleteConfig(name) / ListConfigs()", desc: "Deletes or lists saved JSON profiles." },
+			{ name: "Window:SetAutoload(name) / LoadAutoload()", desc: "Sets or loads the default startup config." },
+			{ name: "Window:Unload()", desc: "Disconnects signals, restores mouse state, and destroys the ScreenGui." },
+		],
+		windowApi: `local Visuals = Window:AddCategory("Visuals")
+local Players = Visuals:AddTab("Players", { Icon = "users" })
+local Enemies = Players:AddSubTab("Enemies")
+
+local General = Enemies:AddLeftSection("General", {
+\tIcon = "user",
+\tHasToggle = true,
+\tToggle = { Default = true },
+})`,
+		windowMethods: [
+			{ name: "Window:AddCategory(title)", desc: "Creates a sidebar category header group." },
+			{ name: "Category:AddTab(name, opts)", desc: "Adds a sidebar tab with centered Lucide icon." },
+			{ name: "Tab:AddSubTab(name)", desc: "Adds a top bar sub-tab with animated pill and underline." },
+			{ name: "SubTab:AddLeftSection(title, opts) / AddRightSection(title, opts)", desc: "Adds a dark rounded card with Lucide icon badge and optional master pill toggle." },
+			{ name: "Section:AddList(items) / AddItems(items)", desc: "Builds controls declaratively from { Type = ..., Text = ... } tables." },
+		],
+		elements: [
+			{
+				id: "toggle",
+				group: "Inputs",
+				title: "Toggle & Attachments",
+				method: "Section:AddToggle(opts)",
+				summary: "Rounded checkbox with centered checkmark, inline ColorPicker, Keybind, and gear Settings popup.",
+				demoType: "toggle",
+				code: `local Name = General:AddToggle({ Text = "Name", Default = true })
+Name:AddColorPicker({ Name = "Name Color", Default = Color3.fromRGB(240, 240, 246) })
+Name:AddSettings(function(sub)
+\tsub:AddToggle({ Text = "DisplayName", Default = true })
+end)`,
+				options: [
+					{ name: "Text", type: "string", def: "\"Toggle\"", desc: "Row title label." },
+					{ name: "Style", type: "string", def: "\"Checkbox\"", desc: "\"Checkbox\" or \"Switch\"." },
+					{ name: "Default", type: "boolean", def: "false", desc: "Initial toggle state." },
+				],
+			},
+			{
+				id: "slider",
+				group: "Inputs",
+				title: "Slider",
+				method: "Section:AddSlider(opts)",
+				summary: "Smooth violet progress track with live editable value badge.",
+				demoType: "slider",
+				code: `General:AddSlider({
+\tText = "Max Distance",
+\tMin = 100,
+\tMax = 2500,
+\tDefault = 1200,
+\tSuffix = "m",
+})`,
+				options: [
+					{ name: "Min / Max", type: "number", def: "0 / 100", desc: "Numeric range bounds." },
+					{ name: "Rounding", type: "number", def: "0", desc: "Decimal precision." },
+					{ name: "Suffix", type: "string", def: "\"\"", desc: "Unit suffix displayed after value." },
+				],
+			},
+			{
+				id: "dropdown",
+				group: "Selections",
+				title: "Dropdown",
+				method: "Section:AddDropdown(opts)",
+				summary: "Dark picker supporting single and multi-select values with check icons.",
+				demoType: "dropdown",
+				code: `General:AddDropdown({
+\tText = "Flags",
+\tValues = { "Scoped", "Flashed", "Reloading" },
+\tMulti = true,
+\tDefault = { "Scoped", "Flashed" },
+})`,
+				options: [
+					{ name: "Values", type: "table", def: "{}", desc: "Selectable options." },
+					{ name: "Multi", type: "boolean", def: "false", desc: "Enables multi-select map." },
+				],
+			},
+			{
+				id: "colorpicker",
+				group: "Selections",
+				title: "HSV ColorPicker",
+				method: "Section:AddColorPicker / Toggle:AddColorPicker",
+				summary: "Floating HSV Saturation/Value pad, Hue rainbow slider, Brightness bar, Hex and RGB readout.",
+				demoType: "colorpicker",
+				code: `General:AddColorPicker({
+\tText = "Accent",
+\tDefault = Color3.fromRGB(124, 92, 255),
+})`,
+				options: [
+					{ name: "Default", type: "Color3", def: "Nebula Violet", desc: "Initial Color3 value." },
+				],
+			},
+			{
+				id: "button",
+				group: "Actions",
+				title: "Button",
+				method: "Section:AddButton(opts)",
+				summary: "Compact dark action button with Primary accent option and split SubButton.",
+				demoType: "button",
+				code: `General:AddButton({
+\tText = "Save",
+\tPrimary = true,
+\tCallback = function() end,
+}):AddButton({ Text = "Load", Callback = function() end })`,
+				options: [
+					{ name: "Text", type: "string", def: "\"Button\"", desc: "Button label." },
+					{ name: "Primary", type: "boolean", def: "false", desc: "Uses solid Accent fill." },
+				],
+			},
+			{
+				id: "keybind",
+				group: "Inputs",
+				title: "Keybind",
+				method: "Section:AddKeybind / Toggle:AddKeybind",
+				summary: "Compact keycap badge with Toggle, Hold, and Always modes on right-click.",
+				demoType: "keybind",
+				code: `General:AddKeybind({
+\tText = "Active Bind",
+\tDefault = Enum.KeyCode.Q,
+\tMode = "Hold",
+})`,
+				options: [
+					{ name: "Default", type: "EnumItem", def: "nil", desc: "Initial KeyCode or MouseButton." },
+					{ name: "Mode", type: "string", def: "\"Toggle\"", desc: "\"Toggle\" | \"Hold\" | \"Always\"." },
+				],
+			},
+			{
+				id: "textbox",
+				group: "Inputs",
+				title: "TextBox",
+				method: "Section:AddTextBox(opts)",
+				summary: "Dark text field with animated violet focus border.",
+				demoType: "textbox",
+				code: `General:AddTextBox({
+\tText = "Config Name",
+\tPlaceholder = "Enter name...",
+})`,
+				options: [
+					{ name: "Placeholder", type: "string", def: "\"Enter text...\"", desc: "Hint shown when empty." },
 				],
 			},
 		],
