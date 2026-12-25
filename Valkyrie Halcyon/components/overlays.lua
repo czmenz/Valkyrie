@@ -107,16 +107,21 @@ function Overlays.New(ctx, window)
 		_spectatorRows = {},
 	}, Overlays)
 
+	local cam = utils.Services.Workspace and utils.Services.Workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local wmDefaultW = 260
+
 	local wmOuter = utils.Create("Frame", {
 		Name = "Watermark",
-		Position = UDim2.fromOffset(14, 14),
-		Size = UDim2.fromOffset(260, 22),
+		Position = UDim2.fromOffset(math.max(14, math.floor(vp.X) - wmDefaultW - 14), 14),
+		Size = UDim2.fromOffset(wmDefaultW, 22),
 		BorderSizePixel = 0,
 		Visible = false,
 		Active = true,
 		ZIndex = 150,
 		Parent = window.ScreenGui,
 	})
+	self._wmRightAligned = true
 	theme:Bind(wmOuter, "BackgroundColor3", "OuterBorder")
 
 	local wmBorder = utils.Create("Frame", {
@@ -160,6 +165,11 @@ function Overlays.New(ctx, window)
 	theme:Bind(wmLabel, "TextColor3", "TextPrimary")
 
 	input:MakeDraggable(wmOuter, wmOuter, maid)
+	maid:Connect(wmOuter.InputBegan, function(io)
+		if io.UserInputType == Enum.UserInputType.MouseButton1 then
+			self._wmRightAligned = false
+		end
+	end)
 	self.WatermarkFrame = wmOuter
 	self.WatermarkLabel = wmLabel
 
@@ -168,7 +178,7 @@ function Overlays.New(ctx, window)
 		window,
 		"KeybindList",
 		"Keybinds",
-		UDim2.fromOffset(14, 48),
+		UDim2.fromOffset(14, math.max(14, math.floor(vp.Y * 0.5) - 60)),
 		185
 	)
 	self.KeybindListFrame = kbOuter
@@ -197,7 +207,13 @@ function Overlays:SetWatermarkText(text)
 	local str = tostring(text or "")
 	self.WatermarkLabel.Text = str
 	local bounds = self.Ctx.Utils.GetTextSize(str, self.Ctx.Theme.Font, self.Ctx.Theme.SmallTextSize)
-	self.WatermarkFrame.Size = UDim2.fromOffset(math.max(120, math.ceil(bounds.X) + 20), 22)
+	local newW = math.max(120, math.ceil(bounds.X) + 20)
+	self.WatermarkFrame.Size = UDim2.fromOffset(newW, 22)
+	if self._wmRightAligned then
+		local cam = self.Ctx.Utils.Services.Workspace and self.Ctx.Utils.Services.Workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		self.WatermarkFrame.Position = UDim2.fromOffset(math.max(14, math.floor(vp.X) - newW - 14), self.WatermarkFrame.Position.Y.Offset)
+	end
 end
 
 function Overlays:SetKeybindListVisible(state)
