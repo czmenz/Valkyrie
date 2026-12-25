@@ -14,7 +14,7 @@ window.VALKYRIE_FRAMEWORKS = [
 		version: "v1.0.0",
 		styleTag: "Sharp 1px / Crimson",
 		tagline:
-			"Modular Roblox UI framework with sharp 1px double borders, cutout section headers, crimson accents, smooth open/close animation, auto mouse unlock, watermark, keybind list, spectators list, notifications, and JSON config saving.",
+			"Modular Roblox UI framework with sharp 1px double borders, cutout section headers, crimson accents, loading screen, smooth open/close animation, auto mouse unlock, watermark, keybind list, spectators list, notifications, and JSON config saving.",
 		previewImage: "assets/halcyon-preview.png",
 		repoUrl: "https://github.com/czmenz/Valkyrie",
 		rawMainUrl:
@@ -66,6 +66,7 @@ local Window = Halcyon:Init({
 			{ name: "Theme", type: "table", def: "Theme.Defaults", desc: "Optional color overrides, such as { Accent = Color3.fromRGB(220, 42, 42) }." },
 		],
 		libraryMethods: [
+			{ name: "Halcyon:Loading(opts)", desc: "Shows a Halcyon-styled loading screen with customizable step texts, progress bar, and optional per-step Task functions." },
 			{ name: "Window:Notify(opts)", desc: "Displays a toast notification (Title, Content, Duration, Type: Info | Success | Warning | Danger)." },
 			{ name: "Window:SetWatermarkVisible(bool)", desc: "Shows or hides the draggable top-left watermark bar." },
 			{ name: "Window:SetWatermarkText(str)", desc: "Updates the watermark label and automatically resizes the bar." },

@@ -923,7 +923,19 @@ Window:LoadConfig("legit")
 Window:SetAutoload("legit")
 Window:LoadAutoload()`;
 
-		const libraryExample = `Window:Notify({
+		const libraryExample = `Halcyon:Loading({
+\tTitle = "Valkyrie Halcyon",
+\tSubtitle = "v1.0",
+\tAccent = Color3.fromRGB(220, 42, 42),
+\tSteps = {
+\t\t{ Text = "Initializing core services...", Duration = 0.75 },
+\t\t{ Text = "Loading UI components...", Duration = 0.85 },
+\t\t{ Text = "Applying theme and overlays...", Duration = 0.75 },
+\t\t{ Text = "Finalizing interface...", Duration = 0.65 },
+\t},
+})
+
+Window:Notify({
 \tTitle = "Valkyrie Halcyon",
 \tContent = "Settings applied.",
 \tType = "Success",
