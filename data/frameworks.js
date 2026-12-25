@@ -760,4 +760,186 @@ end)`,
 			},
 		],
 	},
+	{
+		id: "nocturne",
+		name: "Valkyrie Nocturne",
+		category: "modern",
+		categoryLabel: "Modern / Sleek",
+		version: "v1.0.0",
+		styleTag: "Neverlose CS2 / Dark & Light",
+		tagline:
+			"Neverlose CS2-inspired 1:1 Roblox UI framework (800x613) with translucent layered Dark & Light palettes, NC monogram header, live Roblox avatar profile, top preset/scope bars, 39px glass cards, inline (...) sub-settings, Hotkeys & Spectators pill overlays, and JSON configs.",
+		previewImage: "",
+		repoUrl: "https://github.com/czmenz/Valkyrie",
+		rawMainUrl:
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nocturne/main.lua",
+		rawSampleUrl:
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Nocturne.lua",
+		sampleFilename: "Nocturne.lua",
+		sampleCode: `local Nocturne = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nocturne/main.lua"))()
+
+local Window = Nocturne:Init({
+\tTitle = "Nocturne",
+\tSubtitle = "Valkyrie Nocturne",
+\tBadgeText = "NC",
+\tUsername = "Nocturne",
+\tUserSub = "LifeTime",
+\tSize = UDim2.fromOffset(800, 613),
+\tToggleKey = Enum.KeyCode.Insert,
+\tConfigFolder = "ValkyrieNocturne",
+\tAccent = Color3.fromRGB(79, 125, 255),
+\tAutoUnlockMouse = true,
+\tWatermark = true,
+\tKeybindList = true,
+\tSpectators = true,
+})`,
+		initCode: `local Nocturne = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nocturne/main.lua"))()
+
+local Window = Nocturne:Init({
+\tTitle = "Nocturne",
+\tSubtitle = "Valkyrie Nocturne",
+\tBadgeText = "NC",
+\tUsername = "Nocturne",
+\tUserSub = "LifeTime",
+\tSize = UDim2.fromOffset(800, 613),
+\tToggleKey = Enum.KeyCode.Insert,
+\tConfigFolder = "ValkyrieNocturne",
+\tAccent = Color3.fromRGB(79, 125, 255),
+\tAutoUnlockMouse = true,
+\tWatermark = true,
+\tKeybindList = true,
+\tSpectators = true,
+})`,
+		localInitCode: "",
+		initOptions: [
+			{ name: "Title", type: "string", def: "\"Nocturne\"", desc: "Top-left brand name." },
+			{ name: "Subtitle", type: "string", def: "\"Valkyrie Nocturne\"", desc: "Muted sub-label directly below Title." },
+			{ name: "BadgeText", type: "string", def: "\"NC\"", desc: "Dual-layered monogram inside the 35x35 badge." },
+			{ name: "Username / UserSub", type: "string", def: "\"Nocturne\" / \"LifeTime\"", desc: "Bottom-left profile labels paired with the player's Roblox avatar thumbnail." },
+			{ name: "Size", type: "UDim2", def: "UDim2.fromOffset(800, 613)", desc: "Exact 1:1 Neverlose window dimensions." },
+			{ name: "ToggleKey", type: "Enum.KeyCode", def: "Enum.KeyCode.Insert", desc: "Keybind used to toggle the menu with clip-wipe animation." },
+			{ name: "ThemeMode", type: "string", def: "\"Dark\"", desc: "Supports both \"Dark\" (#05080F / #4F7DFF) and \"Light\" (#F5F5F5 / #03A8F5)." },
+			{ name: "Accent", type: "Color3", def: "Color3.fromRGB(79, 125, 255)", desc: "Primary accent applied to switches, sliders, active icons, and overlays." },
+			{ name: "AutoUnlockMouse", type: "boolean", def: "true", desc: "Unlocks cursor and sinks clicks while the menu is visible." },
+			{ name: "ConfigFolder", type: "string", def: "\"ValkyrieNocturne\"", desc: "Workspace folder used for JSON configs and autoload.txt." },
+		],
+		libraryMethods: [
+			{ name: "Nocturne:Loading(opts)", desc: "Displays a Nocturne glass loading card with monogram badge, steps, and progress bar." },
+			{ name: "Window:Notify(opts)", desc: "Shows a dark pill notification with Lucide badge and countdown progress." },
+			{ name: "Window:SetThemeMode(mode)", desc: "Switches live between Dark and Light palettes." },
+			{ name: "Window:SetProfile(user, sub)", desc: "Updates the bottom-left username and subscription label." },
+			{ name: "Window:SetWatermarkVisible(bool) / SetWatermarkText(str)", desc: "Controls the top-right Neverlose pill watermark." },
+			{ name: "Window:SetKeybindListVisible(bool)", desc: "Controls the floating Hotkeys pill widget." },
+			{ name: "Window:SetSpectatorsVisible(bool) / SetSpectators(entries)", desc: "Controls the floating Spectators pill list with player avatars." },
+			{ name: "Window:SaveConfig(name) / LoadConfig(name)", desc: "Saves or loads JSON profiles." },
+			{ name: "Window:Unload()", desc: "Disconnects signals, restores mouse state, and destroys the ScreenGui." },
+		],
+		windowApi: `local Aimbot = Window:AddCategory("AIMBOT")
+local Rage = Aimbot:AddTab("Rage", { Icon = "crosshair" })
+local Main = Rage:AddLeftSection("MAIN")
+
+local Enabled = Main:AddToggle({ Text = "Enabled", Default = true })
+Enabled:AddSettings(function(sub)
+\tsub:AddToggle({ Text = "Resolver", Default = true })
+end)`,
+		windowMethods: [
+			{ name: "Window:AddCategory(title)", desc: "Creates an uppercase sidebar category group." },
+			{ name: "Category:AddTab(name, opts)", desc: "Adds a 32px translucent sidebar tab button with Lucide icon." },
+			{ name: "Tab:AddLeftSection(title) / AddRightSection(title)", desc: "Adds a rounded 15px glass card with uppercase header label." },
+			{ name: "Section:AddSubMenu(text, fn)", desc: "Adds a submenu row (e.g., Pitch >) opening a floating sub-panel." },
+			{ name: "Section:AddList(items) / AddItems(items)", desc: "Declaratively creates controls from { Type = ..., Text = ... } entries." },
+		],
+		elements: [
+			{
+				id: "toggle",
+				group: "Inputs",
+				title: "Pill Switch & (...) Settings",
+				method: "Section:AddToggle(opts)",
+				summary: "32x20 pill switch with optional inline :AddSettings(), :AddColorPicker(), and :AddKeybind().",
+				demoType: "toggle",
+				code: `local T = Main:AddToggle({ Text = "Enabled", Default = true })
+T:AddSettings(function(sub)
+\tsub:AddToggle({ Text = "Resolver", Default = true })
+end)`,
+				options: [
+					{ name: "Text", type: "string", def: "\"Toggle\"", desc: "Row label." },
+					{ name: "Default", type: "boolean", def: "false", desc: "Initial switch state." },
+				],
+			},
+			{
+				id: "slider",
+				group: "Inputs",
+				title: "Slider",
+				method: "Section:AddSlider(opts)",
+				summary: "Single-row horizontal slider track with circular white thumb and editable value box.",
+				demoType: "slider",
+				code: `Main:AddSlider({ Text = "Field of View", Min = 0, Max = 180, Rounding = 1, Default = 180.0, Suffix = "deg" })`,
+				options: [
+					{ name: "Min / Max", type: "number", def: "0 / 100", desc: "Range limits." },
+					{ name: "Rounding", type: "number", def: "0", desc: "Decimal places." },
+				],
+			},
+			{
+				id: "dropdown",
+				group: "Selections",
+				title: "Dropdown",
+				method: "Section:AddDropdown(opts)",
+				summary: "Translucent 134x24 selector pill supporting single and multi-select values.",
+				demoType: "dropdown",
+				code: `Main:AddDropdown({ Text = "Hitboxes", Values = { "Head", "Chest", "Stomach" }, Multi = true, Default = { "Head", "Chest" } })`,
+				options: [
+					{ name: "Values", type: "table", def: "{}", desc: "Option items." },
+					{ name: "Multi", type: "boolean", def: "false", desc: "Multi-select toggle." },
+				],
+			},
+			{
+				id: "keybind",
+				group: "Inputs",
+				title: "Keybind",
+				method: "Section:AddKeybind / Toggle:AddKeybind",
+				summary: "Keycap pill synced live with the Hotkeys overlay widget.",
+				demoType: "keybind",
+				code: `Main:AddKeybind({ Text = "Force Shot", Default = Enum.KeyCode.F, Mode = "Always" })`,
+				options: [
+					{ name: "Mode", type: "string", def: "\"Toggle\"", desc: "\"Toggle\" | \"Hold\" | \"Always\"." },
+				],
+			},
+			{
+				id: "colorpicker",
+				group: "Selections",
+				title: "HSV ColorPicker",
+				method: "Section:AddColorPicker / Toggle:AddColorPicker",
+				summary: "Inline swatch opening a floating HSV, Hue, Alpha, and Hex picker.",
+				demoType: "colorpicker",
+				code: `Main:AddColorPicker({ Text = "Tint", Default = Color3.fromRGB(79, 125, 255) })`,
+				options: [
+					{ name: "Default", type: "Color3", def: "Neverlose Blue", desc: "Initial swatch Color3." },
+				],
+			},
+			{
+				id: "button",
+				group: "Actions",
+				title: "Button",
+				method: "Section:AddButton(opts)",
+				summary: "Translucent action button with Primary accent mode and split AddButton support.",
+				demoType: "button",
+				code: `Main:AddButton({ Text = "Save", Primary = true, Callback = function() end })`,
+				options: [
+					{ name: "Primary", type: "boolean", def: "false", desc: "Uses solid Accent fill." },
+				],
+			},
+			{
+				id: "textbox",
+				group: "Inputs",
+				title: "TextBox",
+				method: "Section:AddTextBox(opts)",
+				summary: "Compact 134x24 text field with smooth accent focus stroke.",
+				demoType: "textbox",
+				code: `Main:AddTextBox({ Text = "Profile", Placeholder = "Enter name..." })`,
+				options: [
+					{ name: "Placeholder", type: "string", def: "\"Enter text...\"", desc: "Hint shown when empty." },
+				],
+			},
+		],
+	},
 ];
