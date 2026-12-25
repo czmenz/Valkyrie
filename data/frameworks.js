@@ -289,4 +289,265 @@ Status:SetColor(Color3.fromRGB(70, 200, 110))`,
 			},
 		],
 	},
+	{
+		id: "solace",
+		name: "Valkyrie Solace",
+		category: "modern",
+		categoryLabel: "Modern / Sleek",
+		version: "v1.0.0",
+		styleTag: "macOS Settings / Light & Dark",
+		tagline:
+			"Clean macOS and iPadOS Settings UI framework with collapsible sidebar trees, nested subpages, top toolbar with back/forward history and live search, inset grouped cards, animated switches, steppers, radio groups, and Light/Dark mode.",
+		previewImage: "assets/solace-preview.jpg",
+		repoUrl: "https://github.com/czmenz/Valkyrie",
+		rawMainUrl:
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Solace/main.lua",
+		rawSampleUrl:
+			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Solace.lua",
+		sampleFilename: "Solace.lua",
+		sampleCode: `local Solace = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Solace/main.lua"))()
+
+local Window = Solace:Init({
+\tTitle = "Valkyrie Solace",
+\tSubtitle = "v1.0",
+\tThemeMode = "Light",
+\tAccent = Color3.fromRGB(0, 122, 255),
+\tSize = UDim2.fromOffset(760, 520),
+\tToggleKey = Enum.KeyCode.Insert,
+\tConfigFolder = "ValkyrieSolace",
+\tAutoUnlockMouse = true,
+\tWatermark = true,
+})`,
+		initCode: `local Solace = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Solace/main.lua"))()
+
+local Window = Solace:Init({
+\tTitle = "Valkyrie Solace",
+\tSubtitle = "v1.0",
+\tThemeMode = "Light",
+\tAccent = Color3.fromRGB(0, 122, 255),
+\tSize = UDim2.fromOffset(760, 520),
+\tToggleKey = Enum.KeyCode.Insert,
+\tConfigFolder = "ValkyrieSolace",
+\tAutoUnlockMouse = true,
+\tWatermark = true,
+})`,
+		localInitCode: "",
+		initOptions: [
+			{ name: "Title", type: "string", def: "\"Valkyrie Solace\"", desc: "Default title shown in the right toolbar." },
+			{ name: "Subtitle", type: "string", def: "\"\"", desc: "Optional subtitle shown beneath the toolbar title." },
+			{ name: "ThemeMode", type: "string", def: "\"Light\"", desc: "Initial appearance mode: \"Light\" or \"Dark\"." },
+			{ name: "Accent", type: "Color3", def: "Color3.fromRGB(0, 122, 255)", desc: "Primary accent color applied to active sidebar pills, switches, and buttons." },
+			{ name: "Size", type: "UDim2", def: "UDim2.fromOffset(760, 520)", desc: "Initial width and height of the window." },
+			{ name: "ToggleKey", type: "Enum.KeyCode", def: "Enum.KeyCode.Insert", desc: "Keybind used to toggle the menu with animation." },
+			{ name: "AutoUnlockMouse", type: "boolean", def: "true", desc: "Frees the cursor and blocks clicks into the game while open." },
+			{ name: "Watermark", type: "boolean", def: "false", desc: "Shows or hides the floating pill watermark on startup." },
+			{ name: "KeybindList", type: "boolean", def: "false", desc: "Shows or hides the floating Keybinds card on startup." },
+			{ name: "Spectators", type: "boolean", def: "false", desc: "Shows or hides the floating Spectators card on startup." },
+			{ name: "ConfigFolder", type: "string", def: "\"ValkyrieSolace\"", desc: "Workspace folder used for saved JSON configs." },
+		],
+		libraryMethods: [
+			{ name: "Solace:Loading(opts)", desc: "Displays a rounded macOS loading card with customizable step texts and progress bar." },
+			{ name: "Window:Notify(opts)", desc: "Displays a rounded toast notification (Title, Content, Duration, Type)." },
+			{ name: "Window:SetThemeMode(mode)", desc: "Switches live between \"Light\" and \"Dark\" macOS themes." },
+			{ name: "Window:SetAccent(Color3)", desc: "Updates the primary accent color across all controls live." },
+			{ name: "Window:SetWatermarkVisible(bool) / SetWatermarkText(str)", desc: "Controls the draggable pill watermark overlay." },
+			{ name: "Window:SetKeybindListVisible(bool)", desc: "Shows or hides the floating Keybinds card." },
+			{ name: "Window:SetSpectatorsVisible(bool) / SetSpectators(list)", desc: "Controls the floating Spectators card and its displayed names." },
+			{ name: "Window:SaveConfig(name) / LoadConfig(name)", desc: "Saves or loads JSON configurations." },
+			{ name: "Window:DeleteConfig(name) / ListConfigs()", desc: "Deletes or lists saved config files." },
+			{ name: "Window:SetAutoload(name) / LoadAutoload()", desc: "Sets or loads the startup autoload config." },
+			{ name: "Window:Unload()", desc: "Disconnects signals, restores mouse state, and destroys the ScreenGui." },
+		],
+		windowApi: `local General = Window:AddSidebarSection("General")
+local Preview = General:AddTab("Preview", { Title = "Valkyrie Solace", Subtitle = "macOS Settings" })
+local Sub = Preview:AddSubPage("Nested Page")
+
+local Card = Preview:AddGroup("Controls")
+Card:AddList({
+\t{ Type = "Toggle", Text = "Enable Feature", Default = true },
+\t{ Type = "Stepper", Text = "Multiplier", Default = 3.00, Increment = 0.25, Unit = "x" },
+\t{ Type = "Radio", Text = "Mode", Values = { "Option 1", "Option 2" }, Default = "Option 1" },
+})`,
+		windowMethods: [
+			{ name: "Window:AddSidebarSection(title)", desc: "Creates a collapsible section header inside the left sidebar." },
+			{ name: "SidebarSection:AddTab(name, opts)", desc: "Adds a top-level sidebar page with document icon and active blue pill." },
+			{ name: "Tab:AddSubPage(name, opts)", desc: "Adds an indented nested subpage beneath its parent sidebar item." },
+			{ name: "Window:ToggleSidebar() / GoBack() / GoForward()", desc: "Collapses the sidebar or navigates through visited page history." },
+			{ name: "Tab:AddGroup(title) / AddSection(title)", desc: "Creates an inset grouped white/dark rounded card with hairline dividers." },
+			{ name: "Section:AddList(items) / AddItems(items)", desc: "Builds controls declaratively from a table of { Type = ..., Text = ... } entries." },
+		],
+		elements: [
+			{
+				id: "toggle",
+				group: "Inputs",
+				title: "Toggle Switch",
+				method: "Section:AddToggle(opts)",
+				summary: "Animated iOS pill switch with optional Subtitle, inline Keybind, and ColorPicker.",
+				demoType: "toggle",
+				code: `Card:AddToggle({
+\tText = "Enable Feature",
+\tSubtitle = "Optional description",
+\tDefault = true,
+\tCallback = function(state)
+\t\tprint("Toggle:", state)
+\tend,
+})`,
+				options: [
+					{ name: "Text", type: "string", def: "\"Toggle\"", desc: "Primary row label." },
+					{ name: "Subtitle", type: "string", def: "nil", desc: "Optional secondary muted line below Text." },
+					{ name: "Default", type: "boolean", def: "false", desc: "Initial switch state." },
+				],
+			},
+			{
+				id: "stepper",
+				group: "Inputs",
+				title: "Stepper & Slider",
+				method: "Section:AddStepper / AddSlider",
+				summary: "Numeric stepper box (3.00 ^v Label) and smooth circular-knob iOS slider.",
+				demoType: "slider",
+				code: `Card:AddStepper({
+\tText = "Multiplier",
+\tSubtitle = "Step value with arrows",
+\tMin = 0.5,
+\tMax = 10.0,
+\tDefault = 3.00,
+\tIncrement = 0.25,
+\tRounding = 2,
+\tUnit = "x",
+})`,
+				options: [
+					{ name: "Min / Max", type: "number", def: "0 / 100", desc: "Numeric range bounds." },
+					{ name: "Increment", type: "number", def: "0.5", desc: "Step change on up/down click." },
+					{ name: "Unit", type: "string", def: "\"\"", desc: "Label shown to the right of the stepper." },
+				],
+			},
+			{
+				id: "radio",
+				group: "Selections",
+				title: "Radio Group",
+				method: "Section:AddRadio(opts)",
+				summary: "Horizontal circular radio buttons (Option 1 / Option 2) inside a settings row.",
+				demoType: "dropdown",
+				code: `Card:AddRadio({
+\tText = "Alignment",
+\tValues = { "Option 1", "Option 2" },
+\tDefault = "Option 1",
+\tCallback = function(val)
+\t\tprint("Selected:", val)
+\tend,
+})`,
+				options: [
+					{ name: "Values", type: "table", def: "{\"Option 1\", \"Option 2\"}", desc: "Array of radio choices." },
+					{ name: "Default", type: "string", def: "Values[1]", desc: "Initially selected choice." },
+				],
+			},
+			{
+				id: "dropdown",
+				group: "Selections",
+				title: "Dropdown Picker",
+				method: "Section:AddDropdown(opts)",
+				summary: "macOS popup picker supporting single and multi-select lists.",
+				demoType: "dropdown",
+				code: `Card:AddDropdown({
+\tText = "Single Picker",
+\tValues = { "Option A", "Option B", "Option C" },
+\tDefault = "Option A",
+})`,
+				options: [
+					{ name: "Values", type: "table", def: "{}", desc: "Selectable options." },
+					{ name: "Multi", type: "boolean", def: "false", desc: "Enables multi-select map." },
+				],
+			},
+			{
+				id: "textbox",
+				group: "Inputs",
+				title: "TextBox",
+				method: "Section:AddTextBox(opts)",
+				summary: "Right-aligned rounded macOS text field with focus accent ring.",
+				demoType: "textbox",
+				code: `Card:AddTextBox({
+\tText = "Custom Text",
+\tSubtitle = "Saved inside config JSON",
+\tPlaceholder = "Enter text...",
+})`,
+				options: [
+					{ name: "Placeholder", type: "string", def: "\"Enter text...\"", desc: "Hint shown when empty." },
+					{ name: "Finished", type: "boolean", def: "false", desc: "Fires Callback only on FocusLost when true." },
+				],
+			},
+			{
+				id: "button",
+				group: "Actions",
+				title: "Button",
+				method: "Section:AddButton(opts)",
+				summary: "Rounded macOS pill button with Primary accent option and SubButton support.",
+				demoType: "button",
+				code: `local Btn = Card:AddButton({
+\tText = "Notify",
+\tRowText = "Actions",
+\tPrimary = true,
+\tCallback = function()
+\t\tWindow:Notify({ Title = "Solace", Content = "Done!", Type = "Success" })
+\tend,
+})`,
+				options: [
+					{ name: "Text", type: "string", def: "\"Button\"", desc: "Button label." },
+					{ name: "Primary", type: "boolean", def: "false", desc: "Renders solid Accent fill when true." },
+				],
+			},
+			{
+				id: "keybind",
+				group: "Inputs",
+				title: "Keybind",
+				method: "Section:AddKeybind(opts)",
+				summary: "Rounded keycap pill with Toggle, Hold, and Always modes on right-click.",
+				demoType: "keybind",
+				code: `Card:AddKeybind({
+\tText = "Action Keybind",
+\tDefault = Enum.KeyCode.F,
+\tMode = "Hold",
+})`,
+				options: [
+					{ name: "Default", type: "EnumItem", def: "nil", desc: "Initial KeyCode or UserInputType." },
+					{ name: "Mode", type: "string", def: "\"Toggle\"", desc: "\"Toggle\" | \"Hold\" | \"Always\"." },
+				],
+			},
+			{
+				id: "colorpicker",
+				group: "Selections",
+				title: "ColorPicker",
+				method: "Section:AddColorPicker(opts)",
+				summary: "Rounded color swatch opening a floating HSV Saturation/Value and Hex picker.",
+				demoType: "colorpicker",
+				code: `Card:AddColorPicker({
+\tText = "Accent Color",
+\tDefault = Color3.fromRGB(0, 122, 255),
+\tCallback = function(c)
+\t\tWindow:SetAccent(c)
+\tend,
+})`,
+				options: [
+					{ name: "Default", type: "Color3", def: "System Blue", desc: "Initial swatch Color3 value." },
+				],
+			},
+			{
+				id: "info",
+				group: "Layout & Info",
+				title: "Info & Label",
+				method: "Section:AddInfo / AddLabel",
+				summary: "Settings row with right-aligned Label and clickable circular (i) info button.",
+				demoType: "misc",
+				code: `Card:AddInfo({
+\tText = "Framework Status",
+\tSubtitle = "Click info icon for details",
+\tValue = "Ready",
+\tInfoText = "All Solace UI components are active.",
+})`,
+				options: [
+					{ name: "Value", type: "string", def: "\"\"", desc: "Right-aligned status text." },
+					{ name: "InfoText", type: "string", def: "Subtitle", desc: "Notification text shown when (i) is clicked." },
+				],
+			},
+		],
+	},
 ];
