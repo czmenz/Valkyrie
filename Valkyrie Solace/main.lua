@@ -56,11 +56,9 @@ end
 local function createModuleLoader(localRoot, remoteRoot, forceRemote, autoResolveLatest)
 	local cache = {}
 	local resolvedRoot = remoteRoot
-	local resolvedTag = "custom"
 	local didResolve = not autoResolveLatest
-	local stats = { localCount = 0, remoteCount = 0 }
 
-	local function loadModule(relPath)
+	return function(relPath)
 		if cache[relPath] ~= nil then
 			return cache[relPath]
 		end
@@ -72,7 +70,6 @@ local function createModuleLoader(localRoot, remoteRoot, forceRemote, autoResolv
 			local lfChunk, lfErr = loadfile(localPath)
 			if type(lfChunk) == "function" then
 				chunk = lfChunk
-				stats.localCount += 1
 			else
 				err = lfErr
 			end
@@ -81,7 +78,7 @@ local function createModuleLoader(localRoot, remoteRoot, forceRemote, autoResolv
 		if not chunk then
 			if not didResolve then
 				didResolve = true
-				resolvedRoot, resolvedTag = resolveLatestRemoteRoot(remoteRoot)
+				resolvedRoot = resolveLatestRemoteRoot(remoteRoot)
 			end
 			local url = resolvedRoot .. urlEncodePath(relPath)
 			local source = httpGet(url)
@@ -89,7 +86,6 @@ local function createModuleLoader(localRoot, remoteRoot, forceRemote, autoResolv
 				local lsChunk, lsErr = loadstring(source, "@" .. relPath)
 				if type(lsChunk) == "function" then
 					chunk = lsChunk
-					stats.remoteCount += 1
 				else
 					err = lsErr
 				end
@@ -102,10 +98,6 @@ local function createModuleLoader(localRoot, remoteRoot, forceRemote, autoResolv
 		local mod = chunk()
 		cache[relPath] = mod
 		return mod
-	end
-
-	return loadModule, stats, function()
-		return resolvedTag
 	end
 end
 
@@ -150,13 +142,10 @@ function Solace.Init(arg1, arg2)
 	local hasCustomBase = type(initOpts.BaseUrl) == "string" and initOpts.BaseUrl ~= ""
 	local remoteRoot = hasCustomBase and initOpts.BaseUrl or REMOTE_ROOT
 	local forceRemote = hasCustomBase and (initOpts.Local ~= true)
-	local loadModule, loadStats, getRemoteTag = createModuleLoader(localRoot, remoteRoot, forceRemote, not hasCustomBase)
+	local loadModule = createModuleLoader(localRoot, remoteRoot, forceRemote, not hasCustomBase)
 
 	local Utils = loadModule("core/utils.lua")
 	local Icons = loadModule("core/icons.lua")
-	if initOpts.Silent == true then
-		Icons._silent = true
-	end
 	local ThemeMod = loadModule("core/theme.lua")
 	local InputMod = loadModule("core/input.lua")
 	local ConfigMod = loadModule("core/config.lua")
@@ -179,18 +168,6 @@ function Solace.Init(arg1, arg2)
 		ColorPicker = loadModule("elements/colorpicker.lua"),
 		Misc = loadModule("elements/misc.lua"),
 	}
-
-	if initOpts.Silent ~= true then
-		print(
-			"[Valkyrie Solace] Loaded modules ("
-				.. tostring(loadStats.localCount)
-				.. " local, "
-				.. tostring(loadStats.remoteCount)
-				.. " remote@"
-				.. tostring(getRemoteTag())
-				.. ")"
-		)
-	end
 
 	local maid = Utils.NewMaid()
 	local themeOverrides = type(initOpts.Theme) == "table" and initOpts.Theme or {}

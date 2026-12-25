@@ -3,15 +3,8 @@ local Icons = {
 	_loading = false,
 	_loaded = false,
 	_warned = false,
-	_silent = false,
 	_bindings = {},
 }
-
-local function logMsg(msg)
-	if not Icons._silent then
-		print("[Valkyrie Solace] " .. tostring(msg))
-	end
-end
 
 local SOURCES = {
 	"https://cdn.jsdelivr.net/gh/dawid-scripts/Fluent@master/src/Icons.lua",
@@ -186,12 +179,11 @@ function Icons.Load()
 		if okExists and exists then
 			local okRead, cached = pcall(readfile, CACHE_FILE)
 			if okRead and type(cached) == "string" then
-				local norm, nCount = parseIconsLua(cached)
+				local norm = parseIconsLua(cached)
 				if norm then
 					Icons._map = norm
 					Icons._loaded = true
 					Icons._loading = false
-					logMsg("Icons loaded from cache (" .. tostring(nCount) .. " icons)")
 					flushBindings()
 					return norm
 				end
@@ -203,23 +195,19 @@ function Icons.Load()
 	for _, url in ipairs(SOURCES) do
 		local fetched, err = fetchUrl(url)
 		if fetched then
-			local norm, nCount = parseIconsLua(fetched)
+			local norm = parseIconsLua(fetched)
 			if norm then
 				Icons._map = norm
 				Icons._loaded = true
 				Icons._loading = false
 				if type(writefile) == "function" and type(makefolder) == "function" and type(isfolder) == "function" then
-					local okWrite, writeErr = pcall(function()
+					pcall(function()
 						if not isfolder("ValkyrieSolace") then
 							makefolder("ValkyrieSolace")
 						end
 						writefile(CACHE_FILE, fetched)
 					end)
-					if not okWrite then
-						warn("[Valkyrie Solace] Icon cache write failed: " .. tostring(writeErr))
-					end
 				end
-				logMsg("Icons loaded (" .. tostring(nCount) .. " icons) from " .. url)
 				flushBindings()
 				return norm
 			else
