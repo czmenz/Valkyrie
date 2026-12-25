@@ -16,7 +16,7 @@
 
 <br />
 
-[Open Documentation Website](https://czmenz.github.io/Valkyrie/) &nbsp;|&nbsp; [View Sample (`Samples/Halcyon.lua`)](Samples/Halcyon.lua) &nbsp;|&nbsp; [Main Loader (`Valkyrie Halcyon/main.lua`)](https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua)
+[Open Documentation Website](https://czmenz.github.io/Valkyrie/) &nbsp;|&nbsp; [View Sample (`Samples/Halcyon.lua`)](Samples/Halcyon.lua) &nbsp;|&nbsp; [Main Loader (`Valkyrie Halcyon/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua)
 
 </div>
 
@@ -26,11 +26,11 @@
 
 <p align="center">
   <strong>Direct Raw URL:</strong><br />
-  <code>https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua</code>
+  <code>https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua</code>
 </p>
 
 ```lua
-local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
+local Halcyon = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua"))()
 
 local Window = Halcyon:Init({
 	Title = "Valkyrie Halcyon",
@@ -48,9 +48,9 @@ local Window = Halcyon:Init({
 
 <p align="center">
   <strong>Sample Raw URL:</strong><br />
-  <code>https://raw.githubusercontent.com/czmenz/Valkyrie/main/Samples/Halcyon.lua</code>
+  <code>https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Halcyon.lua</code>
 </p>
 
 ```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Samples/Halcyon.lua"))()
+loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Samples/Halcyon.lua"))()
 ```

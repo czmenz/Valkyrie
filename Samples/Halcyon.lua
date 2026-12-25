@@ -1,4 +1,4 @@
-local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
+local Halcyon = loadstring(game:HttpGet("https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/main.lua"))()
 
 local LoadingSteps = {
 	{ Text = "Initializing core services...", Duration = 0.75 },

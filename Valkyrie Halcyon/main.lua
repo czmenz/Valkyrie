@@ -1,5 +1,5 @@
 local LOCAL_ROOT = "Frameworks/Valkyrie Halcyon/"
-local REMOTE_ROOT = "https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/"
+local REMOTE_ROOT = "https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Halcyon/"
 local _genv = (type(getgenv) == "function" and getgenv()) or _G
 
 local function urlEncodePath(relPath)
