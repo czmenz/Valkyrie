@@ -27,22 +27,10 @@ local function httpGet(url)
 	return nil
 end
 
-local Halcyon = {}
-
-function Halcyon.Init(arg1, arg2)
-	local initOpts = (arg1 == Halcyon) and (arg2 or {}) or (arg1 or {})
-
-	local prev = _genv.__ValkyrieHalcyonInstance
-	if prev and type(prev.Unload) == "function" then
-		pcall(prev.Unload, prev)
-	end
-
-	local localRoot = initOpts.Root or LOCAL_ROOT
-	local remoteRoot = initOpts.BaseUrl or REMOTE_ROOT
-	local forceRemote = (type(initOpts.BaseUrl) == "string" and initOpts.BaseUrl ~= "") and (initOpts.Local ~= true)
+local function createModuleLoader(localRoot, remoteRoot, forceRemote)
 	local cache = {}
 
-	local function loadModule(relPath)
+	return function(relPath)
 		if cache[relPath] ~= nil then
 			return cache[relPath]
 		end
@@ -79,6 +67,48 @@ function Halcyon.Init(arg1, arg2)
 		cache[relPath] = mod
 		return mod
 	end
+end
+
+local Halcyon = {}
+
+function Halcyon.Loading(arg1, arg2)
+	local opts = (arg1 == Halcyon) and (arg2 or {}) or (arg1 or {})
+	local localRoot = opts.Root or LOCAL_ROOT
+	local remoteRoot = opts.BaseUrl or REMOTE_ROOT
+	local forceRemote = (type(opts.BaseUrl) == "string" and opts.BaseUrl ~= "") and (opts.Local ~= true)
+	local loadModule = createModuleLoader(localRoot, remoteRoot, forceRemote)
+
+	local Utils = loadModule("core/utils.lua")
+	local ThemeMod = loadModule("core/theme.lua")
+	local LoadingMod = loadModule("components/loading.lua")
+
+	local themeOverrides = type(opts.Theme) == "table" and opts.Theme or {}
+	if typeof(opts.Accent) == "Color3" then
+		themeOverrides.Accent = opts.Accent
+	end
+	local theme = ThemeMod.New(themeOverrides)
+
+	local loader = LoadingMod.New(Utils, theme, opts)
+	local steps = opts.Steps or opts.Texts
+	if not opts.Manual and type(steps) == "table" and #steps > 0 then
+		loader:RunSteps(steps, opts.Duration or 3.0)
+		loader:Finish()
+	end
+	return loader
+end
+
+function Halcyon.Init(arg1, arg2)
+	local initOpts = (arg1 == Halcyon) and (arg2 or {}) or (arg1 or {})
+
+	local prev = _genv.__ValkyrieHalcyonInstance
+	if prev and type(prev.Unload) == "function" then
+		pcall(prev.Unload, prev)
+	end
+
+	local localRoot = initOpts.Root or LOCAL_ROOT
+	local remoteRoot = initOpts.BaseUrl or REMOTE_ROOT
+	local forceRemote = (type(initOpts.BaseUrl) == "string" and initOpts.BaseUrl ~= "") and (initOpts.Local ~= true)
+	local loadModule = createModuleLoader(localRoot, remoteRoot, forceRemote)
 
 	local Utils = loadModule("core/utils.lua")
 	local ThemeMod = loadModule("core/theme.lua")

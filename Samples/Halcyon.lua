@@ -1,5 +1,19 @@
 local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
 
+local LoadingSteps = {
+	{ Text = "Initializing core services...", Duration = 0.75 },
+	{ Text = "Loading UI components...", Duration = 0.85 },
+	{ Text = "Preparing theme and overlays...", Duration = 0.75 },
+	{ Text = "Finalizing interface...", Duration = 0.65 },
+}
+
+Halcyon:Loading({
+	Title = "Valkyrie Halcyon",
+	Subtitle = "v1.0",
+	Accent = Color3.fromRGB(220, 42, 42),
+	Steps = LoadingSteps,
+})
+
 local Window = Halcyon:Init({
 	Title = "Valkyrie Halcyon",
 	Subtitle = "v1.0",
@@ -15,6 +29,7 @@ local Window = Halcyon:Init({
 })
 
 local MainTab = Window:AddTab("Main")
+local PreviewTab = Window:AddTab("Preview")
 local VisualsTab = Window:AddTab("Visuals")
 local SettingsTab = Window:AddTab("Settings")
 
@@ -27,6 +42,11 @@ local Utilities = MainTab:AddRightSection("Utilities")
 local Weapon = MainTab:AddRightSection("Weapon")
 local Automation = MainTab:AddRightSection("Automation")
 local Diagnostics = MainTab:AddRightSection("Diagnostics")
+
+local PreviewControls = PreviewTab:AddLeftSection("Controls")
+local PreviewBinds = PreviewTab:AddLeftSection("Keybinds & Colors")
+local PreviewDropdowns = PreviewTab:AddRightSection("Dropdowns & Groups")
+local PreviewOverlays = PreviewTab:AddRightSection("Overlays & Loading")
 
 local Overlay = VisualsTab:AddLeftSection("Overlay")
 local World = VisualsTab:AddRightSection("World")
@@ -440,6 +460,153 @@ Diagnostics:AddList({
 	},
 })
 
+local PreviewControlItems
+PreviewControlItems = PreviewControls:AddList({
+	{
+		Type = "Toggle",
+		Text = "Preview Toggle",
+		Default = true,
+		Keybind = { Default = Enum.KeyCode.P, Mode = "Toggle" },
+	},
+	{
+		Type = "Toggle",
+		Text = "Color Attachment",
+		Default = false,
+		ColorPicker = { Default = Color3.fromRGB(10, 132, 255) },
+	},
+	{
+		Type = "Slider",
+		Text = "Preview Scale",
+		Min = 0.0,
+		Max = 10.0,
+		Default = 2.5,
+		Increment = 0.5,
+		Rounding = 1,
+		Suffix = "x",
+	},
+	{
+		Type = "Separator",
+		Text = "Inputs",
+	},
+	{
+		Type = "TextBox",
+		Text = "Preview Input",
+		Placeholder = "Type something...",
+		Default = "",
+	},
+	{
+		Type = "Button",
+		Text = "Show Success",
+		Callback = function()
+			Window:Notify({ Title = "Preview", Content = "Sample notification.", Type = "Success", Duration = 2.5 })
+		end,
+		SubButton = {
+			Text = "Show Warning",
+			Callback = function()
+				Window:Notify({ Title = "Preview", Content = "Warning example.", Type = "Warning", Duration = 2.5 })
+			end,
+		},
+	},
+	{
+		Type = "Label",
+		Text = "Clean spacing with zero overlap.",
+		Color = Color3.fromRGB(155, 155, 155),
+	},
+})
+
+PreviewBinds:AddList({
+	{
+		Type = "Keybind",
+		Text = "Hold Mode Bind",
+		Default = Enum.KeyCode.H,
+		Mode = "Hold",
+	},
+	{
+		Type = "Keybind",
+		Text = "Toggle Mode Bind",
+		Default = Enum.KeyCode.G,
+		Mode = "Toggle",
+	},
+	{
+		Type = "Separator",
+		Text = "Swatches",
+	},
+	{
+		Type = "ColorPicker",
+		Text = "Primary Swatch",
+		Default = Color3.fromRGB(220, 42, 42),
+	},
+	{
+		Type = "ColorPicker",
+		Text = "Secondary Swatch",
+		Default = Color3.fromRGB(70, 200, 110),
+	},
+})
+
+PreviewDropdowns:AddList({
+	{
+		Type = "Dropdown",
+		Text = "Single Selection",
+		Values = { "Alpha", "Beta", "Gamma", "Delta" },
+		Default = "Alpha",
+	},
+	{
+		Type = "Dropdown",
+		Text = "Multi Selection",
+		Values = { "Boxes", "Names", "Health", "Tracers", "Distance" },
+		Multi = true,
+		Default = { "Boxes", "Names" },
+	},
+	{
+		Type = "Dropdown",
+		Text = "Preset Profile",
+		Values = { "Minimal", "Balanced", "Maximum" },
+		Default = "Balanced",
+	},
+})
+
+PreviewOverlays:AddList({
+	{
+		Type = "Toggle",
+		Text = "Preview Spectators",
+		Default = false,
+		Callback = function(state)
+			if state then
+				Window:SetSpectators({ "Viewer_01", "Observer_02" })
+			else
+				Window:SetSpectators({})
+			end
+			Window:SetSpectatorsVisible(state)
+		end,
+	},
+	{
+		Type = "Toggle",
+		Text = "Preview Keybinds",
+		Default = false,
+		Callback = function(state)
+			Window:SetKeybindListVisible(state)
+		end,
+	},
+	{
+		Type = "Separator",
+		Text = "Loader",
+	},
+	{
+		Type = "Button",
+		Text = "Replay Loading Screen",
+		Callback = function()
+			task.spawn(function()
+				Halcyon:Loading({
+					Title = "Valkyrie Halcyon",
+					Subtitle = "v1.0",
+					Accent = Window.Theme:Get("Accent"),
+					Steps = LoadingSteps,
+				})
+			end)
+		end,
+	},
+})
+
 Overlay:AddList({
 	{
 		Type = "Toggle",
@@ -707,10 +874,3 @@ do
 end
 
 Window:LoadAutoload()
-
-Window:Notify({
-	Title = "Valkyrie Halcyon",
-	Content = "Framework ready. Press Insert to toggle menu.",
-	Type = "Info",
-	Duration = 4,
-})
