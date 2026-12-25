@@ -30,7 +30,7 @@
 
 ### 3. Valkyrie Nebula
 
-*Dark Obsidian / Violet Sidebar + Sub-Tabs UI Framework*
+<img src="Assets/ValkyrieNebula.png" alt="Valkyrie Nebula Preview" width="540" />
 
 [Open Documentation](https://czmenz.github.io/Valkyrie/#/nebula/overview) &nbsp;|&nbsp; [Sample (`Samples/Nebula.lua`)](Samples/Nebula.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Nebula/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua)
 
