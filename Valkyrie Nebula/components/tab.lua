@@ -198,6 +198,9 @@ function Tab.New(window, category, name, order, opts)
 end
 
 function Tab:Select(instant)
+	if self.Active and not instant then
+		return
+	end
 	local win = self.Window
 	self.Ctx.Input:CloseAllPopups()
 
@@ -403,6 +406,9 @@ function Tab:AddSubTab(name, opts)
 end
 
 function SubTab:Select(instant)
+	if self.Active and not instant then
+		return
+	end
 	local tab = self.Tab
 	local utils = self.Ctx.Utils
 	self.Ctx.Input:CloseAllPopups()

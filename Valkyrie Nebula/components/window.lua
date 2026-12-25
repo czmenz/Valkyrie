@@ -354,6 +354,25 @@ function Window.New(ctx, opts)
 		Parent = screenGui,
 	})
 
+	local popupBackdrop = utils.Create("TextButton", {
+		Name = "PopupBackdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Active = false,
+		Visible = false,
+		ZIndex = 201,
+		Parent = popupLayer,
+	})
+	input:SetBackdrop(popupBackdrop)
+	maid:Connect(popupBackdrop.MouseButton1Down, function()
+		input:CloseAllPopups()
+	end)
+	maid:Connect(popupBackdrop.MouseButton2Down, function()
+		input:CloseAllPopups()
+	end)
+
 	utils.BindDrag(brandHeader, outerFrame, maid)
 	utils.BindDrag(topBar, outerFrame, maid)
 
@@ -402,19 +421,6 @@ function Window.New(ctx, opts)
 	local uis = utils.Services.UserInputService
 	if uis then
 		maid:Connect(uis.InputBegan, function(inputObj, gameProcessed)
-			if inputObj.UserInputType == Enum.UserInputType.MouseButton1 then
-				local mp = uis:GetMouseLocation()
-				for _, popup in ipairs(input.Popups) do
-					if popup.IsOpen and popup:IsOpen() then
-						local inside = popup.ContainsPoint and popup:ContainsPoint(mp)
-						if not inside then
-							popup:Close()
-						end
-					end
-				end
-				return
-			end
-
 			if gameProcessed or ctx.IsBindingKey then
 				return
 			end

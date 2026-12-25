@@ -255,9 +255,16 @@ function Toggle.New(section, opts)
 		end
 
 		local openState = false
+		local animToken = 0
 		local function closePopup()
+			if not openState then
+				return
+			end
 			openState = false
+			animToken += 1
+			input:SyncBackdrop()
 			popupCard.Visible = false
+			utils.Tween(gearIcon, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("TextMuted") })
 		end
 
 		input:RegisterPopup({
@@ -265,19 +272,6 @@ function Toggle.New(section, opts)
 				return openState
 			end,
 			Close = closePopup,
-			ContainsPoint = function(pt)
-				if not openState then
-					return false
-				end
-				local pPos = popupCard.AbsolutePosition
-				local pSize = popupCard.AbsoluteSize
-				if pt.X >= pPos.X and pt.X <= pPos.X + pSize.X and pt.Y >= pPos.Y and pt.Y <= pPos.Y + pSize.Y then
-					return true
-				end
-				local gPos = gearBtn.AbsolutePosition
-				local gSize = gearBtn.AbsoluteSize
-				return pt.X >= gPos.X and pt.X <= gPos.X + gSize.X and pt.Y >= gPos.Y and pt.Y <= gPos.Y + gSize.Y
-			end,
 		})
 
 		maid:Connect(gearBtn.MouseEnter, function()
@@ -295,10 +289,20 @@ function Toggle.New(section, opts)
 			end
 			input:CloseAllPopups()
 			openState = true
+			animToken += 1
 			local abs = gearBtn.AbsolutePosition
 			local sz = gearBtn.AbsoluteSize
-			popupCard.Position = UDim2.fromOffset(abs.X - 180, abs.Y + sz.Y + 6)
+			popupCard.Position = UDim2.fromOffset(abs.X - 180, abs.Y + sz.Y + 2)
+			popupCard.BackgroundTransparency = 0.35
+			pStroke.Transparency = 0.6
 			popupCard.Visible = true
+			input:SyncBackdrop()
+			utils.Tween(gearIcon, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("Accent") })
+			utils.Tween(popupCard, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+				Position = UDim2.fromOffset(abs.X - 180, abs.Y + sz.Y + 6),
+				BackgroundTransparency = 0,
+			})
+			utils.Tween(pStroke, TweenInfo.new(0.16, Enum.EasingStyle.Quad), { Transparency = 0 })
 		end)
 
 		return subSection

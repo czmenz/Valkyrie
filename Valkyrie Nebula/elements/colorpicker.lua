@@ -263,7 +263,8 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		self.Open = false
 		self._animToken += 1
 		local token = self._animToken
-		local tw = utils.Tween(popScale, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.94 })
+		input:SyncBackdrop()
+		local tw = utils.Tween(popScale, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Scale = 0.94 })
 		if tw then
 			tw.Completed:Connect(function()
 				if self._animToken == token and not self.Open then
@@ -347,19 +348,6 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		Close = function()
 			self:Close()
 		end,
-		ContainsPoint = function(pt)
-			if not self.Open then
-				return false
-			end
-			local pPos = popup.AbsolutePosition
-			local pSize = popup.AbsoluteSize
-			if pt.X >= pPos.X and pt.X <= pPos.X + pSize.X and pt.Y >= pPos.Y and pt.Y <= pPos.Y + pSize.Y then
-				return true
-			end
-			local sPos = swatchBtn.AbsolutePosition
-			local sSize = swatchBtn.AbsoluteSize
-			return pt.X >= sPos.X and pt.X <= sPos.X + sSize.X and pt.Y >= sPos.Y and pt.Y <= sPos.Y + sSize.Y
-		end,
 	})
 
 	maid:Connect(swatchBtn.MouseButton1Click, function()
@@ -373,9 +361,11 @@ local function createColorPickerWidget(ctx, container, layoutOrder, opts)
 		local abs = swatchBtn.AbsolutePosition
 		local sz = swatchBtn.AbsoluteSize
 		popup.Position = UDim2.fromOffset(abs.X - 186, abs.Y + sz.Y + 6)
+		popup.BackgroundTransparency = 0
 		popScale.Scale = 0.94
 		popup.Visible = true
-		utils.Tween(popScale, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
+		input:SyncBackdrop()
+		utils.Tween(popScale, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Scale = 1 })
 	end)
 
 	updateUI(true)

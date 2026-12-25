@@ -16,6 +16,7 @@ function Input.New(utils)
 		UIS = utils.Services.UserInputService,
 		Keybinds = {},
 		Popups = {},
+		Backdrop = nil,
 		MouseUnlocked = false,
 		SavedMouseState = nil,
 		OnChangedCallbacks = {},
@@ -84,6 +85,26 @@ function Input:MaintainMouseUnlock(active)
 	end
 end
 
+function Input:SetBackdrop(btn)
+	self.Backdrop = btn
+	self:SyncBackdrop()
+end
+
+function Input:SyncBackdrop()
+	if not self.Backdrop then
+		return
+	end
+	local anyOpen = false
+	for _, popup in ipairs(self.Popups) do
+		if popup.IsOpen and popup:IsOpen() then
+			anyOpen = true
+			break
+		end
+	end
+	self.Backdrop.Visible = anyOpen
+	self.Backdrop.Active = anyOpen
+end
+
 function Input:RegisterPopup(popup)
 	table.insert(self.Popups, popup)
 end
@@ -94,6 +115,7 @@ function Input:CloseAllPopups(exceptPopup)
 			popup:Close()
 		end
 	end
+	self:SyncBackdrop()
 end
 
 function Input:RegisterKeybind(kb)

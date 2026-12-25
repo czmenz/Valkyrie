@@ -66,7 +66,7 @@ function Dropdown.New(section, opts)
 		Size = UDim2.new(1, -26, 1, 0),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
-		TextSize = 11,
+		TextSize = theme.TextSize,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
@@ -99,11 +99,6 @@ function Dropdown.New(section, opts)
 	local popupStroke = utils.AddStroke(popupCard, theme:Get("ControlBorder"), 1, 0)
 	theme:Bind(popupStroke, "Color", "ControlBorder")
 	theme:Bind(popupCard, "BackgroundColor3", "PopupBg")
-
-	local popupScale = utils.Create("UIScale", {
-		Scale = 0.94,
-		Parent = popupCard,
-	})
 
 	local popupScroll = utils.Create("ScrollingFrame", {
 		Position = UDim2.fromOffset(4, 4),
@@ -193,7 +188,7 @@ function Dropdown.New(section, opts)
 				Size = UDim2.new(1, -26, 1, 0),
 				BackgroundTransparency = 1,
 				Font = theme.Font,
-				TextSize = 11,
+				TextSize = theme.TextSize,
 				Text = optKey,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 				TextXAlignment = Enum.TextXAlignment.Left,
@@ -255,13 +250,19 @@ function Dropdown.New(section, opts)
 		local targetH = math.min(rawH, maxH)
 		popupScroll.ScrollBarThickness = (rawH > maxH) and 2 or 0
 
-		popupCard.Position = UDim2.fromOffset(absPos.X, absPos.Y + absSize.Y + 4)
+		popupCard.Position = UDim2.fromOffset(absPos.X, absPos.Y + absSize.Y + 1)
 		popupCard.Size = UDim2.fromOffset(absSize.X, targetH)
-		popupScale.Scale = 0.94
+		popupCard.BackgroundTransparency = 0.35
+		popupStroke.Transparency = 0.6
 		popupCard.Visible = true
+		input:SyncBackdrop()
 
-		utils.Tween(popupScale, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Scale = 1,
+		utils.Tween(popupCard, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(absPos.X, absPos.Y + absSize.Y + 4),
+			BackgroundTransparency = 0,
+		})
+		utils.Tween(popupStroke, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
+			Transparency = 0,
 		})
 		utils.Tween(arrowIcon, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
 			Rotation = 180,
@@ -277,26 +278,14 @@ function Dropdown.New(section, opts)
 		end
 		self.Open = false
 		self._animToken += 1
-		local token = self._animToken
-
-		local tw = utils.Tween(popupScale, TweenInfo.new(0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-			Scale = 0.94,
-		})
+		input:SyncBackdrop()
+		popupCard.Visible = false
 		utils.Tween(arrowIcon, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
 			Rotation = 0,
 		})
 		utils.Tween(boxStroke, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {
 			Color = theme:Get("ControlBorder"),
 		})
-		if tw then
-			tw.Completed:Connect(function()
-				if self._animToken == token and not self.Open then
-					popupCard.Visible = false
-				end
-			end)
-		else
-			popupCard.Visible = false
-		end
 	end
 
 	function self:Set(newVal, silent)
@@ -346,19 +335,6 @@ function Dropdown.New(section, opts)
 		end,
 		Close = function()
 			self:Close()
-		end,
-		ContainsPoint = function(pt)
-			if not self.Open then
-				return false
-			end
-			local pPos = popupCard.AbsolutePosition
-			local pSize = popupCard.AbsoluteSize
-			if pt.X >= pPos.X and pt.X <= pPos.X + pSize.X and pt.Y >= pPos.Y and pt.Y <= pPos.Y + pSize.Y then
-				return true
-			end
-			local bPos = boxBtn.AbsolutePosition
-			local bSize = boxBtn.AbsoluteSize
-			return pt.X >= bPos.X and pt.X <= bPos.X + bSize.X and pt.Y >= bPos.Y and pt.Y <= bPos.Y + bSize.Y
 		end,
 	})
 

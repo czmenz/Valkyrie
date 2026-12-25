@@ -207,8 +207,22 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 	end
 
 	function self:CloseModeMenu()
-		self._menuOpen = false
-		modeMenu.Visible = false
+		local changed = false
+		if self._listening then
+			self._listening = false
+			ctx.IsBindingKey = false
+			refreshText()
+			changed = true
+		end
+		if self._menuOpen then
+			self._menuOpen = false
+			changed = true
+			self._menuToken = (self._menuToken or 0) + 1
+			modeMenu.Visible = false
+		end
+		if changed then
+			input:SyncBackdrop()
+		end
 	end
 
 	function self:OnChanged(fn)
@@ -217,18 +231,10 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 
 	input:RegisterPopup({
 		IsOpen = function()
-			return self._menuOpen
+			return self._menuOpen or self._listening
 		end,
 		Close = function()
 			self:CloseModeMenu()
-		end,
-		ContainsPoint = function(pt)
-			if not self._menuOpen then
-				return false
-			end
-			local pPos = modeMenu.AbsolutePosition
-			local pSize = modeMenu.AbsoluteSize
-			return pt.X >= pPos.X and pt.X <= pPos.X + pSize.X and pt.Y >= pPos.Y and pt.Y <= pPos.Y + pSize.Y
 		end,
 	})
 
@@ -237,6 +243,7 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 		self._listening = true
 		ctx.IsBindingKey = true
 		refreshText()
+		input:SyncBackdrop()
 	end)
 
 	maid:Connect(badgeBtn.MouseButton2Click, function()
@@ -246,10 +253,19 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 		end
 		input:CloseAllPopups()
 		self._menuOpen = true
+		self._menuToken = (self._menuToken or 0) + 1
 		local abs = badgeBtn.AbsolutePosition
 		local sz = badgeBtn.AbsoluteSize
-		modeMenu.Position = UDim2.fromOffset(abs.X, abs.Y + sz.Y + 4)
+		modeMenu.Position = UDim2.fromOffset(abs.X, abs.Y + sz.Y + 1)
+		modeMenu.BackgroundTransparency = 0.35
+		menuStroke.Transparency = 0.6
 		modeMenu.Visible = true
+		input:SyncBackdrop()
+		utils.Tween(modeMenu, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(abs.X, abs.Y + sz.Y + 4),
+			BackgroundTransparency = 0,
+		})
+		utils.Tween(menuStroke, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Transparency = 0 })
 	end)
 
 	local uis = utils.Services.UserInputService
@@ -277,6 +293,7 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 			self.Key = picked
 			refreshText()
 			input:_fireChanged()
+			input:SyncBackdrop()
 		end)
 	end
 
