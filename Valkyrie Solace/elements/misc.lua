@@ -105,8 +105,12 @@ function Misc.NewInfo(section, opts)
 	opts = opts or {}
 	local ctx = section.Ctx
 	local utils = ctx.Utils
-	local getIcon = (ctx.Icons and ctx.Icons.Get) or function()
-		return ""
+	local function bindIcon(img, name)
+		if ctx.Icons and ctx.Icons.Bind then
+			ctx.Icons.Bind(img, name)
+		elseif ctx.Icons and ctx.Icons.Get then
+			img.Image = ctx.Icons.Get(name)
+		end
 	end
 	local theme = ctx.Theme
 	local maid = ctx.Maid
@@ -158,10 +162,10 @@ function Misc.NewInfo(section, opts)
 			Position = UDim2.fromOffset(1, 1),
 			Size = UDim2.fromOffset(14, 14),
 			BackgroundTransparency = 1,
-			Image = getIcon("info"),
 			ZIndex = 8,
 			Parent = infoBtn,
 		})
+		bindIcon(infoImg, "info")
 		theme:Bind(infoImg, "ImageColor3", "TextMuted")
 
 		maid:Connect(infoBtn.MouseEnter, function()

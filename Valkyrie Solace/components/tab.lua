@@ -7,8 +7,12 @@ SidebarSection.__index = SidebarSection
 function Tab.NewSidebarSection(window, title, order)
 	local ctx = window.Ctx
 	local utils = ctx.Utils
-	local getIcon = (ctx.Icons and ctx.Icons.Get) or function()
-		return ""
+	local function bindIcon(img, name)
+		if ctx.Icons and ctx.Icons.Bind then
+			ctx.Icons.Bind(img, name)
+		elseif ctx.Icons and ctx.Icons.Get then
+			img.Image = ctx.Icons.Get(name)
+		end
 	end
 	local theme = ctx.Theme
 	local maid = ctx.Maid
@@ -50,11 +54,11 @@ function Tab.NewSidebarSection(window, title, order)
 		Position = UDim2.new(1, -18, 0, 5),
 		Size = UDim2.fromOffset(12, 12),
 		BackgroundTransparency = 1,
-		Image = getIcon("chevron-down"),
 		Rotation = 0,
 		ZIndex = 8,
 		Parent = headerBtn,
 	})
+	bindIcon(chevron, "chevron-down")
 	theme:Bind(chevron, "ImageColor3", "TextMuted")
 
 	local itemsHolder = utils.Create("Frame", {
@@ -101,8 +105,12 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 	opts = opts or {}
 	local ctx = window.Ctx
 	local utils = ctx.Utils
-	local getIcon = (ctx.Icons and ctx.Icons.Get) or function()
-		return ""
+	local function bindIcon(img, name)
+		if ctx.Icons and ctx.Icons.Bind then
+			ctx.Icons.Bind(img, name)
+		elseif ctx.Icons and ctx.Icons.Get then
+			img.Image = ctx.Icons.Get(name)
+		end
 	end
 	local theme = ctx.Theme
 	local maid = ctx.Maid
@@ -126,10 +134,10 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 		Position = UDim2.fromOffset(indent, 6),
 		Size = UDim2.fromOffset(15, 15),
 		BackgroundTransparency = 1,
-		Image = getIcon(opts.Icon or "layers"),
 		ZIndex = 8,
 		Parent = rowBtn,
 	})
+	bindIcon(rowIcon, opts.Icon or "layers")
 
 	local rowLabel = utils.Create("TextLabel", {
 		Position = UDim2.fromOffset(indent + 21, 0),

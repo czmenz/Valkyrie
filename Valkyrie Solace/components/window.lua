@@ -23,8 +23,12 @@ end
 function Window.New(ctx, opts)
 	opts = opts or {}
 	local utils = ctx.Utils
-	local getIcon = (ctx.Icons and ctx.Icons.Get) or function()
-		return ""
+	local function bindIcon(img, name)
+		if ctx.Icons and ctx.Icons.Bind then
+			ctx.Icons.Bind(img, name)
+		elseif ctx.Icons and ctx.Icons.Get then
+			img.Image = ctx.Icons.Get(name)
+		end
 	end
 	local theme = ctx.Theme
 	local input = ctx.Input
@@ -251,10 +255,10 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(5, 4),
 		Size = UDim2.fromOffset(16, 16),
 		BackgroundTransparency = 1,
-		Image = getIcon("panel-left"),
 		ZIndex = 8,
 		Parent = sidebarBtn,
 	})
+	bindIcon(sbIcon, "panel-left")
 	theme:Bind(sbIcon, "ImageColor3", "TextSecondary")
 
 	local backBtn = utils.Create("TextButton", {
@@ -271,10 +275,10 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(4, 5),
 		Size = UDim2.fromOffset(14, 14),
 		BackgroundTransparency = 1,
-		Image = getIcon("chevron-left"),
 		ZIndex = 8,
 		Parent = backBtn,
 	})
+	bindIcon(backIcon, "chevron-left")
 	theme:Bind(backIcon, "ImageColor3", "TextMuted")
 
 	local fwdBtn = utils.Create("TextButton", {
@@ -291,10 +295,10 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(4, 5),
 		Size = UDim2.fromOffset(14, 14),
 		BackgroundTransparency = 1,
-		Image = getIcon("chevron-right"),
 		ZIndex = 8,
 		Parent = fwdBtn,
 	})
+	bindIcon(fwdIcon, "chevron-right")
 	theme:Bind(fwdIcon, "ImageColor3", "TextMuted")
 
 	local titleLabel = utils.Create("TextLabel", {
@@ -346,10 +350,10 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(8, 7),
 		Size = UDim2.fromOffset(13, 13),
 		BackgroundTransparency = 1,
-		Image = getIcon("search"),
 		ZIndex = 8,
 		Parent = searchBoxFrame,
 	})
+	bindIcon(searchIcon, "search")
 	theme:Bind(searchIcon, "ImageColor3", "TextMuted")
 
 	local searchInput = utils.Create("TextBox", {
