@@ -39,7 +39,7 @@ local PreviewTab = GeneralSection:AddTab("Preview", {
 local ComponentsTab = GeneralSection:AddTab("Components", {
 	Title = "Components",
 	Subtitle = "Sliders, inputs, and keybinds",
-	Icon = "sliders",
+	Icon = "sliders-horizontal",
 })
 local OverlaysTab = GeneralSection:AddTab("Overlays", {
 	Title = "Overlays",

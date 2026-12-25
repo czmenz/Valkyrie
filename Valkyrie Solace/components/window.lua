@@ -23,7 +23,9 @@ end
 function Window.New(ctx, opts)
 	opts = opts or {}
 	local utils = ctx.Utils
-	local icons = ctx.Icons
+	local getIcon = (ctx.Icons and ctx.Icons.Get) or function()
+		return ""
+	end
 	local theme = ctx.Theme
 	local input = ctx.Input
 	local maid = ctx.Maid
@@ -245,24 +247,15 @@ function Window.New(ctx, opts)
 		Parent = toolbar,
 	})
 	utils.AddCorner(sidebarBtn, 6)
-	local sbIconBox = utils.Create("Frame", {
-		Position = UDim2.fromOffset(5, 5),
-		Size = UDim2.fromOffset(16, 13),
+	local sbIcon = utils.Create("ImageLabel", {
+		Position = UDim2.fromOffset(5, 4),
+		Size = UDim2.fromOffset(16, 16),
 		BackgroundTransparency = 1,
+		Image = getIcon("panel-left"),
 		ZIndex = 8,
 		Parent = sidebarBtn,
 	})
-	utils.AddCorner(sbIconBox, 3)
-	local sbStroke = utils.AddStroke(sbIconBox, theme:Get("TextSecondary"), 1.3, 0)
-	theme:Bind(sbStroke, "Color", "TextSecondary")
-	local sbSplit = utils.Create("Frame", {
-		Position = UDim2.fromOffset(5, 1),
-		Size = UDim2.new(0, 1, 1, -2),
-		BorderSizePixel = 0,
-		ZIndex = 8,
-		Parent = sbIconBox,
-	})
-	theme:Bind(sbSplit, "BackgroundColor3", "TextSecondary")
+	theme:Bind(sbIcon, "ImageColor3", "TextSecondary")
 
 	local backBtn = utils.Create("TextButton", {
 		Name = "BackBtn",
@@ -278,8 +271,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(4, 5),
 		Size = UDim2.fromOffset(14, 14),
 		BackgroundTransparency = 1,
-		Image = icons.Get("chevron-right"),
-		Rotation = 180,
+		Image = getIcon("chevron-left"),
 		ZIndex = 8,
 		Parent = backBtn,
 	})
@@ -299,7 +291,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(4, 5),
 		Size = UDim2.fromOffset(14, 14),
 		BackgroundTransparency = 1,
-		Image = icons.Get("chevron-right"),
+		Image = getIcon("chevron-right"),
 		ZIndex = 8,
 		Parent = fwdBtn,
 	})
@@ -354,7 +346,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(8, 7),
 		Size = UDim2.fromOffset(13, 13),
 		BackgroundTransparency = 1,
-		Image = icons.Get("search"),
+		Image = getIcon("search"),
 		ZIndex = 8,
 		Parent = searchBoxFrame,
 	})

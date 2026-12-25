@@ -5,7 +5,9 @@ function Dropdown.New(section, opts)
 	opts = opts or {}
 	local ctx = section.Ctx
 	local utils = ctx.Utils
-	local icons = ctx.Icons
+	local getIcon = (ctx.Icons and ctx.Icons.Get) or function()
+		return ""
+	end
 	local theme = ctx.Theme
 	local input = ctx.Input
 	local maid = ctx.Maid
@@ -71,7 +73,7 @@ function Dropdown.New(section, opts)
 		Position = UDim2.new(1, -19, 0.5, -6),
 		Size = UDim2.fromOffset(12, 12),
 		BackgroundTransparency = 1,
-		Image = icons.Get("chevron-down"),
+		Image = getIcon("chevron-down"),
 		Rotation = 0,
 		ZIndex = 8,
 		Parent = boxBtn,
@@ -193,7 +195,7 @@ function Dropdown.New(section, opts)
 				Position = UDim2.new(1, -18, 0.5, -6),
 				Size = UDim2.fromOffset(12, 12),
 				BackgroundTransparency = 1,
-				Image = icons.Get("check"),
+				Image = getIcon("check"),
 				Visible = false,
 				ZIndex = 213,
 				Parent = itemBtn,

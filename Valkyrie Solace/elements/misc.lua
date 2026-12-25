@@ -105,7 +105,9 @@ function Misc.NewInfo(section, opts)
 	opts = opts or {}
 	local ctx = section.Ctx
 	local utils = ctx.Utils
-	local icons = ctx.Icons
+	local getIcon = (ctx.Icons and ctx.Icons.Get) or function()
+		return ""
+	end
 	local theme = ctx.Theme
 	local maid = ctx.Maid
 
@@ -156,7 +158,7 @@ function Misc.NewInfo(section, opts)
 			Position = UDim2.fromOffset(1, 1),
 			Size = UDim2.fromOffset(14, 14),
 			BackgroundTransparency = 1,
-			Image = icons.Get("info"),
+			Image = getIcon("info"),
 			ZIndex = 8,
 			Parent = infoBtn,
 		})

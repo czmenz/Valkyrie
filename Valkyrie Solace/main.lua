@@ -116,7 +116,7 @@ function Solace.Init(arg1, arg2)
 	local InputMod = loadModule("core/input.lua")
 	local ConfigMod = loadModule("core/config.lua")
 
-	Icons.Preload(Utils)
+	Icons.Load()
 
 	local WindowMod = loadModule("components/window.lua")
 	local TabMod = loadModule("components/tab.lua")
