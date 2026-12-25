@@ -559,7 +559,7 @@ Card:AddList({
 		styleTag: "Obsidian / Violet Sub-Tabs",
 		tagline:
 			"Dark obsidian Roblox UI framework with categorized Lucide sidebar, animated sub-tabs bar, master group toggles, centered icons, inline HSV ColorPicker & settings cog popups, footer status bar, loading screen, and JSON configs.",
-		previewImage: "",
+		previewImage: "assets/nebula-preview.png",
 		repoUrl: "https://github.com/czmenz/Valkyrie",
 		rawMainUrl:
 			"https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nebula/main.lua",
