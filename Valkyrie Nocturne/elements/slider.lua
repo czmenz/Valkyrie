@@ -216,3 +216,4 @@ function Slider.New(section, opts)
 end
 
 return Slider
+

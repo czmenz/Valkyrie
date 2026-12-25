@@ -44,7 +44,7 @@ function Section.New(tab, columnFrame, title, order, opts)
 		Position = UDim2.fromOffset(0, 20),
 		Size = UDim2.new(1, 0, 0, 12),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 0.29,
+		BackgroundTransparency = 0.28,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 4,
@@ -376,3 +376,4 @@ function Section:AddItems(items)
 end
 
 return Section
+

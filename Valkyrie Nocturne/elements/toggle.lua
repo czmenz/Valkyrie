@@ -126,8 +126,13 @@ function Toggle.New(section, opts)
 
 	function self:AddKeybind(kbOpts)
 		kbOpts = kbOpts or {}
-		self._inlineOrder += 1
-		return ctx.Elements.Keybind.AttachInline(self, self.RightHolder, self._inlineOrder, kbOpts)
+		kbOpts.Name = kbOpts.Name or text
+		if self._boundKey then
+			self._boundKey:SetValue(kbOpts.Default, kbOpts.Mode)
+			return self._boundKey
+		end
+		self._boundKey = ctx.Elements.Keybind.AttachRightClick(self, kbOpts)
+		return self._boundKey
 	end
 
 	function self:AddColorPicker(cpOpts)
@@ -269,8 +274,21 @@ function Toggle.New(section, opts)
 		self:Set(not self.Value)
 	end
 
+	local function openBindMenu()
+		if not self._boundKey then
+			self:AddKeybind({ Name = text, Flag = flag .. "_Bind", Default = nil, ShowInList = true })
+		end
+		self._boundKey:OpenMenu(row)
+	end
+
 	maid:Connect(hitBtn.MouseButton1Click, toggleAction)
 	maid:Connect(trackBtn.MouseButton1Click, toggleAction)
+	maid:Connect(hitBtn.MouseButton2Click, openBindMenu)
+	maid:Connect(trackBtn.MouseButton2Click, openBindMenu)
+
+	if opts.Keybind then
+		self:AddKeybind(type(opts.Keybind) == "table" and opts.Keybind or { Name = text })
+	end
 
 	config:Register(flag, {
 		IgnoreConfig = opts.IgnoreConfig,
@@ -287,3 +305,4 @@ function Toggle.New(section, opts)
 end
 
 return Toggle
+

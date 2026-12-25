@@ -110,7 +110,7 @@ function Tab.New(window, category, name, order, opts)
 		Size = UDim2.new(1, -42, 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
-		TextSize = 13,
+		TextSize = 14,
 		Text = tostring(name),
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -310,3 +310,4 @@ function Tab:AddRightGroupbox(title, opts)
 end
 
 return Tab
+

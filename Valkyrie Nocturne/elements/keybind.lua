@@ -1,67 +1,20 @@
 local Keybind = {}
 Keybind.__index = Keybind
 
-local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
-	opts = opts or {}
-	local utils = ctx.Utils
-	local theme = ctx.Theme
+local function registerKeyLogic(ctx, opts, onStateChange)
 	local input = ctx.Input
-	local maid = ctx.Maid
 	local config = ctx.Config
-	local window = ctx.Window
+	local utils = ctx.Utils
 
 	local name = opts.Name or opts.Text or "Keybind"
 	local flag = opts.Flag or name
 	local mode = opts.Mode or "Toggle"
 	local key = opts.Default
 	local active = mode == "Always"
-	local callback = opts.Callback
 	local showInList = opts.ShowInList ~= false
+	local callback = opts.Callback
 
-	local badgeBtn = utils.Create("TextButton", {
-		Size = UDim2.fromOffset(38, 22),
-		BackgroundTransparency = 0.53,
-		BorderSizePixel = 0,
-		AutoButtonColor = false,
-		Font = theme.MonoFont,
-		TextSize = 11,
-		LayoutOrder = layoutOrder or 1,
-		ZIndex = 8,
-		Parent = parentContainer,
-	})
-	utils.AddCorner(badgeBtn, 6)
-	local badgeStroke = utils.AddStroke(badgeBtn, theme:Get("ControlBorder"), 1, 0.76)
-	theme:Bind(badgeStroke, "Color", "ControlBorder")
-	theme:Bind(badgeBtn, "BackgroundColor3", "ControlBg")
-	theme:Bind(badgeBtn, "TextColor3", "TextPrimary")
-
-	local modeMenu = utils.Create("Frame", {
-		Size = UDim2.fromOffset(92, 82),
-		BackgroundTransparency = 0.05,
-		BorderSizePixel = 0,
-		Visible = false,
-		ClipsDescendants = true,
-		ZIndex = 225,
-		Parent = window.PopupLayer,
-	})
-	utils.AddCorner(modeMenu, 8)
-	local menuStroke = utils.AddStroke(modeMenu, theme:Get("ControlBorder"), 1, 0.6)
-	theme:Bind(menuStroke, "Color", "ControlBorder")
-	theme:Bind(modeMenu, "BackgroundColor3", "PopupBg")
-	utils.Create("UIPadding", {
-		PaddingTop = UDim.new(0, 4),
-		PaddingBottom = UDim.new(0, 4),
-		PaddingLeft = UDim.new(0, 4),
-		PaddingRight = UDim.new(0, 4),
-		Parent = modeMenu,
-	})
-	utils.Create("UIListLayout", {
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 2),
-		Parent = modeMenu,
-	})
-
-	local self = setmetatable({
+	local kb = setmetatable({
 		Ctx = ctx,
 		Name = name,
 		Flag = flag,
@@ -70,64 +23,30 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 		Active = active,
 		ShowInList = showInList,
 		Callback = callback,
-		Button = badgeBtn,
 		_listening = false,
-		_menuOpen = false,
-		_modeButtons = {},
 		_callbacks = {},
+		_onUiRefresh = nil,
 	}, Keybind)
 
-	local function refreshText()
-		local str = self._listening and "..." or input.FormatKey(self.Key)
-		badgeBtn.Text = str
-		local bounds = utils.GetTextBounds(str, 11, theme.MonoFont, 120)
-		badgeBtn.Size = UDim2.fromOffset(math.max(30, math.ceil(bounds.X) + 14), 22)
-		badgeBtn.TextColor3 = self._listening and theme:Get("Accent") or theme:Get("TextPrimary")
-		badgeStroke.Color = self._listening and theme:Get("Accent") or theme:Get("ControlBorder")
-		badgeStroke.Transparency = self._listening and 0.2 or 0.76
-
-		for mName, mBtn in pairs(self._modeButtons) do
-			local selected = mName == self.Mode
-			mBtn.TextColor3 = selected and theme:Get("Accent") or theme:Get("TextRow")
-		end
-	end
-
-	for idx, mName in ipairs({ "Toggle", "Hold", "Always" }) do
-		local mBtn = utils.Create("TextButton", {
-			Size = UDim2.new(1, 0, 0, 22),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false,
-			Font = theme.Font,
-			TextSize = 11,
-			Text = mName,
-			LayoutOrder = idx,
-			ZIndex = 226,
-			Parent = modeMenu,
-		})
-		utils.AddCorner(mBtn, 5)
-		self._modeButtons[mName] = mBtn
-
-		maid:Connect(mBtn.MouseEnter, function()
-			mBtn.BackgroundColor3 = theme:Get("ControlHover")
-			utils.Tween(mBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.25 })
-		end)
-		maid:Connect(mBtn.MouseLeave, function()
-			utils.Tween(mBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
-		end)
-		maid:Connect(mBtn.MouseButton1Click, function()
-			self:SetMode(mName)
-			self:CloseModeMenu()
-		end)
-	end
-
-	function self:Matches(inputObj)
+	function kb:Matches(inputObj)
 		if not self.Key or self._listening then
 			return false
 		end
 		return inputObj.KeyCode == self.Key or inputObj.UserInputType == self.Key
 	end
 
-	function self:HandleBegan()
+	local function emitState()
+		if type(onStateChange) == "function" then
+			onStateChange(kb.Active, kb.Mode)
+		end
+		input:_fireChanged()
+		utils.SafeCall(kb.Callback, kb.Active)
+		for _, fn in ipairs(kb._callbacks) do
+			utils.SafeCall(fn, kb.Active)
+		end
+	end
+
+	function kb:HandleBegan()
 		if self.Mode == "Always" then
 			return
 		elseif self.Mode == "Hold" then
@@ -135,50 +54,44 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 		elseif self.Mode == "Toggle" then
 			self.Active = not self.Active
 		end
-		input:_fireChanged()
-		utils.SafeCall(self.Callback, self.Active)
-		for _, fn in ipairs(self._callbacks) do
-			utils.SafeCall(fn, self.Active)
-		end
+		emitState()
 	end
 
-	function self:HandleEnded()
+	function kb:HandleEnded()
 		if self.Mode == "Hold" then
 			self.Active = false
-			input:_fireChanged()
-			utils.SafeCall(self.Callback, self.Active)
-			for _, fn in ipairs(self._callbacks) do
-				utils.SafeCall(fn, self.Active)
-			end
+			emitState()
 		end
 	end
 
-	function self:GetDisplayState()
+	function kb:GetDisplayState()
 		if self.Mode == "Always" then
-			return true
+			return self.Key ~= nil
 		end
 		return self.Active and self.Key ~= nil
 	end
 
-	function self:GetState()
+	function kb:GetState()
 		if self.Mode == "Always" then
 			return true
 		end
 		return self.Active
 	end
 
-	function self:SetMode(newMode)
+	function kb:SetMode(newMode)
 		self.Mode = newMode
 		if newMode == "Always" then
 			self.Active = true
 		elseif newMode == "Hold" then
 			self.Active = false
 		end
-		refreshText()
+		if self._onUiRefresh then
+			self._onUiRefresh()
+		end
 		input:_fireChanged()
 	end
 
-	function self:SetValue(newKey, newMode)
+	function kb:SetValue(newKey, newMode)
 		if typeof(newKey) == "EnumItem" or newKey == nil then
 			self.Key = newKey
 		elseif type(newKey) == "table" then
@@ -190,85 +103,77 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 		if newMode then
 			self.Mode = newMode
 		end
-		refreshText()
+		if self._onUiRefresh then
+			self._onUiRefresh()
+		end
 		input:_fireChanged()
 	end
 
-	function self:Get()
+	function kb:Get()
 		return {
 			Key = self.Key,
 			Mode = self.Mode,
+			ShowInList = self.ShowInList,
 		}
 	end
 
-	function self:Set(val)
+	function kb:Set(val)
 		if type(val) == "table" then
+			if val.ShowInList ~= nil then
+				self.ShowInList = val.ShowInList == true
+			end
 			self:SetValue(val.Key, val.Mode)
 		elseif typeof(val) == "EnumItem" then
 			self:SetValue(val)
 		end
 	end
 
-	function self:CloseModeMenu()
-		local changed = false
-		if self._listening then
-			self._listening = false
-			ctx.IsBindingKey = false
-			refreshText()
-			changed = true
-		end
-		if self._menuOpen then
-			self._menuOpen = false
-			changed = true
-			modeMenu.Visible = false
-		end
-		if changed then
-			input:SyncBackdrop()
-		end
-	end
-
-	function self:OnChanged(fn)
+	function kb:OnChanged(fn)
 		table.insert(self._callbacks, fn)
 	end
 
-	input:RegisterPopup({
-		IsOpen = function()
-			return self._menuOpen or self._listening
+	input:RegisterKeybind(kb)
+
+	config:Register(flag .. "_Keybind", {
+		IgnoreConfig = opts.IgnoreConfig,
+		Get = function()
+			return {
+				__type = "Keybind",
+				key = kb.Key and tostring(kb.Key) or nil,
+				mode = kb.Mode,
+				show = kb.ShowInList,
+			}
 		end,
-		Close = function()
-			self:CloseModeMenu()
+		Set = function(v)
+			if type(v) == "table" then
+				local resolved = nil
+				if type(v.key) == "string" then
+					local parts = v.key:split(".")
+					if #parts == 3 and parts[1] == "Enum" and Enum[parts[2]] then
+						resolved = Enum[parts[2]][parts[3]]
+					end
+				end
+				if v.show ~= nil then
+					kb.ShowInList = v.show == true
+				end
+				kb:SetValue(resolved, v.mode or "Toggle")
+			end
 		end,
 	})
+	ctx.Library.Options[flag] = kb
 
-	maid:Connect(badgeBtn.MouseButton1Click, function()
-		input:CloseAllPopups()
-		self._listening = true
-		ctx.IsBindingKey = true
-		refreshText()
-		input:SyncBackdrop()
-	end)
+	return kb
+end
 
-	maid:Connect(badgeBtn.MouseButton2Click, function()
-		if self._menuOpen then
-			self:CloseModeMenu()
-			return
-		end
-		input:CloseAllPopups()
-		self._menuOpen = true
-		local abs = badgeBtn.AbsolutePosition
-		local sz = badgeBtn.AbsoluteSize
-		modeMenu.Position = UDim2.fromOffset(abs.X, abs.Y + sz.Y + 1)
-		modeMenu.Visible = true
-		input:SyncBackdrop()
-		utils.Tween(modeMenu, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-			Position = UDim2.fromOffset(abs.X, abs.Y + sz.Y + 4),
-		})
-	end)
-
+local function wireBindCapture(ctx, kb, keyBtn)
+	local utils = ctx.Utils
+	local input = ctx.Input
+	local maid = ctx.Maid
 	local uis = utils.Services.UserInputService
+
 	if uis then
 		maid:Connect(uis.InputBegan, function(inputObj)
-			if not self._listening then
+			if not kb._listening then
 				return
 			end
 			local picked = nil
@@ -285,50 +190,246 @@ local function createKeybindWidget(ctx, parentContainer, layoutOrder, opts)
 			else
 				return
 			end
-			self._listening = false
+			kb._listening = false
 			ctx.IsBindingKey = false
-			self.Key = picked
-			refreshText()
+			kb.Key = picked
+			if kb._onUiRefresh then
+				kb._onUiRefresh()
+			end
 			input:_fireChanged()
 			input:SyncBackdrop()
 		end)
 	end
 
-	refreshText()
-	theme:OnChanged(refreshText)
-	input:RegisterKeybind(self)
+	maid:Connect(keyBtn.MouseButton1Click, function()
+		kb._listening = true
+		ctx.IsBindingKey = true
+		if kb._onUiRefresh then
+			kb._onUiRefresh()
+		end
+		input:SyncBackdrop()
+	end)
+end
 
-	config:Register(flag .. "_Keybind", {
-		IgnoreConfig = opts.IgnoreConfig,
-		Get = function()
-			return {
-				__type = "Keybind",
-				key = self.Key and tostring(self.Key) or nil,
-				mode = self.Mode,
-			}
-		end,
-		Set = function(v)
-			if type(v) == "table" then
-				local resolved = nil
-				if type(v.key) == "string" then
-					local parts = v.key:split(".")
-					if #parts == 3 and parts[1] == "Enum" and Enum[parts[2]] then
-						resolved = Enum[parts[2]][parts[3]]
-					end
-				end
-				self:SetValue(resolved, v.mode or "Toggle")
-			end
-		end,
+function Keybind.AttachRightClick(owner, opts)
+	opts = opts or {}
+	local ctx = owner.Ctx
+	local utils = ctx.Utils
+	local theme = ctx.Theme
+	local input = ctx.Input
+	local maid = ctx.Maid
+	local window = ctx.Window
+
+	local kb = registerKeyLogic(ctx, opts, function(active, mode)
+		if owner.Set and mode ~= "Always" then
+			owner:Set(active)
+		end
+	end)
+
+	local popup = utils.Create("Frame", {
+		Size = UDim2.fromOffset(214, 108),
+		BackgroundTransparency = 0.05,
+		BorderSizePixel = 0,
+		Visible = false,
+		ClipsDescendants = true,
+		ZIndex = 225,
+		Parent = window.PopupLayer,
 	})
-	ctx.Library.Options[flag] = self
+	utils.AddCorner(popup, 10)
+	local popStroke = utils.AddStroke(popup, theme:Get("WindowBorder"), 1, 0.65)
+	theme:Bind(popStroke, "Color", "WindowBorder")
+	theme:Bind(popup, "BackgroundColor3", "PopupBg")
 
-	return self
+	local keyRowLabel = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(12, 10),
+		Size = UDim2.fromOffset(80, 22),
+		BackgroundTransparency = 1,
+		Font = theme.Font,
+		TextSize = 12,
+		Text = "Bind",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 226,
+		Parent = popup,
+	})
+	theme:Bind(keyRowLabel, "TextColor3", "TextRow")
+
+	local keyBtn = utils.Create("TextButton", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 10),
+		Size = UDim2.fromOffset(72, 22),
+		BackgroundTransparency = 0.5,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = theme.MonoFont,
+		TextSize = 11,
+		ZIndex = 227,
+		Parent = popup,
+	})
+	utils.AddCorner(keyBtn, 6)
+	local keyStroke = utils.AddStroke(keyBtn, theme:Get("ControlBorder"), 1, 0.7)
+	theme:Bind(keyStroke, "Color", "ControlBorder")
+	theme:Bind(keyBtn, "BackgroundColor3", "ControlBg")
+	theme:Bind(keyBtn, "TextColor3", "TextPrimary")
+
+	local modeRow = utils.Create("Frame", {
+		Position = UDim2.fromOffset(12, 42),
+		Size = UDim2.new(1, -24, 0, 24),
+		BackgroundTransparency = 1,
+		ZIndex = 226,
+		Parent = popup,
+	})
+	utils.Create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 4),
+		Parent = modeRow,
+	})
+
+	local modeBtns = {}
+	for idx, mName in ipairs({ "Toggle", "Hold", "Always" }) do
+		local mBtn = utils.Create("TextButton", {
+			Size = UDim2.new(0.333, -3, 1, 0),
+			BackgroundTransparency = 0.55,
+			BorderSizePixel = 0,
+			AutoButtonColor = false,
+			Font = theme.Font,
+			TextSize = 11,
+			Text = mName,
+			LayoutOrder = idx,
+			ZIndex = 227,
+			Parent = modeRow,
+		})
+		utils.AddCorner(mBtn, 6)
+		modeBtns[mName] = mBtn
+		maid:Connect(mBtn.MouseButton1Click, function()
+			kb:SetMode(mName)
+		end)
+	end
+
+	local hotLbl = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(12, 76),
+		Size = UDim2.fromOffset(120, 20),
+		BackgroundTransparency = 1,
+		Font = theme.Font,
+		TextSize = 12,
+		Text = "Show in Hotkeys",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 226,
+		Parent = popup,
+	})
+	theme:Bind(hotLbl, "TextColor3", "TextRow")
+
+	local hotTrack = utils.Create("TextButton", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 77),
+		Size = UDim2.fromOffset(30, 18),
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Text = "",
+		ZIndex = 227,
+		Parent = popup,
+	})
+	utils.AddCorner(hotTrack, 999)
+	local hotKnob = utils.Create("Frame", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Size = UDim2.fromOffset(14, 14),
+		BorderSizePixel = 0,
+		ZIndex = 228,
+		Parent = hotTrack,
+	})
+	utils.AddCorner(hotKnob, 999)
+
+	local function refreshPopup()
+		keyBtn.Text = kb._listening and "..." or input.FormatKey(kb.Key)
+		keyBtn.TextColor3 = kb._listening and theme:Get("Accent") or theme:Get("TextPrimary")
+		keyStroke.Color = kb._listening and theme:Get("Accent") or theme:Get("ControlBorder")
+
+		for mName, mBtn in pairs(modeBtns) do
+			local activeMode = (mName == kb.Mode)
+			mBtn.BackgroundColor3 = activeMode and theme:Get("Accent") or theme:Get("ControlBg")
+			mBtn.BackgroundTransparency = activeMode and 0 or 0.55
+			mBtn.TextColor3 = activeMode and theme:Get("SwitchKnobOn") or theme:Get("TextRow")
+		end
+
+		hotTrack.BackgroundColor3 = kb.ShowInList and theme:Get("Accent") or theme:Get("SwitchOff")
+		hotKnob.BackgroundColor3 = kb.ShowInList and theme:Get("SwitchKnobOn") or theme:Get("SwitchKnobOff")
+		hotKnob.Position = kb.ShowInList and UDim2.new(0, 14, 0.5, 0) or UDim2.new(0, 2, 0.5, 0)
+	end
+
+	kb._onUiRefresh = refreshPopup
+	theme:OnChanged(refreshPopup)
+
+	maid:Connect(hotTrack.MouseButton1Click, function()
+		kb.ShowInList = not kb.ShowInList
+		refreshPopup()
+		input:_fireChanged()
+	end)
+
+	wireBindCapture(ctx, kb, keyBtn)
+
+	local menuOpen = false
+	local function closeMenu()
+		local changed = false
+		if kb._listening then
+			kb._listening = false
+			ctx.IsBindingKey = false
+			refreshPopup()
+			changed = true
+		end
+		if menuOpen then
+			menuOpen = false
+			popup.Visible = false
+			changed = true
+		end
+		if changed then
+			input:SyncBackdrop()
+		end
+	end
+
+	input:RegisterPopup({
+		IsOpen = function()
+			return menuOpen or kb._listening
+		end,
+		Close = closeMenu,
+	})
+
+	local function openNear(targetInst)
+		if menuOpen then
+			closeMenu()
+			return
+		end
+		input:CloseAllPopups()
+		refreshPopup()
+		menuOpen = true
+		local abs = targetInst.AbsolutePosition
+		local sz = targetInst.AbsoluteSize
+		popup.Position = UDim2.fromOffset(abs.X + sz.X - 214, abs.Y + sz.Y + 1)
+		popup.Visible = true
+		input:SyncBackdrop()
+		utils.Tween(popup, TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(abs.X + sz.X - 214, abs.Y + sz.Y + 4),
+		})
+	end
+
+	function kb:OpenMenu(targetInst)
+		openNear(targetInst or owner.Row)
+	end
+
+	refreshPopup()
+	return kb
 end
 
 function Keybind.New(section, opts)
 	opts = opts or {}
+	local ctx = section.Ctx
+	local utils = ctx.Utils
+	local theme = ctx.Theme
+	local input = ctx.Input
+	local maid = ctx.Maid
+	local window = ctx.Window
+
 	local row = section:CreateRowShell(opts, 39)
-	local holder = section.Ctx.Utils.Create("Frame", {
+	local holder = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -14, 0.5, 0),
 		Size = UDim2.fromOffset(100, 24),
@@ -336,17 +437,61 @@ function Keybind.New(section, opts)
 		ZIndex = 7,
 		Parent = row,
 	})
-	section.Ctx.Utils.Create("UIListLayout", {
+	utils.Create("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Right,
 		VerticalAlignment = Enum.VerticalAlignment.Center,
 		Parent = holder,
 	})
-	return createKeybindWidget(section.Ctx, holder, 1, opts)
-end
 
-function Keybind.AttachInline(owner, container, order, opts)
-	return createKeybindWidget(owner.Ctx, container, order, opts)
+	local badgeBtn = utils.Create("TextButton", {
+		Size = UDim2.fromOffset(42, 22),
+		BackgroundTransparency = 0.53,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = theme.MonoFont,
+		TextSize = 11,
+		ZIndex = 8,
+		Parent = holder,
+	})
+	utils.AddCorner(badgeBtn, 6)
+	local badgeStroke = utils.AddStroke(badgeBtn, theme:Get("ControlBorder"), 1, 0.72)
+	theme:Bind(badgeStroke, "Color", "ControlBorder")
+	theme:Bind(badgeBtn, "BackgroundColor3", "ControlBg")
+	theme:Bind(badgeBtn, "TextColor3", "TextPrimary")
+
+	local kb = registerKeyLogic(ctx, opts)
+
+	local function refreshText()
+		local str = kb._listening and "..." or input.FormatKey(kb.Key)
+		badgeBtn.Text = str
+		local bounds = utils.GetTextBounds(str, 11, theme.MonoFont, 120)
+		badgeBtn.Size = UDim2.fromOffset(math.max(32, math.ceil(bounds.X) + 14), 22)
+		badgeBtn.TextColor3 = kb._listening and theme:Get("Accent") or theme:Get("TextPrimary")
+		badgeStroke.Color = kb._listening and theme:Get("Accent") or theme:Get("ControlBorder")
+	end
+
+	kb._onUiRefresh = refreshText
+	theme:OnChanged(refreshText)
+	wireBindCapture(ctx, kb, badgeBtn)
+
+	input:RegisterPopup({
+		IsOpen = function()
+			return kb._listening
+		end,
+		Close = function()
+			if kb._listening then
+				kb._listening = false
+				ctx.IsBindingKey = false
+				refreshText()
+				input:SyncBackdrop()
+			end
+		end,
+	})
+
+	refreshText()
+	kb.Button = badgeBtn
+	return kb
 end
 
 return Keybind

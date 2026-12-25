@@ -15,16 +15,15 @@ function Overlays.New(ctx, window)
 	local input = ctx.Input
 	local maid = ctx.Maid
 
-	local stats = utils.Services.Stats
 	local runService = utils.Services.RunService
 	local players = utils.Services.Players
 
 	local watermark = utils.Create("Frame", {
 		Name = "Watermark",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -18, 0, 16),
-		Size = UDim2.fromOffset(260, 28),
-		BackgroundTransparency = 0.14,
+		Position = UDim2.new(1, -18, 0, 50),
+		Size = UDim2.fromOffset(290, 30),
+		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Visible = false,
@@ -32,54 +31,121 @@ function Overlays.New(ctx, window)
 		ZIndex = 100,
 		Parent = window.ScreenGui,
 	})
-	utils.AddCorner(watermark, 999)
+	utils.AddCorner(watermark, 8)
 	local wmStroke = utils.AddStroke(watermark, theme:Get("WindowBorder"), 1, 0.7)
 	theme:Bind(wmStroke, "Color", "WindowBorder")
 	theme:Bind(watermark, "BackgroundColor3", "OverlayBg")
 
-	local wmBadgeShadow = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(10, 1),
-		Size = UDim2.fromOffset(22, 26),
+	local wmInner = utils.Create("Frame", {
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Font = theme.BoldFont,
-		TextSize = 12,
-		Text = "NC",
 		ZIndex = 101,
 		Parent = watermark,
 	})
-	theme:Bind(wmBadgeShadow, "TextColor3", "BadgeShadow")
+	utils.Create("UIPadding", {
+		PaddingLeft = UDim.new(0, 10),
+		PaddingRight = UDim.new(0, 10),
+		Parent = wmInner,
+	})
+	utils.Create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 7),
+		Parent = wmInner,
+	})
 
-	local wmBadge = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(11, 0),
-		Size = UDim2.fromOffset(22, 26),
+	local wmBadge = utils.Create("Frame", {
+		Size = UDim2.fromOffset(22, 20),
+		BackgroundTransparency = 1,
+		LayoutOrder = 1,
+		ZIndex = 101,
+		Parent = wmInner,
+	})
+	local wmBadgeShadow = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(-1, 1),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 12,
+		TextSize = 13,
 		Text = "NC",
 		ZIndex = 102,
-		Parent = watermark,
+		Parent = wmBadge,
 	})
-	theme:Bind(wmBadge, "TextColor3", "TextPrimary")
+	theme:Bind(wmBadgeShadow, "TextColor3", "BadgeShadow")
+	local wmBadgeFront = utils.Create("TextLabel", {
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 13,
+		Text = "NC",
+		ZIndex = 103,
+		Parent = wmBadge,
+	})
+	theme:Bind(wmBadgeFront, "TextColor3", "TextPrimary")
 
-	local wmText = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(37, 0),
-		Size = UDim2.new(1, -48, 1, 0),
+	local function createStatPair(iconName, defaultText, order)
+		local seg = utils.Create("Frame", {
+			Size = UDim2.fromOffset(0, 22),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			LayoutOrder = order,
+			ZIndex = 101,
+			Parent = wmInner,
+		})
+		utils.Create("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			Padding = UDim.new(0, 4),
+			Parent = seg,
+		})
+		local ico = utils.Create("ImageLabel", {
+			Size = UDim2.fromOffset(12, 12),
+			BackgroundTransparency = 1,
+			LayoutOrder = 1,
+			ZIndex = 102,
+			Parent = seg,
+		})
+		bindIcon(ctx, ico, iconName)
+		theme:Bind(ico, "ImageColor3", "Accent")
+
+		local lbl = utils.Create("TextLabel", {
+			Size = UDim2.fromOffset(0, 20),
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			Font = theme.Font,
+			TextSize = 12,
+			Text = defaultText,
+			LayoutOrder = 2,
+			ZIndex = 102,
+			Parent = seg,
+		})
+		theme:Bind(lbl, "TextColor3", "TextPrimary")
+		return seg, lbl
+	end
+
+	local fpsSeg, fpsLbl = createStatPair("bar-chart-2", "60 FPS", 2)
+	local userSeg, userLbl = createStatPair("user", "Player", 3)
+	local timeSeg, timeLbl = createStatPair("clock", "00:00", 4)
+	local customLbl = utils.Create("TextLabel", {
+		Size = UDim2.fromOffset(0, 20),
+		AutomaticSize = Enum.AutomaticSize.X,
 		BackgroundTransparency = 1,
 		Font = theme.Font,
-		TextSize = 11,
-		Text = "Nocturne | 60 FPS",
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Center,
+		TextSize = 12,
+		Text = "",
+		Visible = false,
+		LayoutOrder = 5,
 		ZIndex = 102,
-		Parent = watermark,
+		Parent = wmInner,
 	})
-	theme:Bind(wmText, "TextColor3", "TextRow")
+	theme:Bind(customLbl, "TextColor3", "TextPrimary")
 	utils.BindDrag(watermark, watermark, maid)
 
 	local kbContainer = utils.Create("Frame", {
 		Name = "HotkeysOverlay",
-		Position = UDim2.fromOffset(22, 160),
-		Size = UDim2.fromOffset(190, 30),
+		Position = UDim2.fromOffset(24, 160),
+		Size = UDim2.fromOffset(220, 32),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Visible = false,
@@ -89,27 +155,27 @@ function Overlays.New(ctx, window)
 	})
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 5),
+		Padding = UDim.new(0, 6),
 		Parent = kbContainer,
 	})
 
 	local kbHeader = utils.Create("Frame", {
-		Size = UDim2.fromOffset(102, 26),
-		BackgroundTransparency = 0.16,
+		Size = UDim2.fromOffset(112, 30),
+		BackgroundTransparency = 0.22,
 		BorderSizePixel = 0,
 		LayoutOrder = 0,
 		ZIndex = 101,
 		Parent = kbContainer,
 	})
-	utils.AddCorner(kbHeader, 999)
+	utils.AddCorner(kbHeader, 10)
 	local kbHeaderStroke = utils.AddStroke(kbHeader, theme:Get("WindowBorder"), 1, 0.72)
 	theme:Bind(kbHeaderStroke, "Color", "WindowBorder")
 	theme:Bind(kbHeader, "BackgroundColor3", "OverlayBg")
 
 	local kbIcon = utils.Create("ImageLabel", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, 0),
-		Size = UDim2.fromOffset(12, 12),
+		Position = UDim2.new(0, 11, 0.5, 0),
+		Size = UDim2.fromOffset(14, 14),
 		BackgroundTransparency = 1,
 		ZIndex = 102,
 		Parent = kbHeader,
@@ -118,11 +184,11 @@ function Overlays.New(ctx, window)
 	theme:Bind(kbIcon, "ImageColor3", "Accent")
 
 	local kbTitle = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(28, 0),
-		Size = UDim2.new(1, -36, 1, 0),
+		Position = UDim2.fromOffset(31, 0),
+		Size = UDim2.new(1, -38, 1, 0),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 11,
+		TextSize = 13,
 		Text = "Hotkeys",
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
@@ -142,15 +208,15 @@ function Overlays.New(ctx, window)
 	})
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 4),
+		Padding = UDim.new(0, 5),
 		Parent = kbPillsHolder,
 	})
 
 	local specContainer = utils.Create("Frame", {
 		Name = "SpectatorsOverlay",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -22, 0, 210),
-		Size = UDim2.fromOffset(240, 30),
+		Position = UDim2.new(1, -24, 0, 210),
+		Size = UDim2.fromOffset(260, 30),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Visible = false,
@@ -161,7 +227,7 @@ function Overlays.New(ctx, window)
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		HorizontalAlignment = Enum.HorizontalAlignment.Right,
-		Padding = UDim.new(0, 5),
+		Padding = UDim.new(0, 6),
 		Parent = specContainer,
 	})
 	utils.BindDrag(specContainer, specContainer, maid)
@@ -172,7 +238,14 @@ function Overlays.New(ctx, window)
 		Theme = theme,
 		Input = input,
 		Watermark = watermark,
-		WatermarkText = wmText,
+		WmInner = wmInner,
+		FpsSeg = fpsSeg,
+		UserSeg = userSeg,
+		TimeSeg = timeSeg,
+		FpsLabel = fpsLbl,
+		UserLabel = userLbl,
+		TimeLabel = timeLbl,
+		CustomLabel = customLbl,
 		KeybindCard = kbContainer,
 		KeybindBody = kbPillsHolder,
 		SpectatorsCard = specContainer,
@@ -192,36 +265,39 @@ function Overlays.New(ctx, window)
 			if kb.ShowInList ~= false and kb.GetDisplayState and kb:GetDisplayState() then
 				orderIdx += 1
 				local labelText = tostring(kb.Name or "Bind")
-				local textBounds = utils.GetTextBounds(labelText, 11, theme.Font, 220)
-				local pillWidth = math.max(92, math.ceil(textBounds.X) + 40)
+				local textBounds = utils.GetTextBounds(labelText, 12, theme.Font, 220)
+				local pillWidth = math.max(106, math.ceil(textBounds.X) + 46)
 
 				local pill = utils.Create("Frame", {
-					Size = UDim2.fromOffset(pillWidth, 24),
-					BackgroundTransparency = 0.16,
+					Size = UDim2.fromOffset(pillWidth, 26),
+					BackgroundTransparency = 0.22,
 					BorderSizePixel = 0,
 					LayoutOrder = orderIdx,
 					ZIndex = 101,
 					Parent = kbPillsHolder,
 				})
-				utils.AddCorner(pill, 999)
+				utils.AddCorner(pill, 8)
 				local pStroke = utils.AddStroke(pill, theme:Get("WindowBorder"), 1, 0.72)
 				theme:Bind(pStroke, "Color", "WindowBorder")
 				theme:Bind(pill, "BackgroundColor3", "OverlayBg")
 
 				local miniTrack = utils.Create("Frame", {
 					AnchorPoint = Vector2.new(0, 0.5),
-					Position = UDim2.new(0, 7, 0.5, 0),
-					Size = UDim2.fromOffset(18, 11),
+					Position = UDim2.new(0, 8, 0.5, 0),
+					Size = UDim2.fromOffset(20, 12),
+					BackgroundTransparency = 0.15,
 					BorderSizePixel = 0,
 					ZIndex = 102,
 					Parent = pill,
 				})
 				utils.AddCorner(miniTrack, 999)
 				theme:Bind(miniTrack, "BackgroundColor3", "ControlBg")
+				local miniStroke = utils.AddStroke(miniTrack, theme:Get("TextPrimary"), 1.2, 0.2)
+				theme:Bind(miniStroke, "Color", "TextPrimary")
 
 				local miniDot = utils.Create("Frame", {
 					AnchorPoint = Vector2.new(1, 0.5),
-					Position = UDim2.new(1, -2, 0.5, 0),
+					Position = UDim2.new(1, -2.5, 0.5, 0),
 					Size = UDim2.fromOffset(7, 7),
 					BorderSizePixel = 0,
 					ZIndex = 103,
@@ -231,18 +307,18 @@ function Overlays.New(ctx, window)
 				theme:Bind(miniDot, "BackgroundColor3", "TextPrimary")
 
 				local nameLbl = utils.Create("TextLabel", {
-					Position = UDim2.fromOffset(31, 0),
-					Size = UDim2.new(1, -38, 1, 0),
+					Position = UDim2.fromOffset(35, 0),
+					Size = UDim2.new(1, -43, 1, 0),
 					BackgroundTransparency = 1,
 					Font = theme.Font,
-					TextSize = 11,
+					TextSize = 12,
 					Text = labelText,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextYAlignment = Enum.TextYAlignment.Center,
 					ZIndex = 102,
 					Parent = pill,
 				})
-				theme:Bind(nameLbl, "TextColor3", "TextRow")
+				theme:Bind(nameLbl, "TextColor3", "TextPrimary")
 			end
 		end
 	end
@@ -266,25 +342,31 @@ function Overlays.New(ctx, window)
 			end
 			lastUpdate = now
 
-			local textToShow = self.CustomWatermark
-			if not textToShow then
+			if self.CustomWatermark then
+				self.FpsSeg.Visible = false
+				self.UserSeg.Visible = false
+				self.TimeSeg.Visible = false
+				self.CustomLabel.Visible = true
+				self.CustomLabel.Text = self.CustomWatermark
+				local bounds = utils.GetTextBounds(self.CustomWatermark, 12, theme.Font, 600)
+				self.Watermark.Size = UDim2.fromOffset(math.max(150, math.ceil(bounds.X) + 56), 30)
+			else
+				self.FpsSeg.Visible = true
+				self.UserSeg.Visible = true
+				self.TimeSeg.Visible = true
+				self.CustomLabel.Visible = false
 				local lp = players and players.LocalPlayer
 				local uname = lp and lp.Name or "Player"
-				local ping = 0
-				pcall(function()
-					if stats and stats.Network and stats.Network.ServerStatsItem then
-						local item = stats.Network.ServerStatsItem["Data Ping"]
-						if item then
-							ping = math.round(item:GetValue())
-						end
-					end
-				end)
-				local timeStr = os.date("%H:%M")
-				textToShow = string.format("%d FPS  |  %s  |  %dms  |  %s", fps, uname, ping, tostring(timeStr))
+				local timeStr = tostring(os.date("%H:%M"))
+				self.FpsLabel.Text = tostring(fps) .. " FPS"
+				self.UserLabel.Text = uname
+				self.TimeLabel.Text = timeStr
+
+				local layout = self.WmInner:FindFirstChildOfClass("UIListLayout")
+				if layout then
+					self.Watermark.Size = UDim2.fromOffset(math.max(210, layout.AbsoluteContentSize.X + 20), 30)
+				end
 			end
-			self.WatermarkText.Text = textToShow
-			local bounds = utils.GetTextBounds(textToShow, 11, theme.Font, 600)
-			self.Watermark.Size = UDim2.fromOffset(math.max(180, math.ceil(bounds.X) + 52), 28)
 		end)
 	end
 
@@ -300,7 +382,6 @@ function Overlays:SetWatermarkText(text)
 		self.CustomWatermark = nil
 	else
 		self.CustomWatermark = tostring(text)
-		self.WatermarkText.Text = self.CustomWatermark
 	end
 end
 
@@ -326,27 +407,27 @@ function Overlays:SetSpectators(entries)
 		local userId = type(item) == "table" and tonumber(item.UserId) or nil
 		local fullLabel = prefix .. displayName
 
-		local bounds = self.Utils.GetTextBounds(fullLabel, 11, self.Theme.Font, 260)
-		local pillWidth = math.max(90, math.ceil(bounds.X) + 42)
+		local bounds = self.Utils.GetTextBounds(fullLabel, 12, self.Theme.Font, 260)
+		local pillWidth = math.max(104, math.ceil(bounds.X) + 46)
 
 		local pill = self.Utils.Create("Frame", {
-			Size = UDim2.fromOffset(pillWidth, 26),
-			BackgroundTransparency = 0.14,
+			Size = UDim2.fromOffset(pillWidth, 28),
+			BackgroundTransparency = 0.2,
 			BorderSizePixel = 0,
 			LayoutOrder = i,
 			ZIndex = 101,
 			Parent = self.SpectatorsCard,
 		})
 		self.Utils.AddCorner(pill, 999)
-		local stroke = self.Utils.AddStroke(pill, Color3.fromRGB(168, 132, 68), 1, 0.55)
+		self.Utils.AddStroke(pill, Color3.fromRGB(168, 132, 68), 1, 0.52)
 		self.Theme:Bind(pill, "BackgroundColor3", "OverlayBg")
 
 		local lbl = self.Utils.Create("TextLabel", {
-			Position = UDim2.fromOffset(10, 0),
-			Size = UDim2.new(1, -38, 1, 0),
+			Position = UDim2.fromOffset(12, 0),
+			Size = UDim2.new(1, -44, 1, 0),
 			BackgroundTransparency = 1,
 			Font = self.Theme.Font,
-			TextSize = 11,
+			TextSize = 12,
 			Text = fullLabel,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			TextXAlignment = Enum.TextXAlignment.Right,
@@ -359,7 +440,7 @@ function Overlays:SetSpectators(entries)
 		local avatar = self.Utils.Create("ImageLabel", {
 			AnchorPoint = Vector2.new(1, 0.5),
 			Position = UDim2.new(1, -3, 0.5, 0),
-			Size = UDim2.fromOffset(20, 20),
+			Size = UDim2.fromOffset(22, 22),
 			BorderSizePixel = 0,
 			ScaleType = Enum.ScaleType.Crop,
 			ZIndex = 102,

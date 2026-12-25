@@ -21,7 +21,7 @@ Theme.Palettes = {
 		SwitchKnobOff = Color3.fromRGB(125, 135, 145),
 		SwitchKnobOn = Color3.fromRGB(255, 255, 255),
 		SliderTrack = Color3.fromRGB(51, 56, 69),
-		PopupBg = Color3.fromRGB(17, 19, 27),
+		PopupBg = Color3.fromRGB(16, 18, 26),
 		OverlayBg = Color3.fromRGB(10, 12, 19),
 		TextPrimary = Color3.fromRGB(255, 255, 255),
 		TextRow = Color3.fromRGB(214, 214, 219),
@@ -65,11 +65,14 @@ Theme.Palettes = {
 }
 
 Theme.Defaults = Theme.Palettes.Dark
-Theme.Font = Enum.Font.GothamMedium
-Theme.BoldFont = Enum.Font.GothamBold
+local okBuilder = pcall(function()
+	return Enum.Font.BuilderSansMedium
+end)
+Theme.Font = okBuilder and Enum.Font.BuilderSansMedium or Enum.Font.SourceSansSemibold
+Theme.BoldFont = okBuilder and Enum.Font.BuilderSansBold or Enum.Font.SourceSansBold
 Theme.MonoFont = Enum.Font.Code
-Theme.TextSize = 13
-Theme.SmallTextSize = 11
+Theme.TextSize = 14
+Theme.SmallTextSize = 12
 
 function Theme.New(overrides, mode)
 	local modeName = (tostring(mode or "Dark"):lower() == "light") and "Light" or "Dark"

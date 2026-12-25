@@ -393,3 +393,4 @@ function ColorPicker.AttachInline(owner, container, order, opts)
 end
 
 return ColorPicker
+

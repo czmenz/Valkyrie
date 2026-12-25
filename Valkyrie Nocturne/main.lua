@@ -251,6 +251,11 @@ function Nocturne.Init(arg1, arg2)
 		function win:SetThemeMode(mode)
 			return Library:SetThemeMode(mode)
 		end
+		function win:SetBlurEnabled(state)
+			if self.SetMenuBlur then
+				return self:SetMenuBlur(state)
+			end
+		end
 		function win:SaveConfig(name)
 			return Library:SaveConfig(name)
 		end
@@ -377,7 +382,6 @@ function Nocturne.Init(arg1, arg2)
 		local win = Library:CreateWindow({
 			Title = initOpts.Title,
 			Subtitle = initOpts.Subtitle,
-			BadgeText = initOpts.BadgeText,
 			Username = initOpts.Username,
 			UserSub = initOpts.UserSub,
 			Size = initOpts.Size,
@@ -385,12 +389,7 @@ function Nocturne.Init(arg1, arg2)
 			ToggleKey = initOpts.ToggleKey,
 			Visible = initOpts.Visible,
 			AutoUnlockMouse = initOpts.AutoUnlockMouse,
-			PresetValues = initOpts.PresetValues,
-			PresetDefault = initOpts.PresetDefault,
-			ScopeValues = initOpts.ScopeValues,
-			ScopeDefault = initOpts.ScopeDefault,
-			OnPresetChanged = initOpts.OnPresetChanged,
-			OnScopeChanged = initOpts.OnScopeChanged,
+			MenuBlur = initOpts.MenuBlur,
 		})
 		if initOpts.Watermark ~= nil then
 			Library:SetWatermarkVisible(initOpts.Watermark)
@@ -408,3 +407,4 @@ function Nocturne.Init(arg1, arg2)
 end
 
 return Nocturne
+

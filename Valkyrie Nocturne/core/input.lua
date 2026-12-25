@@ -173,3 +173,4 @@ function Input:Init(maid)
 end
 
 return Input
+

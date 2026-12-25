@@ -18,17 +18,11 @@ Nocturne:Loading({
 local Window = Nocturne:Init({
 	Title = "Nocturne",
 	Subtitle = "Valkyrie Nocturne",
-	BadgeText = "NC",
 	Username = "Nocturne",
 	UserSub = "LifeTime",
-	Size = UDim2.fromOffset(800, 613),
 	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieNocturne",
 	Accent = Color3.fromRGB(79, 125, 255),
-	PresetValues = { "Rage", "Legit", "Semi-Rage" },
-	PresetDefault = "Rage",
-	ScopeValues = { "Global", "Weapon", "Custom" },
-	ScopeDefault = "Global",
 	AutoUnlockMouse = true,
 	Watermark = true,
 	KeybindList = true,
@@ -88,7 +82,7 @@ MainSec:AddSlider({
 	Max = 180,
 	Rounding = 1,
 	Default = 180.0,
-	Suffix = "deg",
+	Suffix = "°",
 })
 
 local SelectionSec = RageTab:AddLeftSection("SELECTION")
@@ -168,20 +162,21 @@ OtherSec:AddToggle({
 OtherSec:AddToggle({
 	Text = "Jump Bug",
 	Default = false,
-}):AddKeybind({
-	Name = "Jump Bug",
-	Default = Enum.KeyCode.G,
-	Mode = "Always",
+	Keybind = {
+		Name = "Jump Bug",
+		Default = Enum.KeyCode.G,
+		Mode = "Always",
+	},
 })
 
-local ForceShotToggle = OtherSec:AddToggle({
+OtherSec:AddToggle({
 	Text = "Force Shot",
 	Default = true,
-})
-ForceShotToggle:AddKeybind({
-	Name = "Force Shot",
-	Default = Enum.KeyCode.F,
-	Mode = "Always",
+	Keybind = {
+		Name = "Force Shot",
+		Default = Enum.KeyCode.F,
+		Mode = "Always",
+	},
 })
 
 local QuickPeekToggle = OtherSec:AddToggle({
@@ -275,6 +270,14 @@ MiscLeft:AddList({
 		end,
 	},
 	{
+		Type = "Toggle",
+		Text = "Menu Blur",
+		Default = true,
+		Callback = function(v)
+			Window:SetMenuBlur(v)
+		end,
+	},
+	{
 		Type = "ColorPicker",
 		Text = "Accent Color",
 		Default = Color3.fromRGB(79, 125, 255),
@@ -352,3 +355,4 @@ Window:Notify({
 	Type = "Info",
 	Duration = 3,
 })
+
