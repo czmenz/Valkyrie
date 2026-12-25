@@ -827,6 +827,7 @@
 			Subtitle: `Subtitle = "v1.0"`,
 			Size: `Size = UDim2.fromOffset(540, 590)`,
 			ToggleKey: `ToggleKey = Enum.KeyCode.Insert`,
+			Accent: `Accent = Color3.fromRGB(220, 42, 42)`,
 			AutoUnlockMouse: `AutoUnlockMouse = true`,
 			Watermark: `Watermark = true`,
 			KeybindList: `KeybindList = false`,
@@ -846,13 +847,11 @@ local Window = Halcyon:Init({
 \tSubtitle = "v1.0",
 \tSize = UDim2.fromOffset(540, 590),
 \tToggleKey = Enum.KeyCode.Insert,
+\tAccent = Color3.fromRGB(220, 42, 42),
 \tConfigFolder = "ValkyrieHalcyon",
 \tAutoUnlockMouse = true,
 \tWatermark = true,
 \tSpectators = false,
-\tTheme = {
-\t\tAccent = Color3.fromRGB(220, 42, 42),
-\t},
 })`;
 
 		if (sub === "options") {
