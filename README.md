@@ -37,9 +37,13 @@
 
 <br />
 
-### 4. Valkyrie Nocturne
+### 4. Valkyrie Nocturne *(Alpha)*
 
-*Neverlose CS2 Dark & Light Glass UI Framework*
+![Alpha Build](https://img.shields.io/badge/Status-Alpha_Build-FF9F0A?style=flat-square)
+
+<img src="Assets/ValkyrieNocturne.png" alt="Valkyrie Nocturne Preview" width="540" />
+
+*Early development Neverlose CS2-styled Dark & Light UI Framework*
 
 [Open Documentation](https://czmenz.github.io/Valkyrie/#/nocturne/overview) &nbsp;|&nbsp; [Sample (`Samples/Nocturne.lua`)](Samples/Nocturne.lua) &nbsp;|&nbsp; [Loader (`Valkyrie Nocturne/main.lua`)](https://cdn.jsdelivr.net/gh/czmenz/Valkyrie@main/Valkyrie%20Nocturne/main.lua)
 
