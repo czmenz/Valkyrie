@@ -2,13 +2,15 @@ local Icons = {
 	_map = nil,
 	_loading = false,
 	_loaded = false,
+	_warned = false,
 	_bindings = {},
 }
 
 local SOURCES = {
+	"https://cdn.jsdelivr.net/gh/Footagesus/Icons@main/lucide/dist/Icons.lua",
 	"https://raw.githubusercontent.com/Footagesus/Icons/refs/heads/main/lucide/dist/Icons.lua",
 	"https://raw.githubusercontent.com/Footagesus/Icons/main/lucide/dist/Icons.lua",
-	"https://cdn.jsdelivr.net/gh/Footagesus/Icons@main/lucide/dist/Icons.lua",
+	"https://cdn.jsdelivr.net/gh/dawid-scripts/Fluent@master/src/Icons.lua",
 	"https://raw.githubusercontent.com/dawid-scripts/Fluent/master/src/Icons.lua",
 }
 
@@ -17,57 +19,148 @@ local ALIASES = {
 	close = "x",
 	gear = "cog",
 	options = "settings",
+	sidebar = "panel-left",
 }
 
 local CACHE_FILE = "ValkyrieSolace/lucide_cache.lua"
 
 local function fetchUrl(url)
+	local lastErr = "unavailable"
+
 	if game and type(game.HttpGet) == "function" then
 		local ok, res = pcall(function()
 			return game:HttpGet(url)
 		end)
-		if ok and type(res) == "string" and #res > 0 then
-			return res
+		if ok and type(res) == "string" and #res > 100 then
+			return res, nil
+		end
+		if not ok then
+			lastErr = tostring(res)
+		else
+			lastErr = "empty HttpGet response"
+		end
+	end
+
+	if game and type(game.HttpGetAsync) == "function" then
+		local ok, res = pcall(function()
+			return game:HttpGetAsync(url)
+		end)
+		if ok and type(res) == "string" and #res > 100 then
+			return res, nil
+		end
+		if not ok then
+			lastErr = tostring(res)
 		end
 	end
 
 	local req = request or http_request or (syn and syn.request) or (http and http.request)
 	if type(req) == "function" then
 		local ok, res = pcall(req, { Url = url, Method = "GET" })
-		if ok and type(res) == "table" and type(res.Body) == "string" and #res.Body > 0 then
-			return res.Body
+		if ok and type(res) == "table" and type(res.Body) == "string" and #res.Body > 100 then
+			return res.Body, nil
+		end
+		if not ok then
+			lastErr = tostring(res)
+		elseif type(res) == "table" then
+			lastErr = "HTTP " .. tostring(res.StatusCode or "?")
 		end
 	end
-	return nil
+
+	return nil, lastErr
+end
+
+local function cleanIconKey(rawKey)
+	local key = string.lower(tostring(rawKey))
+	key = key:gsub("^lucide:", "")
+	key = key:gsub("^lucide%-", "")
+	return key
 end
 
 local function normalizeTable(raw)
 	if type(raw) ~= "table" then
-		return nil
+		return nil, 0
 	end
-	if type(raw.assets) == "table" then
-		local flat = {}
-		for k, v in pairs(raw.assets) do
-			local cleanKey = tostring(k):gsub("^lucide%-", "")
-			flat[cleanKey] = v
+	local src = type(raw.assets) == "table" and raw.assets or raw
+	local flat = {}
+	local count = 0
+	for k, v in pairs(src) do
+		if type(v) == "string" and (v:match("^rbxassetid://") or v:match("^rbxthumb://")) then
+			flat[cleanIconKey(k)] = v
+			count += 1
 		end
-		return flat
 	end
-	return raw
+	if count > 0 then
+		return flat, count
+	end
+	return nil, 0
+end
+
+local function parseIconsLua(text)
+	if type(text) ~= "string" or #text < 100 then
+		return nil, 0
+	end
+
+	local map = {}
+	local count = 0
+	for k, v in text:gmatch('%["([^"]+)"%]%s*=%s*"(rbx[a-z]+://[^"]+)"') do
+		map[cleanIconKey(k)] = v
+		count += 1
+	end
+	if count == 0 then
+		for k, v in text:gmatch("%['([^']+)'%]%s*=%s*'(rbx[a-z]+://[^']+)'") do
+			map[cleanIconKey(k)] = v
+			count += 1
+		end
+	end
+	if count >= 50 then
+		return map, count
+	end
+
+	if type(loadstring) == "function" then
+		local okC, fn = pcall(loadstring, text, "@LucideIcons")
+		if okC and type(fn) == "function" then
+			local okE, tbl = pcall(fn)
+			if okE then
+				local norm, nCount = normalizeTable(tbl)
+				if norm and nCount >= 50 then
+					return norm, nCount
+				end
+			end
+		end
+	end
+
+	return nil, 0
+end
+
+local function resolveFromMap(map, name)
+	if type(name) ~= "string" or name == "" then
+		return ""
+	end
+	if name:match("^rbxassetid://") or name:match("^rbxthumb://") then
+		return name
+	end
+	if type(map) ~= "table" then
+		return ""
+	end
+
+	local key = cleanIconKey(name)
+	key = ALIASES[key] or key
+	return map[key] or map[cleanIconKey(name)] or map["layers"] or ""
 end
 
 local function flushBindings()
+	local map = Icons._map
 	for i = #Icons._bindings, 1, -1 do
 		local entry = Icons._bindings[i]
 		Icons._bindings[i] = nil
 		if entry.Img and entry.Img.Parent then
-			entry.Img.Image = Icons.Get(entry.Name)
+			entry.Img.Image = resolveFromMap(map, entry.Name)
 		end
 	end
 end
 
 function Icons.Load()
-	if Icons._loaded and Icons._map then
+	if Icons._loaded and Icons._map and next(Icons._map) ~= nil then
 		return Icons._map
 	end
 	if Icons._loading then
@@ -79,52 +172,16 @@ function Icons.Load()
 
 	Icons._loading = true
 
-	local source = nil
-	if typeof(isfile) == "function" and typeof(readfile) == "function" then
+	if type(isfile) == "function" and type(readfile) == "function" then
 		local okExists, exists = pcall(isfile, CACHE_FILE)
 		if okExists and exists then
 			local okRead, cached = pcall(readfile, CACHE_FILE)
-			if okRead and type(cached) == "string" and #cached > 1000 then
-				source = cached
-			end
-		end
-	end
-
-	if source and type(loadstring) == "function" then
-		local okC, fn = pcall(loadstring, source, "@LucideIconsCache")
-		if okC and type(fn) == "function" then
-			local okE, tbl = pcall(fn)
-			local norm = okE and normalizeTable(tbl) or nil
-			if norm and next(norm) ~= nil then
-				Icons._map = norm
-				Icons._loaded = true
-				Icons._loading = false
-				flushBindings()
-				return norm
-			end
-		end
-		source = nil
-	end
-
-	for _, url in ipairs(SOURCES) do
-		local fetched = fetchUrl(url)
-		if fetched and #fetched > 1000 and type(loadstring) == "function" then
-			local okC, fn = pcall(loadstring, fetched, "@LucideIcons")
-			if okC and type(fn) == "function" then
-				local okE, tbl = pcall(fn)
-				local norm = okE and normalizeTable(tbl) or nil
-				if norm and next(norm) ~= nil then
+			if okRead and type(cached) == "string" then
+				local norm = parseIconsLua(cached)
+				if norm then
 					Icons._map = norm
 					Icons._loaded = true
 					Icons._loading = false
-					if typeof(writefile) == "function" and typeof(makefolder) == "function" and typeof(isfolder) == "function" then
-						pcall(function()
-							if not isfolder("ValkyrieSolace") then
-								makefolder("ValkyrieSolace")
-							end
-							writefile(CACHE_FILE, fetched)
-						end)
-					end
 					flushBindings()
 					return norm
 				end
@@ -132,9 +189,39 @@ function Icons.Load()
 		end
 	end
 
-	Icons._map = {}
-	Icons._loaded = true
+	local lastErr = "no source succeeded"
+	for _, url in ipairs(SOURCES) do
+		local fetched, err = fetchUrl(url)
+		if fetched then
+			local norm = parseIconsLua(fetched)
+			if norm then
+				Icons._map = norm
+				Icons._loaded = true
+				Icons._loading = false
+				if type(writefile) == "function" and type(makefolder) == "function" and type(isfolder) == "function" then
+					pcall(function()
+						if not isfolder("ValkyrieSolace") then
+							makefolder("ValkyrieSolace")
+						end
+						writefile(CACHE_FILE, fetched)
+					end)
+				end
+				flushBindings()
+				return norm
+			else
+				lastErr = "parse failed for " .. url
+			end
+		else
+			lastErr = tostring(err) .. " (" .. url .. ")"
+		end
+	end
+
+	Icons._map = Icons._map or {}
 	Icons._loading = false
+	if not Icons._warned then
+		Icons._warned = true
+		warn("[Valkyrie Solace] Unable to load dynamic Lucide icons: " .. tostring(lastErr))
+	end
 	flushBindings()
 	return Icons._map
 end
@@ -148,24 +235,24 @@ function Icons.Get(name)
 	end
 
 	local map = Icons.Load()
-	local key = string.lower(name):gsub("^lucide:", "")
-	key = ALIASES[key] or key
-
-	return map[key] or map["layers"] or ""
+	return resolveFromMap(map, name)
 end
 
 function Icons.Bind(imageLabel, name)
 	if not imageLabel then
 		return
 	end
-	if Icons._loaded and Icons._map then
-		imageLabel.Image = Icons.Get(name)
+	imageLabel.ScaleType = Enum.ScaleType.Fit
+	if Icons._loaded and Icons._map and next(Icons._map) ~= nil then
+		imageLabel.Image = resolveFromMap(Icons._map, name)
 		return
 	end
 	table.insert(Icons._bindings, { Img = imageLabel, Name = name })
-	task.spawn(function()
-		Icons.Load()
-	end)
+	if not Icons._loading then
+		task.spawn(function()
+			Icons.Load()
+		end)
+	end
 end
 
 function Icons.Preload()
