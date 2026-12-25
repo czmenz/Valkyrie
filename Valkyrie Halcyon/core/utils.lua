@@ -18,13 +18,6 @@ Utils.Services = setmetatable({}, {
 })
 
 function Utils.GetGuiParent()
-	if typeof(gethui) == "function" then
-		local ok, hui = pcall(gethui)
-		if ok and hui then
-			return hui
-		end
-	end
-
 	local okCore, coreGui = pcall(function()
 		return Utils.Services.CoreGui
 	end)
@@ -41,6 +34,13 @@ function Utils.GetGuiParent()
 	local lp = players and players.LocalPlayer
 	if lp then
 		return lp:FindFirstChildOfClass("PlayerGui") or lp:WaitForChild("PlayerGui", 5)
+	end
+
+	if typeof(gethui) == "function" then
+		local ok, hui = pcall(gethui)
+		if ok and hui then
+			return hui
+		end
 	end
 	return nil
 end

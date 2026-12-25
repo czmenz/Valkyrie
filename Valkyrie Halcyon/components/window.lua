@@ -35,6 +35,19 @@ function Window.New(ctx, opts)
 	local fullHeight = size.Y.Offset
 	local initialVisible = opts.Visible ~= false
 
+	local modalBackdrop = utils.Create("TextButton", {
+		Name = "ModalBackdrop",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Active = initialVisible and autoUnlockMouse,
+		Modal = initialVisible and autoUnlockMouse,
+		Visible = initialVisible and autoUnlockMouse,
+		ZIndex = 0,
+		Parent = screenGui,
+	})
+
 	local outerFrame = utils.Create("Frame", {
 		Name = "MainWindow",
 		Size = initialVisible and UDim2.fromOffset(fullWidth, 0) or size,
@@ -43,6 +56,7 @@ function Window.New(ctx, opts)
 		ClipsDescendants = true,
 		Active = true,
 		Visible = initialVisible,
+		ZIndex = 1,
 		Parent = screenGui,
 	})
 	theme:Bind(outerFrame, "BackgroundColor3", "OuterBorder")
@@ -197,6 +211,7 @@ function Window.New(ctx, opts)
 		Ctx = ctx,
 		ScreenGui = screenGui,
 		Root = outerFrame,
+		ModalBackdrop = modalBackdrop,
 		InputSink = inputSink,
 		Body = body,
 		TitleLabel = titleLabel,
@@ -339,9 +354,13 @@ end
 
 function Window:SetAutoUnlockMouse(state)
 	self.AutoUnlockMouse = state and true or false
-	self.InputSink.Modal = self.Visible and self.AutoUnlockMouse
+	local activeModal = self.Visible and self.AutoUnlockMouse
+	self.InputSink.Modal = activeModal
+	self.ModalBackdrop.Visible = activeModal
+	self.ModalBackdrop.Active = activeModal
+	self.ModalBackdrop.Modal = activeModal
 	if self._setMouseSink then
-		self._setMouseSink(self.Visible and self.AutoUnlockMouse)
+		self._setMouseSink(activeModal)
 	end
 	if not self.AutoUnlockMouse and self._restoreMouse then
 		self._restoreMouse()
@@ -358,9 +377,13 @@ function Window:SetVisible(state)
 	local token = self._animToken
 	local utils = self.Ctx.Utils
 
-	self.InputSink.Modal = target and self.AutoUnlockMouse
+	local activeModal = target and self.AutoUnlockMouse
+	self.InputSink.Modal = activeModal
+	self.ModalBackdrop.Visible = activeModal
+	self.ModalBackdrop.Active = activeModal
+	self.ModalBackdrop.Modal = activeModal
 	if self._setMouseSink then
-		self._setMouseSink(target and self.AutoUnlockMouse)
+		self._setMouseSink(activeModal)
 	end
 
 	if target then
