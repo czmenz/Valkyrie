@@ -31,8 +31,14 @@
 
 ```lua
 local Halcyon = loadstring(game:HttpGet("https://raw.githubusercontent.com/czmenz/Valkyrie/main/Valkyrie%20Halcyon/main.lua"))()
-local Library = Halcyon.Init({
+
+local Window = Halcyon:Init({
+	Title = "Valkyrie Halcyon",
+	Subtitle = "v1.0",
+	Size = UDim2.fromOffset(540, 590),
+	ToggleKey = Enum.KeyCode.RightShift,
 	ConfigFolder = "ValkyrieHalcyon",
+	Watermark = true,
 })
 ```
 

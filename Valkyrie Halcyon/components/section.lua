@@ -176,7 +176,65 @@ function Section:AddDropdown(opts)
 end
 
 function Section:AddList(opts)
+	-- Pokud je předán seznam definic ({ { Type = "Toggle", ... }, ... }), vytvoří všechny prvky najednou
+	if type(opts) == "table" and #opts > 0 and type(opts[1]) == "table" and opts[1].Type ~= nil then
+		return self:AddItems(opts)
+	end
 	return self:AddDropdown(opts)
+end
+
+function Section:AddItems(items)
+	local created = {}
+	if type(items) ~= "table" then
+		return created
+	end
+
+	for idx, item in ipairs(items) do
+		if type(item) == "table" then
+			local kind = string.lower(tostring(item.Type or ""))
+			local obj = nil
+
+			if kind == "toggle" then
+				obj = self:AddToggle(item)
+				if item.Keybind then
+					obj:AddKeybind(item.Keybind)
+				end
+				if item.ColorPicker then
+					obj:AddColorPicker(item.ColorPicker)
+				end
+			elseif kind == "button" then
+				obj = self:AddButton(item)
+				if item.SubButton then
+					obj:AddButton(item.SubButton)
+				end
+			elseif kind == "slider" then
+				obj = self:AddSlider(item)
+			elseif kind == "dropdown" or kind == "list" then
+				obj = self:AddDropdown(item)
+			elseif kind == "keybind" then
+				obj = self:AddKeybind(item)
+			elseif kind == "textbox" or kind == "input" then
+				obj = self:AddTextBox(item)
+			elseif kind == "colorpicker" or kind == "color" then
+				obj = self:AddColorPicker(item)
+			elseif kind == "separator" then
+				obj = self:AddSeparator(item.Text)
+			elseif kind == "label" then
+				obj = self:AddLabel(item.Text, item.Color)
+			end
+
+			if obj then
+				local key = item.Key or item.Text or item.Name or idx
+				created[key] = obj
+			end
+		end
+	end
+
+	return created
+end
+
+function Section:AddElements(items)
+	return self:AddItems(items)
 end
 
 function Section:AddTextBox(opts)

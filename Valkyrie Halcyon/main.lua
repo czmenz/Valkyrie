@@ -32,8 +32,9 @@ end
 
 local Halcyon = {}
 
-function Halcyon.Init(initOpts)
-	initOpts = initOpts or {}
+function Halcyon.Init(arg1, arg2)
+	-- Podporuje jak Halcyon:Init({...}) tak Halcyon.Init({...})
+	local initOpts = (arg1 == Halcyon) and (arg2 or {}) or (arg1 or {})
 
 	-- Při opakovaném spuštění uklidí předchozí aktivní instanci UI
 	local prev = _genv.__ValkyrieHalcyonInstance
@@ -53,7 +54,6 @@ function Halcyon.Init(initOpts)
 
 		local chunk, err
 
-		-- 1. Lokální loadfile (pokud není vynucený GitHub BaseUrl)
 		if not forceRemote and type(loadfile) == "function" then
 			local localPath = localRoot .. relPath
 			local lfChunk, lfErr = loadfile(localPath)
@@ -64,7 +64,6 @@ function Halcyon.Init(initOpts)
 			end
 		end
 
-		-- 2. Online stažení z GitHubu (HttpGet + loadstring)
 		if not chunk then
 			local url = remoteRoot .. urlEncodePath(relPath)
 			local source = httpGet(url)
@@ -153,6 +152,53 @@ function Halcyon.Init(initOpts)
 
 	input:Init(maid)
 
+	local function attachLibraryMethods(win)
+		win.Library = Library
+		win.Utils = Utils
+		win.Theme = theme
+		win.Config = config
+		win.Maid = maid
+		win.Toggles = Library.Toggles
+		win.Options = Library.Options
+
+		function win:Notify(opts)
+			return Library:Notify(opts)
+		end
+		function win:SetWatermarkVisible(state)
+			return Library:SetWatermarkVisible(state)
+		end
+		function win:SetWatermarkText(text)
+			return Library:SetWatermarkText(text)
+		end
+		function win:SetKeybindListVisible(state)
+			return Library:SetKeybindListVisible(state)
+		end
+		function win:SetAccent(color)
+			return Library:SetAccent(color)
+		end
+		function win:SaveConfig(name)
+			return Library:SaveConfig(name)
+		end
+		function win:LoadConfig(name)
+			return Library:LoadConfig(name)
+		end
+		function win:DeleteConfig(name)
+			return Library:DeleteConfig(name)
+		end
+		function win:ListConfigs()
+			return Library:ListConfigs()
+		end
+		function win:SetAutoload(name)
+			return Library:SetAutoload(name)
+		end
+		function win:LoadAutoload()
+			return Library:LoadAutoload()
+		end
+		function win:Unload()
+			return Library:Unload()
+		end
+	end
+
 	function Library:CreateWindow(winOpts)
 		local win = WindowMod.New(ctx, winOpts)
 		ctx.Window = win
@@ -166,6 +212,7 @@ function Halcyon.Init(initOpts)
 		ctx.Overlays = overlays
 		self.Overlays = overlays
 
+		attachLibraryMethods(win)
 		return win
 	end
 
@@ -233,6 +280,27 @@ function Halcyon.Init(initOpts)
 	end
 
 	_genv.__ValkyrieHalcyonInstance = Library
+	Halcyon.Library = Library
+
+	-- Pokud jsou předané parametry okna přímo v Init({...}), rovnou okno vytvoří a vrátí ho
+	if initOpts.CreateWindow ~= false then
+		local win = Library:CreateWindow({
+			Title = initOpts.Title,
+			Subtitle = initOpts.Subtitle,
+			Size = initOpts.Size,
+			Position = initOpts.Position,
+			ToggleKey = initOpts.ToggleKey,
+			Visible = initOpts.Visible,
+		})
+		if initOpts.Watermark ~= nil then
+			Library:SetWatermarkVisible(initOpts.Watermark)
+		end
+		if initOpts.KeybindList ~= nil then
+			Library:SetKeybindListVisible(initOpts.KeybindList)
+		end
+		return win
+	end
+
 	return Library
 end
 
