@@ -801,9 +801,9 @@
 						<button type="button" class="ios-pill-btn ios-pill-neutral" id="overviewCopyRunner">Copy Sample</button>
 					</div>
 				</div>
-				<div class="preview-well">
+				${fw.previewImage ? `<div class="preview-well">
 					<img src="${escapeHtml(fw.previewImage)}" alt="${escapeHtml(fw.name)} preview" />
-				</div>
+				</div>` : ""}
 			</div>
 
 			<div class="section-label">Quick Load</div>
