@@ -379,3 +379,4 @@ function Slider.NewStepper(section, opts)
 end
 
 return Slider
+

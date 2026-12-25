@@ -9,11 +9,11 @@ local function createTrafficLight(utils, parent, color, xPos, onClick)
 		BorderSizePixel = 0,
 		Text = "",
 		AutoButtonColor = false,
-		ZIndex = 6,
+		ZIndex = 8,
 		Parent = parent,
 	})
 	utils.AddCorner(btn, 999)
-	utils.AddStroke(btn, Color3.fromRGB(0, 0, 0), 1, 0.85)
+	utils.AddStroke(btn, Color3.fromRGB(0, 0, 0), 1, 0.84)
 	if onClick then
 		btn.MouseButton1Click:Connect(onClick)
 	end
@@ -23,11 +23,12 @@ end
 function Window.New(ctx, opts)
 	opts = opts or {}
 	local utils = ctx.Utils
+	local icons = ctx.Icons
 	local theme = ctx.Theme
 	local input = ctx.Input
 	local maid = ctx.Maid
 
-	local size = opts.Size or UDim2.fromOffset(760, 520)
+	local size = opts.Size or UDim2.fromOffset(760, 560)
 	local title = opts.Title or "Valkyrie Solace"
 	local subtitle = opts.Subtitle or ""
 	local toggleKey = opts.ToggleKey or Enum.KeyCode.Insert
@@ -72,6 +73,7 @@ function Window.New(ctx, opts)
 		Name = "MainWindow",
 		Size = initialVisible and UDim2.fromOffset(fullWidth, 0) or size,
 		Position = startPos,
+		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Active = true,
@@ -82,7 +84,6 @@ function Window.New(ctx, opts)
 	utils.AddCorner(outerFrame, 12)
 	local windowStroke = utils.AddStroke(outerFrame, theme:Get("WindowBorder"), 1, 0)
 	theme:Bind(windowStroke, "Color", "WindowBorder")
-	theme:Bind(outerFrame, "BackgroundColor3", "ContentBg")
 
 	local inputSink = utils.Create("TextButton", {
 		Name = "InputSink",
@@ -115,7 +116,17 @@ function Window.New(ctx, opts)
 		ZIndex = 3,
 		Parent = body,
 	})
+	utils.AddCorner(sidebar, 12)
 	theme:Bind(sidebar, "BackgroundColor3", "SidebarBg")
+
+	local sidebarSquareEdge = utils.Create("Frame", {
+		Position = UDim2.new(1, -12, 0, 0),
+		Size = UDim2.new(0, 12, 1, 0),
+		BorderSizePixel = 0,
+		ZIndex = 3,
+		Parent = sidebar,
+	})
+	theme:Bind(sidebarSquareEdge, "BackgroundColor3", "SidebarBg")
 
 	local sidebarTop = utils.Create("TextButton", {
 		Name = "SidebarDrag",
@@ -123,7 +134,7 @@ function Window.New(ctx, opts)
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,
-		ZIndex = 4,
+		ZIndex = 6,
 		Parent = sidebar,
 	})
 
@@ -132,7 +143,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.new(1, -1, 0, 0),
 		Size = UDim2.new(0, 1, 1, 0),
 		BorderSizePixel = 0,
-		ZIndex = 5,
+		ZIndex = 7,
 		Parent = sidebar,
 	})
 	theme:Bind(sidebarDivider, "BackgroundColor3", "Hairline")
@@ -140,13 +151,13 @@ function Window.New(ctx, opts)
 	local sidebarScroll = utils.Create("ScrollingFrame", {
 		Name = "SidebarScroll",
 		Position = UDim2.fromOffset(0, 46),
-		Size = UDim2.new(1, -1, 1, -52),
+		Size = UDim2.new(1, -1, 1, -54),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 2,
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ZIndex = 4,
+		ZIndex = 6,
 		Parent = sidebar,
 	})
 	theme:Bind(sidebarScroll, "ScrollBarImageColor3", "TextMuted")
@@ -171,7 +182,17 @@ function Window.New(ctx, opts)
 		ZIndex = 2,
 		Parent = body,
 	})
+	utils.AddCorner(rightPane, 12)
 	theme:Bind(rightPane, "BackgroundColor3", "ContentBg")
+
+	local rightSquareEdge = utils.Create("Frame", {
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.new(0, 12, 1, 0),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = rightPane,
+	})
+	theme:Bind(rightSquareEdge, "BackgroundColor3", "ContentBg")
 
 	local toolbar = utils.Create("TextButton", {
 		Name = "Toolbar",
@@ -183,13 +204,32 @@ function Window.New(ctx, opts)
 		ZIndex = 4,
 		Parent = rightPane,
 	})
+	utils.AddCorner(toolbar, 12)
 	theme:Bind(toolbar, "BackgroundColor3", "ToolbarBg")
+
+	local toolbarLeftFill = utils.Create("Frame", {
+		Position = UDim2.fromOffset(0, 0),
+		Size = UDim2.fromOffset(12, 48),
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = toolbar,
+	})
+	theme:Bind(toolbarLeftFill, "BackgroundColor3", "ToolbarBg")
+
+	local toolbarBottomRightFill = utils.Create("Frame", {
+		Position = UDim2.new(1, -12, 1, -12),
+		Size = UDim2.fromOffset(12, 12),
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = toolbar,
+	})
+	theme:Bind(toolbarBottomRightFill, "BackgroundColor3", "ToolbarBg")
 
 	local toolbarLine = utils.Create("Frame", {
 		Position = UDim2.new(0, 0, 1, -1),
 		Size = UDim2.new(1, 0, 0, 1),
 		BorderSizePixel = 0,
-		ZIndex = 5,
+		ZIndex = 6,
 		Parent = toolbar,
 	})
 	theme:Bind(toolbarLine, "BackgroundColor3", "Hairline")
@@ -201,7 +241,7 @@ function Window.New(ctx, opts)
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,
-		ZIndex = 6,
+		ZIndex = 7,
 		Parent = toolbar,
 	})
 	utils.AddCorner(sidebarBtn, 6)
@@ -209,7 +249,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(5, 5),
 		Size = UDim2.fromOffset(16, 13),
 		BackgroundTransparency = 1,
-		ZIndex = 7,
+		ZIndex = 8,
 		Parent = sidebarBtn,
 	})
 	utils.AddCorner(sbIconBox, 3)
@@ -219,42 +259,55 @@ function Window.New(ctx, opts)
 		Position = UDim2.fromOffset(5, 1),
 		Size = UDim2.new(0, 1, 1, -2),
 		BorderSizePixel = 0,
-		ZIndex = 7,
+		ZIndex = 8,
 		Parent = sbIconBox,
 	})
 	theme:Bind(sbSplit, "BackgroundColor3", "TextSecondary")
 
 	local backBtn = utils.Create("TextButton", {
 		Name = "BackBtn",
-		Position = UDim2.fromOffset(48, 12),
+		Position = UDim2.fromOffset(46, 12),
 		Size = UDim2.fromOffset(22, 24),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 15,
-		Text = "<",
+		Text = "",
 		AutoButtonColor = false,
-		ZIndex = 6,
+		ZIndex = 7,
 		Parent = toolbar,
 	})
-	theme:Bind(backBtn, "TextColor3", "TextMuted")
+	local backIcon = utils.Create("ImageLabel", {
+		Position = UDim2.fromOffset(4, 5),
+		Size = UDim2.fromOffset(14, 14),
+		BackgroundTransparency = 1,
+		Image = icons.Get("chevron-right"),
+		Rotation = 180,
+		ZIndex = 8,
+		Parent = backBtn,
+	})
+	theme:Bind(backIcon, "ImageColor3", "TextMuted")
 
 	local fwdBtn = utils.Create("TextButton", {
 		Name = "ForwardBtn",
-		Position = UDim2.fromOffset(70, 12),
+		Position = UDim2.fromOffset(68, 12),
 		Size = UDim2.fromOffset(22, 24),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 15,
-		Text = ">",
+		Text = "",
 		AutoButtonColor = false,
-		ZIndex = 6,
+		ZIndex = 7,
 		Parent = toolbar,
 	})
-	theme:Bind(fwdBtn, "TextColor3", "TextMuted")
+	local fwdIcon = utils.Create("ImageLabel", {
+		Position = UDim2.fromOffset(4, 5),
+		Size = UDim2.fromOffset(14, 14),
+		BackgroundTransparency = 1,
+		Image = icons.Get("chevron-right"),
+		ZIndex = 8,
+		Parent = fwdBtn,
+	})
+	theme:Bind(fwdIcon, "ImageColor3", "TextMuted")
 
 	local titleLabel = utils.Create("TextLabel", {
 		Name = "Title",
-		Position = UDim2.fromOffset(102, 8),
+		Position = UDim2.fromOffset(100, 8),
 		Size = UDim2.new(1, -295, 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
@@ -263,14 +316,14 @@ function Window.New(ctx, opts)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
-		ZIndex = 6,
+		ZIndex = 7,
 		Parent = toolbar,
 	})
 	theme:Bind(titleLabel, "TextColor3", "TextPrimary")
 
 	local subtitleLabel = utils.Create("TextLabel", {
 		Name = "Subtitle",
-		Position = UDim2.fromOffset(102, 25),
+		Position = UDim2.fromOffset(100, 25),
 		Size = UDim2.new(1, -295, 0, 14),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
@@ -279,7 +332,7 @@ function Window.New(ctx, opts)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
-		ZIndex = 6,
+		ZIndex = 7,
 		Parent = toolbar,
 	})
 	theme:Bind(subtitleLabel, "TextColor3", "TextMuted")
@@ -289,7 +342,7 @@ function Window.New(ctx, opts)
 		Position = UDim2.new(1, -184, 0, 10),
 		Size = UDim2.fromOffset(170, 27),
 		BorderSizePixel = 0,
-		ZIndex = 6,
+		ZIndex = 7,
 		Parent = toolbar,
 	})
 	utils.AddCorner(searchBoxFrame, 7)
@@ -297,29 +350,19 @@ function Window.New(ctx, opts)
 	theme:Bind(searchStroke, "Color", "ControlBorder")
 	theme:Bind(searchBoxFrame, "BackgroundColor3", "ControlBg")
 
-	local searchGlass = utils.Create("Frame", {
-		Position = UDim2.fromOffset(9, 7),
-		Size = UDim2.fromOffset(9, 9),
+	local searchIcon = utils.Create("ImageLabel", {
+		Position = UDim2.fromOffset(8, 7),
+		Size = UDim2.fromOffset(13, 13),
 		BackgroundTransparency = 1,
-		ZIndex = 7,
+		Image = icons.Get("search"),
+		ZIndex = 8,
 		Parent = searchBoxFrame,
 	})
-	utils.AddCorner(searchGlass, 999)
-	local glassStroke = utils.AddStroke(searchGlass, theme:Get("TextMuted"), 1.3, 0)
-	theme:Bind(glassStroke, "Color", "TextMuted")
-	local glassHandle = utils.Create("Frame", {
-		Position = UDim2.fromOffset(8, 8),
-		Size = UDim2.fromOffset(4, 1.5),
-		Rotation = 45,
-		BorderSizePixel = 0,
-		ZIndex = 7,
-		Parent = searchGlass,
-	})
-	theme:Bind(glassHandle, "BackgroundColor3", "TextMuted")
+	theme:Bind(searchIcon, "ImageColor3", "TextMuted")
 
 	local searchInput = utils.Create("TextBox", {
-		Position = UDim2.fromOffset(25, 0),
-		Size = UDim2.new(1, -32, 1, 0),
+		Position = UDim2.fromOffset(26, 0),
+		Size = UDim2.new(1, -34, 1, 0),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = 12,
@@ -329,7 +372,7 @@ function Window.New(ctx, opts)
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
 		ClipsDescendants = true,
-		ZIndex = 7,
+		ZIndex = 8,
 		Parent = searchBoxFrame,
 	})
 	theme:Bind(searchInput, "TextColor3", "TextPrimary")
@@ -341,7 +384,7 @@ function Window.New(ctx, opts)
 		Size = UDim2.new(1, 0, 1, -48),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
-		ZIndex = 2,
+		ZIndex = 3,
 		Parent = rightPane,
 	})
 
@@ -364,12 +407,14 @@ function Window.New(ctx, opts)
 		InputSink = inputSink,
 		Body = body,
 		Sidebar = sidebar,
+		SidebarSquareEdge = sidebarSquareEdge,
 		SidebarScroll = sidebarScroll,
 		RightPane = rightPane,
+		RightSquareEdge = rightSquareEdge,
 		TitleLabel = titleLabel,
 		SubtitleLabel = subtitleLabel,
-		BackBtn = backBtn,
-		ForwardBtn = fwdBtn,
+		BackIcon = backIcon,
+		ForwardIcon = fwdIcon,
 		SearchInput = searchInput,
 		ContentContainer = contentContainer,
 		PopupLayer = popupLayer,
@@ -409,7 +454,7 @@ function Window.New(ctx, opts)
 	end)
 	maid:Connect(sidebarBtn.MouseEnter, function()
 		sidebarBtn.BackgroundTransparency = 0
-		sidebarBtn.BackgroundColor3 = theme:Get("ControlBg")
+		utils.Tween(sidebarBtn, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { BackgroundColor3 = theme:Get("ControlBg") })
 	end)
 	maid:Connect(sidebarBtn.MouseLeave, function()
 		sidebarBtn.BackgroundTransparency = 1
@@ -423,19 +468,23 @@ function Window.New(ctx, opts)
 	end)
 
 	maid:Connect(searchInput.Focused, function()
-		searchStroke.Color = theme:Get("Accent")
-		searchStroke.Transparency = 0
+		local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		utils.Tween(searchStroke, info, { Color = theme:Get("Accent"), Transparency = 0 })
+		utils.Tween(searchBoxFrame, info, { BackgroundColor3 = theme:Get("CardBg") })
+		utils.Tween(searchIcon, info, { ImageColor3 = theme:Get("Accent") })
 	end)
 	maid:Connect(searchInput.FocusLost, function()
-		searchStroke.Color = theme:Get("ControlBorder")
-		searchStroke.Transparency = 0.3
+		local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		utils.Tween(searchStroke, info, { Color = theme:Get("ControlBorder"), Transparency = 0.3 })
+		utils.Tween(searchBoxFrame, info, { BackgroundColor3 = theme:Get("ControlBg") })
+		utils.Tween(searchIcon, info, { ImageColor3 = theme:Get("TextMuted") })
 	end)
 	maid:Connect(searchInput:GetPropertyChangedSignal("Text"), function()
 		self:_applySearchFilter(searchInput.Text)
 	end)
 
 	if initialVisible then
-		local info = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		local info = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		utils.Tween(outerFrame, info, { Size = UDim2.fromOffset(fullWidth, fullHeight) })
 	end
 
@@ -536,8 +585,8 @@ end
 
 function Window:_updateHistoryButtons()
 	local theme = self.Ctx.Theme
-	self.BackBtn.TextColor3 = (self._historyIdx > 1) and theme:Get("TextPrimary") or theme:Get("TextMuted")
-	self.ForwardBtn.TextColor3 = (self._historyIdx < #self._history) and theme:Get("TextPrimary") or theme:Get("TextMuted")
+	self.BackIcon.ImageColor3 = (self._historyIdx > 1) and theme:Get("TextPrimary") or theme:Get("TextMuted")
+	self.ForwardIcon.ImageColor3 = (self._historyIdx < #self._history) and theme:Get("TextPrimary") or theme:Get("TextMuted")
 end
 
 function Window:_recordHistory(tab)
@@ -601,7 +650,8 @@ end
 function Window:ToggleSidebar()
 	self.SidebarCollapsed = not self.SidebarCollapsed
 	local w = self.SidebarCollapsed and 0 or self._sidebarWidth
-	local info = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	local info = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	self.RightSquareEdge.Visible = not self.SidebarCollapsed
 	self.Ctx.Utils.Tween(self.Sidebar, info, { Size = UDim2.new(0, w, 1, 0) })
 	self.Ctx.Utils.Tween(self.RightPane, info, {
 		Position = UDim2.fromOffset(w, 0),
@@ -677,7 +727,7 @@ function Window:SetVisible(state)
 
 	if target then
 		self.Root.Visible = true
-		local info = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		local info = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		utils.Tween(self.Root, info, { Size = UDim2.fromOffset(self._fullWidth, self._fullHeight) })
 	else
 		self.Ctx.Input:CloseAllPopups()

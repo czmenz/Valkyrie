@@ -105,6 +105,7 @@ function Misc.NewInfo(section, opts)
 	opts = opts or {}
 	local ctx = section.Ctx
 	local utils = ctx.Utils
+	local icons = ctx.Icons
 	local theme = ctx.Theme
 	local maid = ctx.Maid
 
@@ -141,24 +142,32 @@ function Misc.NewInfo(section, opts)
 	})
 	theme:Bind(valLbl, "TextColor3", "TextSecondary")
 
-	local infoBtn = nil
 	if opts.Info ~= false then
-		infoBtn = utils.Create("TextButton", {
+		local infoBtn = utils.Create("TextButton", {
 			Size = UDim2.fromOffset(16, 16),
 			BackgroundTransparency = 1,
-			Font = theme.Font,
-			TextSize = 10,
-			Text = "i",
+			Text = "",
 			AutoButtonColor = false,
 			LayoutOrder = 2,
 			ZIndex = 7,
 			Parent = rightHolder,
 		})
-		utils.AddCorner(infoBtn, 999)
-		local stroke = utils.AddStroke(infoBtn, theme:Get("TextMuted"), 1, 0.2)
-		theme:Bind(stroke, "Color", "TextMuted")
-		theme:Bind(infoBtn, "TextColor3", "TextMuted")
+		local infoImg = utils.Create("ImageLabel", {
+			Position = UDim2.fromOffset(1, 1),
+			Size = UDim2.fromOffset(14, 14),
+			BackgroundTransparency = 1,
+			Image = icons.Get("info"),
+			ZIndex = 8,
+			Parent = infoBtn,
+		})
+		theme:Bind(infoImg, "ImageColor3", "TextMuted")
 
+		maid:Connect(infoBtn.MouseEnter, function()
+			utils.Tween(infoImg, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("Accent") })
+		end)
+		maid:Connect(infoBtn.MouseLeave, function()
+			utils.Tween(infoImg, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { ImageColor3 = theme:Get("TextMuted") })
+		end)
 		maid:Connect(infoBtn.MouseButton1Click, function()
 			if ctx.Notifications then
 				ctx.Notifications:Notify({
@@ -226,20 +235,27 @@ function Misc.NewRadio(section, opts)
 		_items = {},
 	}, { __index = {} })
 
-	local function refreshVisuals()
+	local function refreshVisuals(animate)
 		for val, entry in pairs(self._items) do
 			local active = (tostring(self.Value) == tostring(val))
-			if active then
-				entry.Ring.BackgroundTransparency = 0
-				entry.Ring.BackgroundColor3 = theme:Get("Accent")
-				entry.Stroke.Color = theme:Get("Accent")
-				entry.Dot.Visible = true
-				entry.Label.TextColor3 = theme:Get("TextPrimary")
+			local targetTransp = active and 0 or 1
+			local targetRingBg = active and theme:Get("Accent") or theme:Get("CardBg")
+			local targetStroke = active and theme:Get("Accent") or theme:Get("ControlBorder")
+			local targetLabel = active and theme:Get("TextPrimary") or theme:Get("TextSecondary")
+			local targetDotSize = active and UDim2.fromOffset(6, 6) or UDim2.fromOffset(0, 0)
+
+			if animate then
+				local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+				utils.Tween(entry.Ring, info, { BackgroundTransparency = targetTransp, BackgroundColor3 = targetRingBg })
+				utils.Tween(entry.Stroke, info, { Color = targetStroke })
+				utils.Tween(entry.Label, info, { TextColor3 = targetLabel })
+				utils.Tween(entry.Dot, info, { Size = targetDotSize })
 			else
-				entry.Ring.BackgroundTransparency = 1
-				entry.Stroke.Color = theme:Get("ControlBorder")
-				entry.Dot.Visible = false
-				entry.Label.TextColor3 = theme:Get("TextSecondary")
+				entry.Ring.BackgroundTransparency = targetTransp
+				entry.Ring.BackgroundColor3 = targetRingBg
+				entry.Stroke.Color = targetStroke
+				entry.Label.TextColor3 = targetLabel
+				entry.Dot.Size = targetDotSize
 			end
 		end
 	end
@@ -269,11 +285,11 @@ function Misc.NewRadio(section, opts)
 		local ringStroke = utils.AddStroke(ring, theme:Get("ControlBorder"), 1.2, 0)
 
 		local dot = utils.Create("Frame", {
-			Position = UDim2.fromOffset(4, 4),
-			Size = UDim2.fromOffset(6, 6),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromOffset(0, 0),
 			BackgroundColor3 = Color3.new(1, 1, 1),
 			BorderSizePixel = 0,
-			Visible = false,
 			ZIndex = 9,
 			Parent = ring,
 		})
@@ -306,7 +322,7 @@ function Misc.NewRadio(section, opts)
 
 	function self:Set(val, silent)
 		self.Value = val
-		refreshVisuals()
+		refreshVisuals(true)
 		if not silent then
 			utils.SafeCall(self.Callback, val)
 			for _, fn in ipairs(self._callbacks) do
@@ -326,8 +342,10 @@ function Misc.NewRadio(section, opts)
 		return self
 	end
 
-	theme:OnChanged(refreshVisuals)
-	refreshVisuals()
+	theme:OnChanged(function()
+		refreshVisuals(false)
+	end)
+	refreshVisuals(false)
 
 	ctx.Config:Register(flag, {
 		Type = "Radio",

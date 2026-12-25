@@ -4,36 +4,10 @@ Tab.__index = Tab
 local SidebarSection = {}
 SidebarSection.__index = SidebarSection
 
-local function createDocGlyph(utils, parent)
-	local box = utils.Create("Frame", {
-		Size = UDim2.fromOffset(11, 13),
-		BackgroundTransparency = 1,
-		ZIndex = 6,
-		Parent = parent,
-	})
-	utils.AddCorner(box, 2)
-	local stroke = utils.AddStroke(box, Color3.fromRGB(0, 122, 255), 1.3, 0)
-
-	local line1 = utils.Create("Frame", {
-		Position = UDim2.fromOffset(2, 4),
-		Size = UDim2.fromOffset(7, 1),
-		BorderSizePixel = 0,
-		ZIndex = 7,
-		Parent = box,
-	})
-	local line2 = utils.Create("Frame", {
-		Position = UDim2.fromOffset(2, 7),
-		Size = UDim2.fromOffset(5, 1),
-		BorderSizePixel = 0,
-		ZIndex = 7,
-		Parent = box,
-	})
-	return box, stroke, line1, line2
-end
-
 function Tab.NewSidebarSection(window, title, order)
 	local ctx = window.Ctx
 	local utils = ctx.Utils
+	local icons = ctx.Icons
 	local theme = ctx.Theme
 	local maid = ctx.Maid
 
@@ -43,7 +17,7 @@ function Tab.NewSidebarSection(window, title, order)
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		LayoutOrder = order,
-		ZIndex = 4,
+		ZIndex = 6,
 		Parent = window.SidebarScroll,
 	})
 
@@ -52,7 +26,7 @@ function Tab.NewSidebarSection(window, title, order)
 		BackgroundTransparency = 1,
 		Text = "",
 		AutoButtonColor = false,
-		ZIndex = 5,
+		ZIndex = 7,
 		Parent = wrapper,
 	})
 
@@ -65,29 +39,28 @@ function Tab.NewSidebarSection(window, title, order)
 		Text = tostring(title or "Section"),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
-		ZIndex = 6,
+		ZIndex = 8,
 		Parent = headerBtn,
 	})
 	theme:Bind(headerLabel, "TextColor3", "TextMuted")
 
-	local chevron = utils.Create("TextLabel", {
-		Position = UDim2.new(1, -18, 0, 0),
-		Size = UDim2.fromOffset(14, 22),
+	local chevron = utils.Create("ImageLabel", {
+		Position = UDim2.new(1, -18, 0, 5),
+		Size = UDim2.fromOffset(12, 12),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 11,
-		Text = "v",
-		ZIndex = 6,
+		Image = icons.Get("chevron-down"),
+		Rotation = 0,
+		ZIndex = 8,
 		Parent = headerBtn,
 	})
-	theme:Bind(chevron, "TextColor3", "TextMuted")
+	theme:Bind(chevron, "ImageColor3", "TextMuted")
 
 	local itemsHolder = utils.Create("Frame", {
 		Position = UDim2.fromOffset(0, 24),
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
-		ZIndex = 4,
+		ZIndex = 6,
 		Parent = wrapper,
 	})
 	utils.Create("UIListLayout", {
@@ -108,7 +81,9 @@ function Tab.NewSidebarSection(window, title, order)
 	maid:Connect(headerBtn.MouseButton1Click, function()
 		self.Expanded = not self.Expanded
 		itemsHolder.Visible = self.Expanded
-		chevron.Text = self.Expanded and "v" or ">"
+		utils.Tween(chevron, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Rotation = self.Expanded and 0 or -90,
+		})
 	end)
 
 	return self
@@ -124,6 +99,7 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 	opts = opts or {}
 	local ctx = window.Ctx
 	local utils = ctx.Utils
+	local icons = ctx.Icons
 	local theme = ctx.Theme
 	local maid = ctx.Maid
 
@@ -133,26 +109,27 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 		Name = "SidebarItem_" .. tostring(name),
 		Size = UDim2.new(1, 0, 0, 28),
 		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
 		AutoButtonColor = false,
 		Text = "",
 		LayoutOrder = order,
-		ZIndex = 5,
+		ZIndex = 7,
 		Parent = sidebarSec.ItemsHolder,
 	})
 	utils.AddCorner(rowBtn, 7)
 
-	local glyphHolder = utils.Create("Frame", {
-		Position = UDim2.fromOffset(indent, 7),
-		Size = UDim2.fromOffset(13, 14),
+	local rowIcon = utils.Create("ImageLabel", {
+		Position = UDim2.fromOffset(indent, 6),
+		Size = UDim2.fromOffset(15, 15),
 		BackgroundTransparency = 1,
-		ZIndex = 6,
+		Image = icons.Get(opts.Icon or "layers"),
+		ZIndex = 8,
 		Parent = rowBtn,
 	})
-	local _, glyphStroke, glyphLine1, glyphLine2 = createDocGlyph(utils, glyphHolder)
 
 	local rowLabel = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(indent + 19, 0),
-		Size = UDim2.new(1, -(indent + 24), 1, 0),
+		Position = UDim2.fromOffset(indent + 21, 0),
+		Size = UDim2.new(1, -(indent + 26), 1, 0),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = 13,
@@ -160,7 +137,7 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Center,
-		ZIndex = 6,
+		ZIndex = 8,
 		Parent = rowBtn,
 	})
 
@@ -175,14 +152,14 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 		BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
 		TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
 		Visible = false,
-		ZIndex = 2,
+		ZIndex = 3,
 		Parent = window.ContentContainer,
 	})
 	theme:Bind(pageScroll, "ScrollBarImageColor3", "TextMuted")
 
-	utils.Create("UIPadding", {
-		PaddingTop = UDim.new(0, 14),
-		PaddingBottom = UDim.new(0, 18),
+	local pagePadding = utils.Create("UIPadding", {
+		PaddingTop = UDim.new(0, 12),
+		PaddingBottom = UDim.new(0, 16),
 		PaddingLeft = UDim.new(0, 16),
 		PaddingRight = UDim.new(0, 16),
 		Parent = pageScroll,
@@ -190,7 +167,7 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 12),
+		Padding = UDim.new(0, 10),
 		Parent = pageScroll,
 	})
 
@@ -203,41 +180,47 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 		Subtitle = opts.Subtitle or "",
 		Depth = depth,
 		RowButton = rowBtn,
+		RowIcon = rowIcon,
 		RowLabel = rowLabel,
-		GlyphStroke = glyphStroke,
-		GlyphLine1 = glyphLine1,
-		GlyphLine2 = glyphLine2,
 		Page = pageScroll,
+		PagePadding = pagePadding,
 		Sections = {},
 		Active = false,
 		_sectionCount = 0,
 	}, Tab)
 
-	local function refreshColors()
-		if self.Active then
-			rowBtn.BackgroundTransparency = 0
-			rowBtn.BackgroundColor3 = theme:Get("Accent")
-			rowLabel.TextColor3 = theme:Get("TextOnAccent")
-			glyphStroke.Color = theme:Get("TextOnAccent")
-			glyphLine1.BackgroundColor3 = theme:Get("TextOnAccent")
-			glyphLine2.BackgroundColor3 = theme:Get("TextOnAccent")
+	local function refreshColors(animate)
+		local targetBg = theme:Get("Accent")
+		local targetTxt = self.Active and theme:Get("TextOnAccent") or theme:Get("TextPrimary")
+		local targetIcon = self.Active and theme:Get("TextOnAccent") or theme:Get("Accent")
+		local targetTransp = self.Active and 0 or 1
+
+		if animate then
+			local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			if self.Active then
+				rowBtn.BackgroundColor3 = targetBg
+			end
+			utils.Tween(rowBtn, info, { BackgroundTransparency = targetTransp })
+			utils.Tween(rowLabel, info, { TextColor3 = targetTxt })
+			utils.Tween(rowIcon, info, { ImageColor3 = targetIcon })
 		else
-			rowBtn.BackgroundTransparency = 1
-			rowLabel.TextColor3 = theme:Get("TextPrimary")
-			glyphStroke.Color = theme:Get("Accent")
-			glyphLine1.BackgroundColor3 = theme:Get("Accent")
-			glyphLine2.BackgroundColor3 = theme:Get("Accent")
+			rowBtn.BackgroundTransparency = targetTransp
+			rowBtn.BackgroundColor3 = targetBg
+			rowLabel.TextColor3 = targetTxt
+			rowIcon.ImageColor3 = targetIcon
 		end
 	end
 
 	self._refreshColors = refreshColors
-	theme:OnChanged(refreshColors)
+	theme:OnChanged(function()
+		refreshColors(false)
+	end)
 
 	table.insert(window.Tabs, self)
 	if not window.ActiveTab then
-		self:Select()
+		self:Select(true)
 	else
-		refreshColors()
+		refreshColors(false)
 	end
 
 	maid:Connect(rowBtn.MouseButton1Click, function()
@@ -246,22 +229,23 @@ function Tab.New(window, sidebarSec, name, order, depth, opts)
 
 	maid:Connect(rowBtn.MouseEnter, function()
 		if not self.Active then
-			rowBtn.BackgroundTransparency = 0
 			rowBtn.BackgroundColor3 = theme:Get("SidebarHover")
+			utils.Tween(rowBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 0 })
 		end
 	end)
 
 	maid:Connect(rowBtn.MouseLeave, function()
 		if not self.Active then
-			rowBtn.BackgroundTransparency = 1
+			utils.Tween(rowBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
 		end
 	end)
 
 	return self
 end
 
-function Tab:Select()
+function Tab:Select(instant)
 	local win = self.Window
+	local utils = self.Ctx.Utils
 	self.Ctx.Input:CloseAllPopups()
 
 	for _, t in ipairs(win.Tabs) do
@@ -269,8 +253,17 @@ function Tab:Select()
 		t.Active = isTarget
 		t.Page.Visible = isTarget
 		if t._refreshColors then
-			t._refreshColors()
+			t._refreshColors(not instant)
 		end
+	end
+
+	if not instant and self.PagePadding then
+		self.PagePadding.PaddingTop = UDim.new(0, 22)
+		utils.Tween(
+			self.PagePadding,
+			TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+			{ PaddingTop = UDim.new(0, 12) }
+		)
 	end
 
 	win.ActiveTab = self

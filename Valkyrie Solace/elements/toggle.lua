@@ -162,3 +162,4 @@ function Toggle.New(section, opts)
 end
 
 return Toggle
+

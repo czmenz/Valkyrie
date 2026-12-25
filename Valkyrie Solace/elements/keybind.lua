@@ -341,3 +341,4 @@ function Keybind.NewInline(toggle, opts, order)
 end
 
 return Keybind
+

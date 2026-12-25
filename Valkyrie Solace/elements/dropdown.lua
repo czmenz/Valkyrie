@@ -5,6 +5,7 @@ function Dropdown.New(section, opts)
 	opts = opts or {}
 	local ctx = section.Ctx
 	local utils = ctx.Utils
+	local icons = ctx.Icons
 	local theme = ctx.Theme
 	local input = ctx.Input
 	local maid = ctx.Maid
@@ -40,7 +41,7 @@ function Dropdown.New(section, opts)
 	local boxBtn = utils.Create("TextButton", {
 		Position = UDim2.new(1, -14, 0.5, 0),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Size = UDim2.fromOffset(145, 25),
+		Size = UDim2.fromOffset(148, 25),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
 		Text = "",
@@ -66,24 +67,22 @@ function Dropdown.New(section, opts)
 	})
 	theme:Bind(valueLbl, "TextColor3", "TextPrimary")
 
-	local arrowLbl = utils.Create("TextLabel", {
-		Position = UDim2.new(1, -18, 0, 0),
-		Size = UDim2.fromOffset(14, 25),
+	local arrowIcon = utils.Create("ImageLabel", {
+		Position = UDim2.new(1, -19, 0.5, -6),
+		Size = UDim2.fromOffset(12, 12),
 		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 10,
-		Text = "v",
-		TextXAlignment = Enum.TextXAlignment.Center,
-		TextYAlignment = Enum.TextYAlignment.Center,
+		Image = icons.Get("chevron-down"),
+		Rotation = 0,
 		ZIndex = 8,
 		Parent = boxBtn,
 	})
-	theme:Bind(arrowLbl, "TextColor3", "TextSecondary")
+	theme:Bind(arrowIcon, "ImageColor3", "TextSecondary")
 
 	local popupCard = utils.Create("Frame", {
 		Name = "DropdownPopup_" .. tostring(text),
-		Size = UDim2.fromOffset(160, 60),
+		Size = UDim2.fromOffset(160, 0),
 		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		Visible = false,
 		ZIndex = 210,
 		Parent = window.PopupLayer,
@@ -122,7 +121,8 @@ function Dropdown.New(section, opts)
 		Flag = flag,
 		Callback = callback,
 		_callbacks = {},
-		_itemButtons = {},
+		_itemEntries = {},
+		_animToken = 0,
 		Open = false,
 	}, Dropdown)
 
@@ -146,9 +146,11 @@ function Dropdown.New(section, opts)
 
 	local function refreshHighlights()
 		valueLbl.Text = getDisplayText()
-		for optKey, itemBtn in pairs(self._itemButtons) do
+		for optKey, entry in pairs(self._itemEntries) do
 			local active = self.Multi and (self.Value[optKey] == true) or (tostring(self.Value) == optKey)
-			itemBtn.TextColor3 = active and theme:Get("Accent") or theme:Get("TextPrimary")
+			entry.Label.TextColor3 = active and theme:Get("Accent") or theme:Get("TextPrimary")
+			entry.Check.Visible = active
+			entry.Check.ImageColor3 = theme:Get("Accent")
 		end
 	end
 
@@ -158,31 +160,57 @@ function Dropdown.New(section, opts)
 				child:Destroy()
 			end
 		end
-		table.clear(self._itemButtons)
+		table.clear(self._itemEntries)
 
 		for idx, val in ipairs(self.Values) do
 			local optKey = tostring(val)
 			local itemBtn = utils.Create("TextButton", {
 				Size = UDim2.new(1, 0, 0, 24),
 				BackgroundTransparency = 1,
-				Font = theme.Font,
-				TextSize = 12,
-				Text = "  " .. optKey,
-				TextXAlignment = Enum.TextXAlignment.Left,
+				Text = "",
 				AutoButtonColor = false,
 				LayoutOrder = idx,
 				ZIndex = 212,
 				Parent = popupScroll,
 			})
 			utils.AddCorner(itemBtn, 5)
-			self._itemButtons[optKey] = itemBtn
+
+			local itemLbl = utils.Create("TextLabel", {
+				Position = UDim2.fromOffset(8, 0),
+				Size = UDim2.new(1, -28, 1, 0),
+				BackgroundTransparency = 1,
+				Font = theme.Font,
+				TextSize = 12,
+				Text = optKey,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				TextXAlignment = Enum.TextXAlignment.Left,
+				TextYAlignment = Enum.TextYAlignment.Center,
+				ZIndex = 213,
+				Parent = itemBtn,
+			})
+
+			local checkIcon = utils.Create("ImageLabel", {
+				Position = UDim2.new(1, -18, 0.5, -6),
+				Size = UDim2.fromOffset(12, 12),
+				BackgroundTransparency = 1,
+				Image = icons.Get("check"),
+				Visible = false,
+				ZIndex = 213,
+				Parent = itemBtn,
+			})
+
+			self._itemEntries[optKey] = {
+				Button = itemBtn,
+				Label = itemLbl,
+				Check = checkIcon,
+			}
 
 			maid:Connect(itemBtn.MouseEnter, function()
-				itemBtn.BackgroundTransparency = 0
 				itemBtn.BackgroundColor3 = theme:Get("ControlHover")
+				utils.Tween(itemBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { BackgroundTransparency = 0 })
 			end)
 			maid:Connect(itemBtn.MouseLeave, function()
-				itemBtn.BackgroundTransparency = 1
+				utils.Tween(itemBtn, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
 			end)
 			maid:Connect(itemBtn.MouseButton1Click, function()
 				if self.Multi then
@@ -198,30 +226,52 @@ function Dropdown.New(section, opts)
 			end)
 		end
 
-		local count = math.max(1, #self.Values)
-		local totalH = math.min(count * 26 + 8, 180)
-		popupCard.Size = UDim2.fromOffset(math.max(120, boxBtn.AbsoluteSize.X), totalH)
 		refreshHighlights()
 	end
 
 	function self:OpenMenu()
 		input:CloseAllPopups()
 		self.Open = true
-		arrowLbl.Text = "^"
+		self._animToken += 1
+
 		local count = math.max(1, #self.Values)
 		local totalH = math.min(count * 26 + 8, 180)
 		local layerPos = window.PopupLayer.AbsolutePosition
 		local bPos = boxBtn.AbsolutePosition
 		local bSize = boxBtn.AbsoluteSize
+
 		popupCard.Position = UDim2.fromOffset(bPos.X - layerPos.X, bPos.Y - layerPos.Y + bSize.Y + 4)
-		popupCard.Size = UDim2.fromOffset(bSize.X, totalH)
+		popupCard.Size = UDim2.fromOffset(bSize.X, 0)
 		popupCard.Visible = true
+
+		local openInfo = TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+		utils.Tween(popupCard, openInfo, { Size = UDim2.fromOffset(bSize.X, totalH) })
+		utils.Tween(arrowIcon, openInfo, { Rotation = 180 })
+		utils.Tween(boxStroke, openInfo, { Color = theme:Get("Accent"), Transparency = 0 })
 	end
 
 	function self:Close()
+		if not self.Open then
+			return
+		end
 		self.Open = false
-		arrowLbl.Text = "v"
-		popupCard.Visible = false
+		self._animToken += 1
+		local token = self._animToken
+		local bWidth = popupCard.Size.X.Offset
+
+		local closeInfo = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		utils.Tween(arrowIcon, closeInfo, { Rotation = 0 })
+		utils.Tween(boxStroke, closeInfo, { Color = theme:Get("ControlBorder"), Transparency = 0.25 })
+		local tw = utils.Tween(popupCard, closeInfo, { Size = UDim2.fromOffset(bWidth, 0) })
+		if tw then
+			tw.Completed:Connect(function()
+				if self._animToken == token and not self.Open and popupCard then
+					popupCard.Visible = false
+				end
+			end)
+		else
+			popupCard.Visible = false
+		end
 	end
 
 	function self:Set(val, silent)
@@ -299,10 +349,10 @@ function Dropdown.New(section, opts)
 	end)
 
 	maid:Connect(boxBtn.MouseEnter, function()
-		boxBtn.BackgroundColor3 = theme:Get("ControlHover")
+		utils.Tween(boxBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundColor3 = theme:Get("ControlHover") })
 	end)
 	maid:Connect(boxBtn.MouseLeave, function()
-		boxBtn.BackgroundColor3 = theme:Get("ControlBg")
+		utils.Tween(boxBtn, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundColor3 = theme:Get("ControlBg") })
 	end)
 
 	theme:OnChanged(refreshHighlights)

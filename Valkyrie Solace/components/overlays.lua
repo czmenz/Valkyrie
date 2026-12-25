@@ -258,3 +258,4 @@ function Overlays:RegisterKeybind(id, label, keyStr, mode, active)
 end
 
 return Overlays
+

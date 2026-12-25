@@ -111,9 +111,12 @@ function Solace.Init(arg1, arg2)
 	local loadModule = createModuleLoader(localRoot, remoteRoot, forceRemote)
 
 	local Utils = loadModule("core/utils.lua")
+	local Icons = loadModule("core/icons.lua")
 	local ThemeMod = loadModule("core/theme.lua")
 	local InputMod = loadModule("core/input.lua")
 	local ConfigMod = loadModule("core/config.lua")
+
+	Icons.Preload(Utils)
 
 	local WindowMod = loadModule("components/window.lua")
 	local TabMod = loadModule("components/tab.lua")
@@ -161,6 +164,7 @@ function Solace.Init(arg1, arg2)
 	local ctx = {
 		Library = Library,
 		Utils = Utils,
+		Icons = Icons,
 		Theme = theme,
 		Input = input,
 		Config = config,
@@ -352,3 +356,4 @@ function Solace.Init(arg1, arg2)
 end
 
 return Solace
+

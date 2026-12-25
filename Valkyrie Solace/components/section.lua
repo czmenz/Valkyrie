@@ -110,7 +110,7 @@ function Section:CreateRowShell(opts, height)
 	local theme = self.Ctx.Theme
 
 	local hasSub = type(opts.Subtitle) == "string" and opts.Subtitle ~= ""
-	local rowH = height or (hasSub and 50 or 38)
+	local rowH = height or (hasSub and 46 or 36)
 
 	local row = utils.Create("Frame", {
 		Name = "Row_" .. tostring(opts.Text or opts.Name or self._order + 1),
@@ -318,3 +318,4 @@ function Section:AddElements(items)
 end
 
 return Section
+

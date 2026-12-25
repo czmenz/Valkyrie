@@ -20,7 +20,7 @@ local Window = Solace:Init({
 	Subtitle = "v1.0",
 	ThemeMode = "Light",
 	Accent = Color3.fromRGB(0, 122, 255),
-	Size = UDim2.fromOffset(760, 520),
+	Size = UDim2.fromOffset(760, 560),
 	ToggleKey = Enum.KeyCode.Insert,
 	ConfigFolder = "ValkyrieSolace",
 	AutoUnlockMouse = true,
@@ -34,32 +34,39 @@ local GeneralSection = Window:AddSidebarSection("General")
 local PreviewTab = GeneralSection:AddTab("Preview", {
 	Title = "Valkyrie Solace",
 	Subtitle = "macOS Settings UI",
+	Icon = "sparkles",
 })
 local ComponentsTab = GeneralSection:AddTab("Components", {
 	Title = "Components",
 	Subtitle = "Sliders, inputs, and keybinds",
+	Icon = "sliders",
 })
 local OverlaysTab = GeneralSection:AddTab("Overlays", {
 	Title = "Overlays",
 	Subtitle = "Watermark, keybinds, and spectators",
+	Icon = "layers",
 })
 
 local SystemSection = Window:AddSidebarSection("System")
 local AppearanceTab = SystemSection:AddTab("Appearance", {
 	Title = "Appearance",
 	Subtitle = "Light, Dark, and Accent",
+	Icon = "palette",
 })
 local NestedOne = AppearanceTab:AddSubPage("Theme Presets", {
 	Title = "Theme Presets",
 	Subtitle = "Quick style switches",
+	Icon = "wrench",
 })
 local NestedTwo = NestedOne:AddSubPage("Color Details", {
 	Title = "Color Details",
 	Subtitle = "Custom swatches",
+	Icon = "eye",
 })
 local ConfigsTab = SystemSection:AddTab("Configs", {
 	Title = "Configs",
 	Subtitle = "Save and load presets",
+	Icon = "folder",
 })
 
 local Group1 = PreviewTab:AddGroup("")
@@ -458,3 +465,4 @@ do
 end
 
 Window:LoadAutoload()
+

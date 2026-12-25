@@ -372,3 +372,4 @@ function ColorPicker.NewInline(toggle, opts, order)
 end
 
 return ColorPicker
+

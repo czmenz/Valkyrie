@@ -135,3 +135,4 @@ function Button.New(section, opts)
 end
 
 return Button
+

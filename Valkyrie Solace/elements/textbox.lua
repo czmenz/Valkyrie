@@ -89,13 +89,15 @@ function TextBox.New(section, opts)
 	end
 
 	maid:Connect(inputBox.Focused, function()
-		boxStroke.Color = theme:Get("Accent")
-		boxStroke.Transparency = 0
+		local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		utils.Tween(boxStroke, info, { Color = theme:Get("Accent"), Transparency = 0 })
+		utils.Tween(boxFrame, info, { BackgroundColor3 = theme:Get("CardBg") })
 	end)
 
 	maid:Connect(inputBox.FocusLost, function()
-		boxStroke.Color = theme:Get("ControlBorder")
-		boxStroke.Transparency = 0.25
+		local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		utils.Tween(boxStroke, info, { Color = theme:Get("ControlBorder"), Transparency = 0.25 })
+		utils.Tween(boxFrame, info, { BackgroundColor3 = theme:Get("ControlBg") })
 		self:Set(inputBox.Text, false)
 	end)
 
@@ -136,3 +138,4 @@ function TextBox.New(section, opts)
 end
 
 return TextBox
+
