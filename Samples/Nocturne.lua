@@ -270,14 +270,6 @@ MiscLeft:AddList({
 		end,
 	},
 	{
-		Type = "Toggle",
-		Text = "Menu Blur",
-		Default = true,
-		Callback = function(v)
-			Window:SetMenuBlur(v)
-		end,
-	},
-	{
 		Type = "ColorPicker",
 		Text = "Accent Color",
 		Default = Color3.fromRGB(79, 125, 255),

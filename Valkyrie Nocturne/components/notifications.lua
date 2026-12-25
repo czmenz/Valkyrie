@@ -15,8 +15,9 @@ function Notifications.New(ctx, window)
 
 	local holder = utils.Create("Frame", {
 		Name = "NotificationHolder",
-		Position = UDim2.fromOffset(18, 16),
-		Size = UDim2.new(0, 340, 1, -36),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -18, 0, 88),
+		Size = UDim2.new(0, 340, 1, -108),
 		BackgroundTransparency = 1,
 		ZIndex = 120,
 		Parent = window.ScreenGui,
@@ -24,14 +25,15 @@ function Notifications.New(ctx, window)
 
 	utils.Create("UIListLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		HorizontalAlignment = Enum.HorizontalAlignment.Left,
+		HorizontalAlignment = Enum.HorizontalAlignment.Right,
 		VerticalAlignment = Enum.VerticalAlignment.Top,
-		Padding = UDim.new(0, 6),
+		Padding = UDim.new(0, 7),
 		Parent = holder,
 	})
 
 	return setmetatable({
 		Ctx = ctx,
+		Window = window,
 		Utils = utils,
 		Theme = theme,
 		Holder = holder,
@@ -43,6 +45,11 @@ function Notifications:Notify(opts)
 	opts = opts or {}
 	local utils = self.Utils
 	local theme = self.Theme
+
+	local wmVisible = self.Window and self.Window.Library and self.Window.Library.Overlays
+		and self.Window.Library.Overlays.Watermark
+		and self.Window.Library.Overlays.Watermark.Visible
+	self.Holder.Position = UDim2.new(1, -18, 0, wmVisible and 88 or 50)
 
 	local title = tostring(opts.Title or "Nocturne")
 	local content = tostring(opts.Content or opts.Text or "")
@@ -64,8 +71,8 @@ function Notifications:Notify(opts)
 
 	self._order += 1
 
-	local bodyBounds = utils.GetTextBounds(content, 11, theme.Font, 250)
-	local cardHeight = content ~= "" and math.max(54, 32 + math.ceil(bodyBounds.Y) + 10) or 36
+	local bodyBounds = utils.GetTextBounds(content, 12, theme.Font, 246)
+	local cardHeight = content ~= "" and math.max(58, 32 + math.ceil(bodyBounds.Y) + 12) or 44
 
 	local wrap = utils.Create("Frame", {
 		Size = UDim2.fromOffset(320, cardHeight),
@@ -76,7 +83,7 @@ function Notifications:Notify(opts)
 	})
 
 	local card = utils.Create("Frame", {
-		Position = UDim2.fromOffset(-28, 0),
+		Position = UDim2.fromOffset(36, 0),
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = theme:Get("OverlayBg"),
 		BackgroundTransparency = 1,
@@ -90,20 +97,20 @@ function Notifications:Notify(opts)
 
 	local badge = utils.Create("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, -1),
-		Size = UDim2.fromOffset(22, 22),
-		BackgroundColor3 = accentCol,
+		Position = UDim2.new(0, 11, 0.5, -1),
+		Size = UDim2.fromOffset(26, 26),
+		BackgroundColor3 = theme:Get("BadgeBg"),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ZIndex = 123,
 		Parent = card,
 	})
-	utils.AddCorner(badge, 999)
+	utils.AddCorner(badge, 7)
 
 	local badgeIcon = utils.Create("ImageLabel", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(12, 12),
+		Size = UDim2.fromOffset(13, 13),
 		BackgroundTransparency = 1,
 		ImageColor3 = accentCol,
 		ImageTransparency = 1,
@@ -113,11 +120,11 @@ function Notifications:Notify(opts)
 	bindIcon(self.Ctx, badgeIcon, iconName)
 
 	local titleLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(40, content ~= "" and 9 or 0),
-		Size = content ~= "" and UDim2.new(1, -50, 0, 16) or UDim2.new(1, -50, 1, 0),
+		Position = UDim2.fromOffset(46, content ~= "" and 9 or 0),
+		Size = content ~= "" and UDim2.new(1, -56, 0, 16) or UDim2.new(1, -56, 1, 0),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 12,
+		TextSize = 13,
 		Text = title,
 		TextColor3 = theme:Get("TextPrimary"),
 		TextTransparency = 1,
@@ -129,11 +136,11 @@ function Notifications:Notify(opts)
 	})
 
 	local bodyLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(40, 26),
-		Size = UDim2.new(1, -50, 1, -34),
+		Position = UDim2.fromOffset(46, 27),
+		Size = UDim2.new(1, -56, 1, -35),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
-		TextSize = 11,
+		TextSize = 12,
 		Text = content,
 		TextColor3 = theme:Get("TextSecondary"),
 		TextTransparency = 1,
@@ -148,6 +155,7 @@ function Notifications:Notify(opts)
 	local progTrack = utils.Create("Frame", {
 		Position = UDim2.new(0, 10, 1, -4),
 		Size = UDim2.new(1, -20, 0, 2),
+		BackgroundColor3 = theme:Get("SliderTrack"),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
@@ -169,13 +177,14 @@ function Notifications:Notify(opts)
 	local showInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 	utils.Tween(card, showInfo, { Position = UDim2.fromOffset(0, 0), BackgroundTransparency = 0.14 })
 	utils.Tween(stroke, showInfo, { Transparency = 0.7 })
-	utils.Tween(badge, showInfo, { BackgroundTransparency = 0.84 })
+	utils.Tween(badge, showInfo, { BackgroundTransparency = 0 })
 	utils.Tween(badgeIcon, showInfo, { ImageTransparency = 0 })
 	utils.Tween(titleLbl, showInfo, { TextTransparency = 0 })
 	if content ~= "" then
 		utils.Tween(bodyLbl, showInfo, { TextTransparency = 0 })
 	end
-	utils.Tween(progFill, showInfo, { BackgroundTransparency = 0.1 })
+	utils.Tween(progTrack, showInfo, { BackgroundTransparency = 0.65 })
+	utils.Tween(progFill, showInfo, { BackgroundTransparency = 0 })
 
 	utils.Tween(progFill, TweenInfo.new(duration, Enum.EasingStyle.Linear), { Size = UDim2.new(0, 0, 1, 0) })
 
@@ -184,7 +193,7 @@ function Notifications:Notify(opts)
 			return
 		end
 		local hideInfo = TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
-		utils.Tween(card, hideInfo, { Position = UDim2.fromOffset(-28, 0), BackgroundTransparency = 1 })
+		utils.Tween(card, hideInfo, { Position = UDim2.fromOffset(36, 0), BackgroundTransparency = 1 })
 		utils.Tween(stroke, hideInfo, { Transparency = 1 })
 		utils.Tween(badge, hideInfo, { BackgroundTransparency = 1 })
 		utils.Tween(badgeIcon, hideInfo, { ImageTransparency = 1 })
@@ -192,6 +201,7 @@ function Notifications:Notify(opts)
 		if content ~= "" then
 			utils.Tween(bodyLbl, hideInfo, { TextTransparency = 1 })
 		end
+		utils.Tween(progTrack, hideInfo, { BackgroundTransparency = 1 })
 		utils.Tween(progFill, hideInfo, { BackgroundTransparency = 1 })
 		task.wait(0.2)
 		if wrap.Parent then
@@ -201,4 +211,3 @@ function Notifications:Notify(opts)
 end
 
 return Notifications
-

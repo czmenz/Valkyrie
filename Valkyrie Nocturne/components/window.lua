@@ -113,23 +113,6 @@ function Window.New(ctx, opts)
 	local userSub = tostring(opts.UserSub or "LifeTime")
 	local toggleKey = opts.ToggleKey or Enum.KeyCode.Insert
 	local autoUnlockMouse = opts.AutoUnlockMouse ~= false
-	local menuBlurEnabled = opts.MenuBlur ~= false
-
-	local lighting = utils.Services.Lighting
-	local blurEffect = nil
-	if lighting then
-		local existing = lighting:FindFirstChild("ValkyrieNocturneBlur")
-		if existing then
-			existing:Destroy()
-		end
-		blurEffect = utils.Create("BlurEffect", {
-			Name = "ValkyrieNocturneBlur",
-			Size = 0,
-			Enabled = true,
-			Parent = lighting,
-		})
-		maid:Add(blurEffect)
-	end
 
 	local guiParent = utils.GetGuiParent()
 	local screenGui = utils.Create("ScreenGui", {
@@ -149,7 +132,7 @@ function Window.New(ctx, opts)
 		Name = "MainWindow",
 		Size = initialVisible and UDim2.fromOffset(fullWidth, 0) or size,
 		Position = startPos,
-		BackgroundTransparency = 0.22,
+		BackgroundTransparency = 0.14,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Active = true,
@@ -288,16 +271,22 @@ function Window.New(ctx, opts)
 		Parent = sidebarScroll,
 	})
 
-	local profileCard = utils.Create("Frame", {
+	local profileCard = utils.Create("TextButton", {
 		Name = "UserProfile",
-		Position = UDim2.new(0, 15, 1, -46),
-		Size = UDim2.fromOffset(145, 36),
+		Position = UDim2.new(0, 10, 1, -48),
+		Size = UDim2.fromOffset(150, 40),
 		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Text = "",
+		AutoButtonColor = false,
 		ZIndex = 7,
 		Parent = sidebar,
 	})
+	utils.AddCorner(profileCard, 8)
+	theme:Bind(profileCard, "BackgroundColor3", "SidebarHover")
 
 	local avatarImg = utils.Create("ImageLabel", {
+		Position = UDim2.fromOffset(5, 2),
 		Size = UDim2.fromOffset(35, 35),
 		BorderSizePixel = 0,
 		ScaleType = Enum.ScaleType.Crop,
@@ -326,7 +315,7 @@ function Window.New(ctx, opts)
 	end
 
 	local userLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(44, 3),
+		Position = UDim2.fromOffset(47, 5),
 		Size = UDim2.fromOffset(82, 16),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
@@ -340,7 +329,7 @@ function Window.New(ctx, opts)
 	theme:Bind(userLbl, "TextColor3", "TextPrimary")
 
 	local userSubLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(44, 19),
+		Position = UDim2.fromOffset(47, 21),
 		Size = UDim2.fromOffset(82, 13),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
@@ -355,7 +344,7 @@ function Window.New(ctx, opts)
 
 	local userChevron = utils.Create("ImageLabel", {
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, 0, 0.5, 0),
+		Position = UDim2.new(1, -5, 0.5, 0),
 		Size = UDim2.fromOffset(12, 12),
 		BackgroundTransparency = 1,
 		ZIndex = 8,
@@ -368,7 +357,7 @@ function Window.New(ctx, opts)
 		Name = "RightPane",
 		Position = UDim2.fromOffset(sidebarWidth, 0),
 		Size = UDim2.fromOffset(contentWidth, fullHeight),
-		BackgroundTransparency = 0.28,
+		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Active = true,
@@ -443,7 +432,7 @@ function Window.New(ctx, opts)
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -48, 0, 13),
 		Size = UDim2.fromOffset(0, 29),
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = 0.06,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Visible = false,
@@ -517,8 +506,6 @@ function Window.New(ctx, opts)
 		ScreenGui = screenGui,
 		MainFrame = outerFrame,
 		Body = body,
-		BlurEffect = blurEffect,
-		MenuBlurEnabled = menuBlurEnabled,
 		WindowStroke = windowStroke,
 		InputSink = inputSink,
 		Sidebar = sidebar,
@@ -739,6 +726,7 @@ function Window.New(ctx, opts)
 	maid:Connect(searchToggleBtn.MouseButton1Click, function()
 		self._searchOpen = not self._searchOpen
 		if self._searchOpen then
+			themeBtn.Visible = false
 			searchBoxFrame.Visible = true
 			utils.Tween(searchBoxFrame, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 				Size = UDim2.fromOffset(170, 29),
@@ -755,12 +743,247 @@ function Window.New(ctx, opts)
 				tw.Completed:Connect(function()
 					if not self._searchOpen then
 						searchBoxFrame.Visible = false
+						themeBtn.Visible = true
 					end
 				end)
 			else
 				searchBoxFrame.Visible = false
+				themeBtn.Visible = true
 			end
 		end
+	end)
+
+	local userPopup = utils.Create("Frame", {
+		Name = "UserInfoPopup",
+		Size = UDim2.fromOffset(238, 224),
+		BackgroundTransparency = 0.04,
+		BorderSizePixel = 0,
+		Visible = false,
+		ClipsDescendants = true,
+		ZIndex = 222,
+		Parent = popupLayer,
+	})
+	utils.AddCorner(userPopup, 12)
+	local upStroke = utils.AddStroke(userPopup, theme:Get("WindowBorder"), 1, 0.65)
+	theme:Bind(upStroke, "Color", "WindowBorder")
+	theme:Bind(userPopup, "BackgroundColor3", "PopupBg")
+
+	local upHeader = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(14, 12),
+		Size = UDim2.new(1, -28, 0, 16),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 13,
+		Text = username .. "  |  " .. userSub,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(upHeader, "TextColor3", "TextPrimary")
+
+	local upThemeTitle = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(14, 38),
+		Size = UDim2.new(1, -28, 0, 14),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 10,
+		Text = "THEME",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(upThemeTitle, "TextColor3", "TextMuted")
+
+	local darkPill = utils.Create("TextButton", {
+		Position = UDim2.fromOffset(14, 56),
+		Size = UDim2.fromOffset(102, 24),
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = theme.Font,
+		TextSize = 12,
+		Text = "Dark",
+		ZIndex = 224,
+		Parent = userPopup,
+	})
+	utils.AddCorner(darkPill, 6)
+
+	local lightPill = utils.Create("TextButton", {
+		Position = UDim2.fromOffset(122, 56),
+		Size = UDim2.fromOffset(102, 24),
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = theme.Font,
+		TextSize = 12,
+		Text = "Light",
+		ZIndex = 224,
+		Parent = userPopup,
+	})
+	utils.AddCorner(lightPill, 6)
+
+	local upColorTitle = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(14, 90),
+		Size = UDim2.new(1, -28, 0, 14),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 10,
+		Text = "ACCENT COLOR",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(upColorTitle, "TextColor3", "TextMuted")
+
+	local swatchRow = utils.Create("Frame", {
+		Position = UDim2.fromOffset(14, 108),
+		Size = UDim2.new(1, -28, 0, 22),
+		BackgroundTransparency = 1,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	utils.Create("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 8),
+		Parent = swatchRow,
+	})
+
+	local presetSwatches = {
+		Color3.fromRGB(79, 125, 255),
+		Color3.fromRGB(3, 168, 245),
+		Color3.fromRGB(124, 92, 255),
+		Color3.fromRGB(56, 211, 126),
+		Color3.fromRGB(220, 42, 42),
+		Color3.fromRGB(246, 180, 68),
+	}
+	for _, col in ipairs(presetSwatches) do
+		local sw = utils.Create("TextButton", {
+			Size = UDim2.fromOffset(22, 22),
+			BackgroundColor3 = col,
+			BorderSizePixel = 0,
+			AutoButtonColor = false,
+			Text = "",
+			ZIndex = 224,
+			Parent = swatchRow,
+		})
+		utils.AddCorner(sw, 999)
+		utils.AddStroke(sw, Color3.new(1, 1, 1), 1, 0.7)
+		maid:Connect(sw.MouseButton1Click, function()
+			theme:Set("Accent", col)
+		end)
+	end
+
+	local upDiv = utils.Create("Frame", {
+		Position = UDim2.fromOffset(14, 140),
+		Size = UDim2.new(1, -28, 0, 1),
+		BorderSizePixel = 0,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(upDiv, "BackgroundColor3", "Divider")
+
+	local aboutTitle = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(14, 148),
+		Size = UDim2.new(1, -28, 0, 14),
+		BackgroundTransparency = 1,
+		Font = theme.BoldFont,
+		TextSize = 10,
+		Text = "ABOUT",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(aboutTitle, "TextColor3", "TextMuted")
+
+	local aboutText = utils.Create("TextLabel", {
+		Position = UDim2.fromOffset(14, 164),
+		Size = UDim2.new(1, -28, 0, 16),
+		BackgroundTransparency = 1,
+		Font = theme.Font,
+		TextSize = 11,
+		Text = subtitle .. " v1.0  |  Toggle: Insert",
+		TextXAlignment = Enum.TextXAlignment.Left,
+		ZIndex = 223,
+		Parent = userPopup,
+	})
+	theme:Bind(aboutText, "TextColor3", "TextRow")
+
+	local unloadMiniBtn = utils.Create("TextButton", {
+		Position = UDim2.fromOffset(14, 188),
+		Size = UDim2.new(1, -28, 0, 24),
+		BackgroundTransparency = 0.5,
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		Font = theme.Font,
+		TextSize = 12,
+		Text = "Unload UI",
+		ZIndex = 224,
+		Parent = userPopup,
+	})
+	utils.AddCorner(unloadMiniBtn, 6)
+	theme:Bind(unloadMiniBtn, "BackgroundColor3", "ControlBg")
+	theme:Bind(unloadMiniBtn, "TextColor3", "Danger")
+
+	local function refreshUserPopup()
+		local isDark = theme.Mode == "Dark"
+		darkPill.BackgroundColor3 = isDark and theme:Get("Accent") or theme:Get("ControlBg")
+		darkPill.TextColor3 = isDark and theme:Get("SwitchKnobOn") or theme:Get("TextRow")
+		lightPill.BackgroundColor3 = (not isDark) and theme:Get("Accent") or theme:Get("ControlBg")
+		lightPill.TextColor3 = (not isDark) and theme:Get("SwitchKnobOn") or theme:Get("TextRow")
+		upHeader.Text = userLbl.Text .. "  |  " .. userSubLbl.Text
+	end
+	refreshUserPopup()
+	theme:OnChanged(refreshUserPopup)
+
+	maid:Connect(darkPill.MouseButton1Click, function()
+		theme:SetMode("Dark")
+		bindIcon(ctx, themeIcon, "sun")
+	end)
+	maid:Connect(lightPill.MouseButton1Click, function()
+		theme:SetMode("Light")
+		bindIcon(ctx, themeIcon, "moon")
+	end)
+	maid:Connect(unloadMiniBtn.MouseButton1Click, function()
+		self:Destroy()
+	end)
+
+	local userMenuOpen = false
+	local function closeUserMenu()
+		if not userMenuOpen then
+			return
+		end
+		userMenuOpen = false
+		userPopup.Visible = false
+		input:SyncBackdrop()
+	end
+
+	input:RegisterPopup({
+		IsOpen = function()
+			return userMenuOpen
+		end,
+		Close = closeUserMenu,
+	})
+
+	maid:Connect(profileCard.MouseEnter, function()
+		utils.Tween(profileCard, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 0.65 })
+	end)
+	maid:Connect(profileCard.MouseLeave, function()
+		utils.Tween(profileCard, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { BackgroundTransparency = 1 })
+	end)
+	maid:Connect(profileCard.MouseButton1Click, function()
+		if userMenuOpen then
+			closeUserMenu()
+			return
+		end
+		input:CloseAllPopups()
+		refreshUserPopup()
+		userMenuOpen = true
+		local abs = profileCard.AbsolutePosition
+		userPopup.Position = UDim2.fromOffset(abs.X, abs.Y - 226)
+		userPopup.Visible = true
+		input:SyncBackdrop()
+		utils.Tween(userPopup, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+			Position = UDim2.fromOffset(abs.X, abs.Y - 232),
+		})
 	end)
 
 	maid:Connect(searchInput:GetPropertyChangedSignal("Text"), function()
@@ -772,9 +995,6 @@ function Window.New(ctx, opts)
 		utils.Tween(outerFrame, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 			Size = size,
 		})
-		if blurEffect and menuBlurEnabled then
-			utils.Tween(blurEffect, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = 10 })
-		end
 		if autoUnlockMouse then
 			input:SetMouseUnlocked(true)
 		end
@@ -835,11 +1055,6 @@ function Window:SetProfile(username, subText)
 end
 
 function Window:SetMenuBlur(state)
-	self.MenuBlurEnabled = state == true
-	if self.BlurEffect then
-		local targetBlur = (self.Visible and self.MenuBlurEnabled) and 10 or 0
-		self.Ctx.Utils.Tween(self.BlurEffect, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = targetBlur })
-	end
 end
 
 function Window:SetVisible(state)
@@ -860,17 +1075,11 @@ function Window:SetVisible(state)
 		utils.Tween(self.MainFrame, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
 			Size = self.FullSize,
 		})
-		if self.BlurEffect and self.MenuBlurEnabled then
-			utils.Tween(self.BlurEffect, TweenInfo.new(0.22, Enum.EasingStyle.Quad), { Size = 10 })
-		end
 		if self.AutoUnlockMouse then
 			self.Ctx.Input:SetMouseUnlocked(true)
 		end
 	else
 		self.Ctx.Input:SetMouseUnlocked(false)
-		if self.BlurEffect then
-			utils.Tween(self.BlurEffect, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { Size = 0 })
-		end
 		local tw = utils.Tween(self.MainFrame, TweenInfo.new(0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
 			Size = UDim2.fromOffset(self.FullSize.X.Offset, 0),
 		})

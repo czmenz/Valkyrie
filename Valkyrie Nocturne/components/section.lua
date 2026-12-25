@@ -143,18 +143,26 @@ function Section:FilterRows(query)
 	local q = string.lower(tostring(query or ""))
 	if q == "" then
 		self.Wrapper.Visible = true
-		for _, entry in ipairs(self._rows) do
+		for idx, entry in ipairs(self._rows) do
 			entry.Frame.Visible = true
+			if entry.Divider then
+				entry.Divider.Visible = (idx > 1)
+			end
 		end
 		return
 	end
 
 	local anyVisible = false
+	local hasFirst = false
 	for _, entry in ipairs(self._rows) do
 		local match = string.find(string.lower(entry.Label), q, 1, true) ~= nil
 			or string.find(string.lower(self.Title), q, 1, true) ~= nil
 		entry.Frame.Visible = match
 		if match then
+			if entry.Divider then
+				entry.Divider.Visible = hasFirst
+			end
+			hasFirst = true
 			anyVisible = true
 		end
 	end

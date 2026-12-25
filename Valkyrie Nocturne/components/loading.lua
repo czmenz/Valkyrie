@@ -7,7 +7,6 @@ function Loading.New(utils, theme, opts)
 	local guiParent = utils.GetGuiParent()
 
 	local title = tostring(opts.Title or "Nocturne")
-	local subtitle = tostring(opts.Subtitle or "Valkyrie Nocturne")
 	local badgeText = tostring(opts.BadgeText or "NC")
 
 	local screenGui = utils.Create("ScreenGui", {
@@ -21,22 +20,23 @@ function Loading.New(utils, theme, opts)
 	maid:Add(screenGui)
 
 	local card = utils.Create("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 12),
-		Size = UDim2.fromOffset(370, 152),
-		BackgroundColor3 = theme:Get("SidebarBg"),
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, 18, 0, 50),
+		Size = UDim2.fromOffset(324, 72),
+		BackgroundColor3 = theme:Get("OverlayBg"),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 10,
 		Parent = screenGui,
 	})
-	utils.AddCorner(card, 14)
+	utils.AddCorner(card, 10)
 	local cardStroke = utils.AddStroke(card, theme:Get("WindowBorder"), 1, 1)
 
 	local badge = utils.Create("Frame", {
-		Position = UDim2.fromOffset(20, 18),
-		Size = UDim2.fromOffset(35, 35),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 12, 0.5, -2),
+		Size = UDim2.fromOffset(34, 34),
 		BackgroundColor3 = theme:Get("BadgeBg"),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -50,7 +50,7 @@ function Loading.New(utils, theme, opts)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 15,
+		TextSize = 14,
 		Text = badgeText,
 		TextColor3 = theme:Get("BadgeShadow"),
 		TextTransparency = 1,
@@ -62,7 +62,7 @@ function Loading.New(utils, theme, opts)
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 15,
+		TextSize = 14,
 		Text = badgeText,
 		TextColor3 = theme:Get("TextPrimary"),
 		TextTransparency = 1,
@@ -71,11 +71,11 @@ function Loading.New(utils, theme, opts)
 	})
 
 	local titleLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(65, 17),
-		Size = UDim2.new(1, -135, 0, 20),
+		Position = UDim2.fromOffset(56, 12),
+		Size = UDim2.new(1, -118, 0, 18),
 		BackgroundTransparency = 1,
 		Font = theme.BoldFont,
-		TextSize = 16,
+		TextSize = 14,
 		Text = title,
 		TextColor3 = theme:Get("TextPrimary"),
 		TextTransparency = 1,
@@ -84,23 +84,9 @@ function Loading.New(utils, theme, opts)
 		Parent = card,
 	})
 
-	local subLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(65, 36),
-		Size = UDim2.new(1, -135, 0, 14),
-		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 11,
-		Text = subtitle,
-		TextColor3 = theme:Get("TextMuted"),
-		TextTransparency = 1,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 11,
-		Parent = card,
-	})
-
 	local pctLbl = utils.Create("TextLabel", {
-		Position = UDim2.new(1, -72, 0, 24),
-		Size = UDim2.fromOffset(52, 18),
+		Position = UDim2.new(1, -62, 0, 12),
+		Size = UDim2.fromOffset(48, 18),
 		BackgroundTransparency = 1,
 		Font = theme.MonoFont,
 		TextSize = 12,
@@ -113,13 +99,13 @@ function Loading.New(utils, theme, opts)
 	})
 
 	local stepLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(20, 74),
-		Size = UDim2.new(1, -40, 0, 18),
+		Position = UDim2.fromOffset(56, 31),
+		Size = UDim2.new(1, -70, 0, 16),
 		BackgroundTransparency = 1,
 		Font = theme.Font,
 		TextSize = 12,
 		Text = tostring(opts.InitialText or "Preparing modules..."),
-		TextColor3 = theme:Get("TextRow"),
+		TextColor3 = theme:Get("TextSecondary"),
 		TextTransparency = 1,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -128,8 +114,8 @@ function Loading.New(utils, theme, opts)
 	})
 
 	local track = utils.Create("Frame", {
-		Position = UDim2.fromOffset(20, 102),
-		Size = UDim2.new(1, -40, 0, 5),
+		Position = UDim2.new(0, 12, 1, -7),
+		Size = UDim2.new(1, -24, 0, 3),
 		BackgroundColor3 = theme:Get("SliderTrack"),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -149,33 +135,17 @@ function Loading.New(utils, theme, opts)
 	})
 	utils.AddCorner(fill, 999)
 
-	local footerLbl = utils.Create("TextLabel", {
-		Position = UDim2.fromOffset(20, 120),
-		Size = UDim2.new(1, -40, 0, 14),
-		BackgroundTransparency = 1,
-		Font = theme.Font,
-		TextSize = 10,
-		Text = "Powered by " .. subtitle,
-		TextColor3 = theme:Get("CategoryText"),
-		TextTransparency = 1,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		ZIndex = 11,
-		Parent = card,
-	})
-
 	local showInfo = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	utils.Tween(card, showInfo, { Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 0.08 })
-	utils.Tween(cardStroke, showInfo, { Transparency = 0.72 })
+	utils.Tween(card, showInfo, { Position = UDim2.new(1, -18, 0, 50), BackgroundTransparency = 0.12 })
+	utils.Tween(cardStroke, showInfo, { Transparency = 0.7 })
 	utils.Tween(badge, showInfo, { BackgroundTransparency = 0 })
 	utils.Tween(badgeShadow, showInfo, { TextTransparency = 0 })
 	utils.Tween(badgeFront, showInfo, { TextTransparency = 0 })
 	utils.Tween(titleLbl, showInfo, { TextTransparency = 0 })
-	utils.Tween(subLbl, showInfo, { TextTransparency = 0 })
 	utils.Tween(pctLbl, showInfo, { TextTransparency = 0 })
 	utils.Tween(stepLbl, showInfo, { TextTransparency = 0 })
-	utils.Tween(track, showInfo, { BackgroundTransparency = 0.4 })
+	utils.Tween(track, showInfo, { BackgroundTransparency = 0.6 })
 	utils.Tween(fill, showInfo, { BackgroundTransparency = 0 })
-	utils.Tween(footerLbl, showInfo, { TextTransparency = 0 })
 
 	return setmetatable({
 		Utils = utils,
@@ -187,12 +157,10 @@ function Loading.New(utils, theme, opts)
 		BadgeShadow = badgeShadow,
 		BadgeFront = badgeFront,
 		TitleLabel = titleLbl,
-		SubLabel = subLbl,
 		PctLabel = pctLbl,
 		StepLabel = stepLbl,
 		Track = track,
 		Fill = fill,
-		FooterLabel = footerLbl,
 		Closed = false,
 	}, Loading)
 end
@@ -242,21 +210,18 @@ function Loading:Finish()
 	self.Closed = true
 	task.wait(0.12)
 	local hideInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
-	self.Utils.Tween(self.Card, hideInfo, { Position = UDim2.new(0.5, 0, 0.5, 10), BackgroundTransparency = 1 })
+	self.Utils.Tween(self.Card, hideInfo, { Position = UDim2.new(1, 24, 0, 50), BackgroundTransparency = 1 })
 	self.Utils.Tween(self.Stroke, hideInfo, { Transparency = 1 })
 	self.Utils.Tween(self.Badge, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.BadgeShadow, hideInfo, { TextTransparency = 1 })
 	self.Utils.Tween(self.BadgeFront, hideInfo, { TextTransparency = 1 })
 	self.Utils.Tween(self.TitleLabel, hideInfo, { TextTransparency = 1 })
-	self.Utils.Tween(self.SubLabel, hideInfo, { TextTransparency = 1 })
 	self.Utils.Tween(self.PctLabel, hideInfo, { TextTransparency = 1 })
 	self.Utils.Tween(self.StepLabel, hideInfo, { TextTransparency = 1 })
 	self.Utils.Tween(self.Track, hideInfo, { BackgroundTransparency = 1 })
 	self.Utils.Tween(self.Fill, hideInfo, { BackgroundTransparency = 1 })
-	self.Utils.Tween(self.FooterLabel, hideInfo, { TextTransparency = 1 })
 	task.wait(0.22)
 	self.Maid:Cleanup()
 end
 
 return Loading
-
